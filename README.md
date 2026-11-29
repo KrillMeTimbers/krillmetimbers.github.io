@@ -4,25 +4,27 @@ The Official Footbaggers Championship — public GitHub Pages site.
 ## Tournament
 - Dates: 1–31 December 2026.
 - Seven competitors: Jon, Ben, Ant, James, Sammy, Ali and Neil.
-- Official champion: highest cumulative points across the 31 days.
-- Scoring: No Answer 0; Plankton 10; Schooler 30; Squid 60; Deep Cut 85; One in a Krillion 100.
+- Official winner: highest cumulative points across the 31 days.
+- A missed day scores no points unless the entire crew agrees that the competitor's average score may stand in its place.
+- Prize and forfeit: TBC.
 
-## Site files
-- `index.html`: page structure and content.
-- `styles.css`: responsive maritime styling.
-- `data.js`: curated public statistics and approved highlights.
-- `app.js`: renders the leaderboard, charts, profiles, forecasts, awards and Answer Vault.
+## Pages
+- `index.html`: curated landing page and navigation.
+- `standings.html`: cumulative leaderboard and score charts.
+- `crew.html`: first-name profiles and pre-tournament statistics.
+- `forecast.html`: Long Game, Starting Form, Hot Streak and Final Tide.
+- `honours.html`: awards and One in a Krillion Club.
+- `vault.html`: curated question archive and each player's highest-scoring answer per question.
+- `code.html`: concise championship rules.
+- `log.html`: Ship's Log.
+- `styles.css`, `data.js`, `app.js`: shared styling, curated data and rendering.
 
-## Daily results workflow
-Keep the complete answer-level working ledger privately outside this public repository. For each day, verify the question wording, puzzle number, seven answers, category/points and each player's daily total. Then update the curated public data:
-- Add the day's seven-player totals to `tournamentDays` in `data.js` using `{date:"YYYY-MM-DD", puzzle:123, scores:[{name:"Jon",total:0}, ...]}`.
-- Add to `answerVault` one entry per question with the question and each competitor's **highest-scoring answer for that question**: `{date:"YYYY-MM-DD", puzzle:123, question:"...", personalBests:[{name:"Jon",answer:"...",points:85}, ...]}`.
-- Add every verified One in a Krillion to `krillionClub`.
-- Update award holders only when the relevant data supports them.
+## Daily updates and privacy
+Keep the complete answer-level working ledger privately outside this public repository. Verify each day's question wording, puzzle number, answers, category/points and daily totals. Publish only curated first-name records and the best-scoring answer per player per question. Never add raw WhatsApp exports, full chat logs, surnames, nicknames, contact details, private message history or uncurated message-level records.
 
-Do not put raw WhatsApp exports, full chat logs, surnames, nicknames, contact details, private message history or uncurated message-level records in this public repository. Public player references use first names only. Keep the private full answer dataset separately for end-of-tournament analysis.
+Add each completed day to `tournamentDays` in `data.js` using `{date:"YYYY-MM-DD",puzzle:123,scores:[{name:"Jon",total:0},...]}`. Add curated question entries to `answerVault` using `{date:"YYYY-MM-DD",puzzle:123,question:"...",personalBests:[{name:"Jon",answer:"...",points:85},...]}`. Add each verified One in a Krillion achievement to `krillionClub`.
 
 ## Forecast separation
-- **The Long Game** and **The Starting Form** are frozen pre-tournament historical views. Do not recompute them using December results.
-- **The Hot Streak** is the rolling five-game tournament form view.
-- **The Final Tide** is a separate live forecast for the cumulative-points champion. Its simulation method and assumptions must be documented before publishing probabilities.
+- Long Game and Starting Form are frozen pre-tournament views.
+- Hot Streak is the rolling five-game tournament form view.
+- Final Tide is a separate live forecast for the cumulative-points champion. Document its simulation method before publishing probabilities.
