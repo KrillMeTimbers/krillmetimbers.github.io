@@ -6,9 +6,34 @@
  if($("crew-grid")) $("crew-grid").innerHTML=players.map((p,i)=>'<article class="crew-card"><span class="crew-index">CREW MEMBER 0'+(i+1)+'</span><h3>'+esc(p.name)+'</h3><div class="crew-stats"><div class="crew-stat"><small>Historical average</small><b>'+fmt(p.average)+'</b></div><div class="crew-stat"><small>Historical best</small><b>'+fmt(p.best)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+fmt(p.games)+'</b></div><div class="crew-stat"><small>Historical median</small><b>'+fmt(p.median)+'</b></div></div><p class="profile-note">'+crewNotes[p.name]+'</p></article>').join("");
  const probCard=(title,label,desc,key)=>'<article class="forecast-card"><p class="forecast-label">'+label+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="prob-list">'+[...players].sort((a,b)=>b[key]-a[key]).map(p=>'<div class="prob-row"><span>'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+p[key]+'%"></div></div><span class="prob-value">'+p[key].toFixed(1)+'%</span></div>').join("")+'</div></article>';
  if($("forecast-grid")) $("forecast-grid").innerHTML=probCard("THE LONG GAME","PRE-TOURNAMENT · HISTORICAL MODEL","The preserved historical model: longer-run average performance and variability, with uncertainty widened for smaller samples. These are pre-tournament win probabilities.","longGame")+probCard("THE STARTING FORM","PRE-TOURNAMENT · RECENT FORM","The preserved pre-tournament recent-form view, based on the last five historical submissions (four for Neil). It is not the live December Hot Streak.","startingForm")+'<article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · ROLLING FIVE</p><h3>THE HOT STREAK</h3><p>Each player's latest five December games. A form guide, not the championship forecast.</p><div id="hot-streak-content" class="forecast-empty">No December games yet. This panel will update as scores arrive.</div></article><article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · CHAMPIONSHIP OUTLOOK</p><h3>THE FINAL TIDE</h3><p>Estimated chance of finishing as cumulative-points champion, based on points banked and simulated scores over the remaining days.</p><div class="forecast-empty">The live forecast opens after verified tournament results are recorded and the simulation method is documented.</div></article>';
- if($("awards-grid")) $("awards-grid").innerHTML=(D.awards||[]).map(a=>'<article class="award-card"><h3>'+esc(a.title)+'</h3><p>'+esc(a.description)+'</p><div class="award-winner">'+(a.winner?'Current holder: '+esc(a.winner):'Awaiting results')+'</div></article>').join("");
+ if($("awards-grid")) renderAwards();
+ function renderAwards(){
+  const days=D.tournamentDays||[], names=players.map(p=>p.name), defs=[
+   {title:"The Cumulative Champion",description:"Highest cumulative points across the 31 championship days.",metric:"total",unit:"points"},
+   {title:"Captain Consistent",description:"Highest average daily score, counting only recorded days and any unanimously approved average-score replacements.",metric:"average",unit:"average points"},
+   {title:"The Deep Sea Specialist",description:"Most Deep Cut answers across the tournament.",metric:"deepCuts",unit:"Deep Cuts"},
+   {title:"The Ghost Ship",description:"Most No Answer results across the tournament.",metric:"noAnswers",unit:"No Answers"},
+   {title:"The Squid Lord",description:"Most Squid answers across the tournament.",metric:"squids",unit:"Squid answers"},
+   {title:"Biggest Bellyflopper",description:"Largest spread between a player's highest and lowest counted daily score.",metric:"range",unit:"point range"}
+  ];
+  const rows=names.map(name=>{
+   const entries=days.flatMap(day=>(day.scores||[]).filter(s=>s.name===name).map(s=>({total:Number(s.total??s.points??0),deepCuts:Number(s.deepCuts??s.counts?.deepCuts??0),noAnswers:Number(s.noAnswers??s.counts?.noAnswers??0),squids:Number(s.squids??s.counts?.squids??0)})));
+   const total=entries.reduce((sum,e)=>sum+e.total,0), count=entries.length;
+   return {name,total,average:count?total/count:0,deepCuts:entries.reduce((s,e)=>s+e.deepCuts,0),noAnswers:entries.reduce((s,e)=>s+e.noAnswers,0),squids:entries.reduce((s,e)=>s+e.squids,0),range:count?Math.max(...entries.map(e=>e.total))-Math.min(...entries.map(e=>e.total)):0,count};
+  });
+  const cards=defs.map(def=>{
+   const eligible=rows.filter(r=>r.count>0).sort((a,b)=>b[def.metric]-a[def.metric]);
+   const best=eligible[0], tied=best?eligible.filter(r=>r[def.metric]===best[def.metric]):[];
+   const holder=tied.length>1?"Tied: "+tied.map(r=>r.name).join(" & "):best?best.name:"Awaiting results";
+   const val=best?fmt(best[def.metric])+" "+def.unit:"";
+   const runners=eligible.slice(tied.length,tied.length+2).map(r=>r.name+" · "+fmt(r[def.metric])).join("  /  ");
+   const recorded=best?best.count+" recorded day"+(best.count===1?"":"s"):"No tournament results yet";
+   return '<article class="award-card"><p class="eyebrow">LIVE TITLE</p><h3>'+esc(def.title)+'</h3><p>'+esc(def.description)+'</p><div class="award-winner">'+esc(holder)+'</div><p class="award-metric">'+esc(val||recorded)+'</p>'+(runners?'<p class="award-runners">Next: '+esc(runners)+'</p>':'')+'<small class="award-status">'+esc(recorded)+'</small></article>';
+  });
+  $("awards-grid").innerHTML=cards.join("");
+ }
  if($("krillion-list")) $("krillion-list").innerHTML=(D.krillionClub||[]).map(k=>'<span>'+esc(k.name)+' · Puzzle #'+esc(k.puzzle)+(k.date?' · '+esc(k.date):' · date unconfirmed')+'</span>').join("")||"No verified achievements recorded yet.";
- if(days.length&&$("forecast-grid")) drawHot(days,players);\n if(days.length&&$("leaderboard-body")){
+ if(days.length&&$("forecast-grid")) drawHot(days,players); if(days.length&&$("leaderboard-body")){
   const totals={};players.forEach(p=>totals[p.name]=0);days.forEach(day=>(day.scores||[]).forEach(s=>totals[s.name]=(totals[s.name]||0)+Number(s.total||0)));
   const sorted=players.map(p=>({name:p.name,total:totals[p.name]||0,average:days.length?(totals[p.name]||0)/days.length:0,best:Math.max(0,...days.flatMap(d=>(d.scores||[]).filter(s=>s.name===p.name).map(s=>s.total||0)))})).sort((a,b)=>b.total-a.total);
   $("leaderboard-body").innerHTML=sorted.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.name)+'</strong></td><td>'+fmt(p.total)+'</td><td>'+fmt(p.average)+'</td><td>'+days.length+'</td><td>'+fmt(p.best)+'</td></tr>').join("");
