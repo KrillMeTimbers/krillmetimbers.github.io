@@ -98,3 +98,8 @@
  .standings-table th:nth-child(4),.standings-table td:nth-child(4){width:32%}
  .profile-detail b{font-size:11px}
 }
+
+.historical-bars{display:grid;gap:9px;padding:8px 0}
+.historical-bar-row{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:9px;align-items:center;font-size:9px}
+.historical-bar-row>b{text-align:right;font-size:9px;font-variant-numeric:tabular-nums}
+.historical-bar-row .prob-track{height:7px}
