@@ -264,3 +264,12 @@ td{font-size:13px}
  .tournament-crew-intro p:last-child,.crew-tab-empty p{font-size:13px}
  .crew-tab-empty{padding:20px}
 }
+
+.tournament-positioning{margin:0 0 24px}
+#tournament-ranking-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+#tournament-ranking-control label{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.tournament-crew-card .profile-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tournament-crew-card .profile-detail small{font-size:9px}
+.tournament-crew-card .profile-detail b{font-size:12px}
+.tournament-crew-card .profile-detail a{color:var(--cream);text-decoration-color:rgba(183,154,98,.55);text-underline-offset:3px}
+.tournament-crew-card .profile-detail a:hover{color:var(--gold)}
