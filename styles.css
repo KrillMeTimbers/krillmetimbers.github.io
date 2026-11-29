@@ -3,3 +3,24 @@
 @media(max-width:900px){.landing-hero{grid-template-columns:1fr 1fr;padding-left:6vw;padding-right:6vw}.crew-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.awards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-wide{grid-column:span 2}}
 @media(max-width:650px){.site-header{position:relative;align-items:flex-start;flex-direction:column;padding:14px 6vw}nav{gap:11px}nav a{font-size:7px}.landing-hero{grid-template-columns:1fr;padding:65px 7vw 80px;min-height:740px}.landing-copy h1{font-size:clamp(52px,14vw,75px)}.hero-visual{min-height:280px}.ship-art{width:125%;right:-13%}.hero-visual>.krill-art{width:160px;right:3%}.round-stamp{width:90px;height:90px;right:4%;top:0}.round-stamp b{font-size:30px}.hero-bottom{left:7vw;right:7vw;gap:8px;flex-wrap:wrap;font-size:7px}.landing-intro,.landing-countdown{padding:48px 7vw;grid-template-columns:1fr}.intro-aside{border-left:0;border-top:1px solid var(--line);padding-top:20px}.destination-grid{grid-template-columns:1fr}.destination-wide{grid-column:auto}.destination-card{min-height:190px}.page-hero{padding:38px 7vw;min-height:220px}.page-art{min-width:105px}.page-art .krill-art{width:105px}.page-art span{font-size:5px}.content-section{padding:40px 7vw 58px}.chart-grid,.forecast-grid,.vault-intro-grid,.code-columns{grid-template-columns:1fr}.chart-wide{grid-column:auto}.crew-grid,.awards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.krillion-panel{grid-template-columns:38px 1fr;padding:17px}.krillion-mark{font-size:31px}.section-number{font-size:28px}}
 @media(max-width:390px){.crew-grid,.awards-grid{grid-template-columns:1fr}.page-art{display:none}}
+
+/* Visual correction: restore the approved restrained, cinematic direction.
+   No cartoon mascot drawings or oversized placeholder illustrations. */
+.hero-visual,.intro-aside,.page-art{display:none!important}
+.landing-hero{display:flex;align-items:center;min-height:570px;padding:92px 10vw 82px;background:radial-gradient(ellipse at 78% 48%,#203943 0%,#172d37 34%,#101d27 76%)}
+.landing-hero:after{content:"";position:absolute;right:12%;top:50%;width:310px;height:310px;transform:translateY(-50%);border:1px solid rgba(183,154,98,.10);border-radius:50%;box-shadow:0 0 0 22px rgba(183,154,98,.025),0 0 0 54px rgba(183,154,98,.018);pointer-events:none}
+.landing-copy{max-width:760px}
+.landing-copy h1{font-size:clamp(54px,7.2vw,88px)}
+.landing-intro{grid-template-columns:1fr;padding-left:10vw;padding-right:10vw}
+.landing-intro>div:first-child{max-width:760px}
+.page-hero{justify-content:flex-start;min-height:230px;padding:52px 9vw;background:radial-gradient(ellipse at 82% 45%,#203943 0%,#142630 48%,#101d27 82%)}
+.page-hero>div:first-child{max-width:900px}
+.destination-art{font-size:37px;right:17px;top:12px;color:rgba(183,154,98,.10)}
+.destination-card{background:linear-gradient(145deg,#192f39,#12232d);box-shadow:none}
+.destination-card:hover{transform:translateY(-2px)}
+@media(max-width:650px){
+ .landing-hero{min-height:520px;padding:68px 7vw 82px}
+ .landing-hero:after{right:-100px;width:230px;height:230px;opacity:.55}
+ .landing-intro{grid-template-columns:1fr;padding:48px 7vw}
+ .page-hero{min-height:205px;padding:38px 7vw}
+}
