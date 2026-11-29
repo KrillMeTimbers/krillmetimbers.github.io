@@ -12,9 +12,48 @@
   Ali:"A 337.7 historical average with a 2.2% No Answer rate, second-lowest in the available sample.",
   Neil:"Only four historical games are available, so comparisons are especially uncertain. The recorded SD is 12.5, but the sample is much smaller than everyone else's."
  };
+ if($("dispatch-content")){
+  const latest=days.length?days[days.length-1]:null;
+  if(!latest){
+   $("dispatch-content").innerHTML='<div class="dispatch-preseason"><p class="eyebrow">BEFORE THE FIRST BROADSIDE</p><h3>THE LOGBOOK IS OPEN. THE CONTEST HAS YET TO BEGIN.</h3><p>The first daily dispatch will appear after the opening round on 1 December. Until then, the November records remain safely in the pre-tournament archive.</p></div>';
+  }else{
+   const dayScores=(latest.scores||[]).map(s=>({name:s.name,total:Number(s.total??s.points??0),answers:Array.isArray(s.answers)?s.answers:[]}));
+   const podium=dayScores.filter(s=>s.total>0).sort((a,b)=>b.total-a.total).slice(0,3);
+   const dayLabel=latest.puzzle?"GAME #"+latest.puzzle:latest.day?"DAY "+latest.day:"LATEST COMPLETED ROUND";
+   $("dispatch-content").innerHTML='<div class="dispatch-meta">'+esc(dayLabel)+'</div>'+(podium.length?'<div class="dispatch-podium">'+podium.map((s,i)=>{
+    const answers=s.answers.slice().sort((a,b)=>Number(b.points??b.score??0)-Number(a.points??a.score??0));
+    const best=answers[0]||s.bestAnswer||null;
+    const bestText=best?(best.answer||best.text||best.response||"Answer recorded"):"Best-answer detail not supplied";
+    const question=best?(best.question||best.prompt||""):"";
+    const pts=best?(best.points??best.score):null;
+    return '<article class="dispatch-place dispatch-place-'+(i+1)+'"><div class="dispatch-rank">0'+(i+1)+'</div><div class="dispatch-player"><h3>'+esc(s.name)+'</h3><p class="dispatch-best"><strong>BEST ANSWER</strong> '+esc(bestText)+'</p>'+(question?'<p class="dispatch-question">'+esc(question)+'</p>':'')+(pts!==null?'<p class="dispatch-answer-points">'+fmt(pts)+' points</p>':'')+'</div><div class="dispatch-total"><b>'+fmt(s.total)+'</b><small>DAILY POINTS</small></div></article>';
+   }).join("")+'</div>':'<div class="dispatch-preseason"><h3>NO SCORES RECORDED FOR THIS ROUND YET.</h3></div>');
+  }
+ }
  if($("historical-positioning")){
-  const ranked=[...players].sort((x,y)=>y.average-x.average);
-  $("historical-positioning").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Historical rank</th><th>Competitor</th><th>Average</th><th>Games</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+fmt(x.average)+'</td><td>'+x.games+'</td></tr>').join("")+'</tbody></table></div><p class="method-note">Pre-tournament snapshot from the available November submissions. This is historical positioning, not the December championship leaderboard; sample sizes differ.</p>';
+  const metricOptions=[
+   {key:"average",label:"Historical average",high:true,format:v=>fmt(v)},
+   {key:"total",label:"Historical total",high:true,format:v=>fmt(v)},
+   {key:"best",label:"Best score",high:true,format:v=>fmt(v)},
+   {key:"median",label:"Median score",high:true,format:v=>fmt(v)},
+   {key:"worst",label:"Lowest score",high:false,format:v=>fmt(v)},
+   {key:"sd",label:"Standard deviation",high:false,format:v=>fmt(v)},
+   {key:"answerMean",label:"Points per answer",high:true,format:v=>fmt(v)},
+   {key:"noAnswerRate",label:"No Answer rate",high:false,format:v=>fmt(v)+"%"},
+   {key:"deepCutRate",label:"Deep Cut rate",high:true,format:v=>fmt(v)+"%"},
+   {key:"lastFive",label:"Last-five average",high:true,format:v=>fmt(v)},
+   {key:"longGame",label:"Long Game probability",high:true,format:v=>fmt(v)+"%"},
+   {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
+  ];
+  const panel=$("historical-positioning");
+  panel.innerHTML='<div class="history-controls"><label for="history-metric">RANK BY</label><select id="history-metric" class="history-select">'+metricOptions.map(m=>'<option value="'+m.key+'">'+m.label+'</option>').join("")+'</select></div><div id="history-ranking-table"></div><p class="method-note">Pre-tournament snapshot from the available November submissions. Rankings update when you choose a different measure. Lower is better for Lowest Score, Standard Deviation and No Answer Rate.</p>';
+  const drawHistory=key=>{
+   const metric=metricOptions.find(m=>m.key===key)||metricOptions[0];
+   const ranked=[...players].sort((x,y)=>metric.high?y[key]-x[key]:x[key]-y[key]);
+   $("history-ranking-table").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Rank</th><th>Competitor</th><th>'+esc(metric.label)+'</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+metric.format(x[key])+'</td></tr>').join("")+'</tbody></table></div>';
+  };
+  drawHistory("average");
+  $("history-metric").addEventListener("change",e=>drawHistory(e.target.value));
  }
  if($("historical-group")&&D.historicalGroup){
   const cats=D.historicalGroup.categories;
@@ -52,7 +91,7 @@
   });
   $("awards-grid").innerHTML=cards.join("");
  }
- if($("krillion-list")) $("krillion-list").innerHTML=(D.krillionClub||[]).map(k=>'<span>'+esc(k.name)+' · Puzzle #'+esc(k.puzzle)+(k.date?' · '+esc(k.date):' · date unconfirmed')+'</span>').join("")||"No verified achievements recorded yet.";
+ if($("krillion-list")) $("krillion-list").innerHTML=(D.krillionClub||[]).map(k=>'<span>'+esc(k.name)+' · Game #'+esc(k.puzzle)+'</span>').join("")||"No verified achievements recorded yet.";
  // The official championship leaderboard contains tournament results only.
  if($("leaderboard-body")){
   if(days.length){
