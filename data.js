@@ -11,6 +11,7 @@ window.KRILL_DATA = {
     {name:"Neil",games:4,total:1285,average:321.3,sd:12.5,median:322.5,best:335,worst:305,lastFive:321.2,longGame:3.9,startingForm:1.7,answers:28,answerMean:45.9,noAnswerRate:7.1,deepCutRate:17.9}
   ],
   historicalGroup:{answers:651,categories:{squid:47,deepCut:16,schooler:25,plankton:7,noAnswer:5}},
+  historicalGames:[{puzzle:137,scores:[{name:"Ali",total:360,counts:{schooler:2,squid:5}}]}],
   tournamentDays:[],
   krillionClub:[{name:"Ant",puzzle:118,date:null,note:"Pre-tournament historical record"}],
   awards:[
