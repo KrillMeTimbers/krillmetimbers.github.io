@@ -16,8 +16,7 @@
  if($("dispatch-content")){
   const latest=days.length?days[days.length-1]:null;
   if(!latest){
-   const lg=[...players].sort((x,y)=>y.longGame-x.longGame),sf=[...players].sort((x,y)=>y.startingForm-x.startingForm);
-   $("dispatch-content").innerHTML='<div class="dispatch-preseason"><p class="eyebrow">THE CAPTAIN’S PRE-SEASON DISPATCH</p><h3>THE HISTORICAL LOGBOOK IS COMPLETE THROUGH #137.</h3><ul class="dispatch-bullets"><li><strong>THE LONG GAME:</strong> '+esc(lg[0].name)+' leads the preserved historical model at '+fmt(lg[0].longGame)+'%, followed by '+esc(lg[1].name)+' and '+esc(lg[2].name)+'.</li><li><strong>STARTING FORM:</strong> Starting Form now uses the Long Game method on each player’s latest five submissions (four for Neil), including results through #137.</li><li><strong>THE CREW:</strong> All seven historical profiles are reconciled against the full answer-level ledger, including Neil’s four recorded games.</li></ul><p class="dispatch-signoff">Seven sailors. One crown. Keep your powder dry. Krill me timbers.</p></div>';
+   $("dispatch-content").innerHTML='<div class="dispatch-preseason"><p class="eyebrow">THE CAPTAIN’S PRE-SEASON DISPATCH</p><h3>THE SHIP IS READY. THE CREW ARE NOT SAFE.</h3><p>The November logbook is sealed and the December crown is up for grabs. Jon starts as the favourite, but Ben, Ant and the rest of the crew are close enough to make mutiny a distinct possibility. The Starting Form guide gives the latest five games a fresh look — four for Neil, who has fewer entries in the book. Seven sailors, one crown, and absolutely no room for excuses. Let battle commence.</p></div>';
   }else{
    const scoreFor=(day,name)=>{const x=(day.scores||[]).find(v=>v.name===name);return x?Number(x.total??x.points??0):0;};
    const totals=players.map(p=>({name:p.name,total:days.reduce((sum,day)=>sum+scoreFor(day,p.name),0)})).sort((x,y)=>y.total-x.total);
