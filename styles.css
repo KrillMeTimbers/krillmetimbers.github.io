@@ -131,3 +131,97 @@
  .profile-detail b{font-size:13px}
  .profile-context{font-size:10px;line-height:1.7}
 }
+
+/* Daily dispatch: a compact, editorial podium between the hero and site destinations. */
+.landing-dispatch{padding:48px 8vw 54px;background:#101f29;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dispatch-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:24px}
+.dispatch-heading h2{font:600 clamp(25px,3.5vw,36px)/1.15 Cinzel;margin:0 0 9px}
+.dispatch-intro{font-size:15px;line-height:1.65;color:var(--muted);margin:0;max-width:680px}
+.dispatch-seal{font:400 42px Cinzel;color:rgba(183,154,98,.35)}
+.dispatch-preseason{padding:24px 26px;border:1px solid rgba(183,154,98,.32);background:linear-gradient(110deg,#1b333e,#142630)}
+.dispatch-preseason h3{font:600 18px Cinzel;margin:0 0 10px}
+.dispatch-preseason p:last-child{font-size:15px;line-height:1.7;color:var(--muted);margin:0;max-width:760px}
+.dispatch-meta{font-size:11px;letter-spacing:.16em;color:var(--gold);margin-bottom:12px}
+.dispatch-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dispatch-place{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;position:relative;padding:19px;background:linear-gradient(145deg,#1b333e,#12232d);border:1px solid var(--line);min-width:0}
+.dispatch-place-1{border-color:rgba(183,154,98,.6)}
+.dispatch-rank{font:600 23px Cinzel;color:var(--gold)}
+.dispatch-player h3{font:600 19px Cinzel;margin:0 0 12px}
+.dispatch-best{font-size:14px;line-height:1.55;margin:0 0 7px;overflow-wrap:anywhere}
+.dispatch-best strong{display:block;font-size:9px;letter-spacing:.14em;color:var(--gold);margin-bottom:4px}
+.dispatch-question{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 5px}
+.dispatch-answer-points{font-size:12px;color:var(--gold);margin:0}
+.dispatch-total{grid-column:2;display:flex;align-items:baseline;gap:7px;margin-top:5px}
+.dispatch-total b{font:600 25px Cinzel;color:var(--cream);font-variant-numeric:tabular-nums}
+.dispatch-total small{font-size:9px;letter-spacing:.1em;color:var(--muted)}
+.history-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+.history-controls label{font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.history-select{min-width:230px;max-width:100%;padding:11px 38px 11px 13px;background:#0b151c;color:var(--cream);border:1px solid rgba(183,154,98,.45);border-radius:0;font:500 14px 'DM Sans',sans-serif}
+.history-select:focus{outline:2px solid var(--gold);outline-offset:2px}
+.history-table th{font-size:11px;letter-spacing:.09em}
+.history-table td{font-size:14px}
+.history-table th:nth-child(1),.history-table td:nth-child(1){width:16%}
+.history-table th:nth-child(2),.history-table td:nth-child(2){width:39%}
+.history-table th:nth-child(3),.history-table td:nth-child(3){width:45%;text-align:right}
+.method-note{font-size:13px;line-height:1.7}
+body{font-size:16px}
+.eyebrow{font-size:11px}
+.landing-copy>p:not(.eyebrow){font-size:15px;line-height:1.75}
+.landing-copy h2{font-size:18px}
+.gold-link{font-size:11px}
+.section-intro,.landing-countdown p:not(.eyebrow),.landing-intro p:not(.eyebrow){font-size:15px;line-height:1.75}
+.destination-card{padding:23px}
+.destination-card h3{font-size:19px}
+.destination-card p{font-size:13px;line-height:1.7}
+.destination-card>b{font-size:10px}
+.page-hero>div:first-child>p:not(.eyebrow){font-size:15px;line-height:1.75}
+.back-link{font-size:10px}
+.content-section{font-size:15px}
+.crew-index{font-size:10px}
+.crew-stat small{font-size:10px}
+.crew-stat b{font-size:17px}
+.profile-detail small{font-size:10px}
+.profile-detail b{font-size:14px}
+.profile-context,.profile-note{font-size:13px;line-height:1.7}
+.prob-row{font-size:12px}
+.forecast-card>p{font-size:13px;line-height:1.75}
+.forecast-label{font-size:10px}
+.award-card h3{font-size:16px}
+.award-card p,.award-winner,.krillion-panel p:not(.eyebrow),.krillion-list{font-size:13px;line-height:1.65}
+.vault-card p:last-child,.vault-empty p,.log-empty p{font-size:13px;line-height:1.75}
+.tag-cloud span{font-size:11px}
+.status-strip{font-size:11px}
+th{font-size:10px}
+td{font-size:13px}
+@media(max-width:650px){
+ .landing-dispatch{padding:36px 6vw 40px}
+ .dispatch-heading{margin-bottom:17px}
+ .dispatch-intro{font-size:14px}
+ .dispatch-podium{grid-template-columns:1fr}
+ .dispatch-place{grid-template-columns:34px minmax(0,1fr) auto;align-items:start;padding:16px}
+ .dispatch-total{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0}
+ .dispatch-total b{font-size:20px}
+ .dispatch-total small{font-size:8px}
+ .dispatch-player h3{font-size:18px}
+ .dispatch-best{font-size:13px}
+ .dispatch-question{font-size:12px}
+ .dispatch-preseason{padding:19px}
+ .dispatch-preseason h3{font-size:16px}
+ .dispatch-preseason p:last-child{font-size:14px}
+ .history-controls{align-items:flex-start;flex-direction:column;gap:7px}
+ .history-select{width:100%;min-width:0;font-size:14px}
+ .history-table th{font-size:9px}
+ .history-table td{font-size:12px}
+ .method-note{font-size:12px}
+ .destination-card p{font-size:13px}
+ .landing-copy>p:not(.eyebrow){font-size:12px;line-height:1.65}
+ .landing-copy h2{font-size:14px}
+ .eyebrow{font-size:9px}
+ .page-hero>div:first-child>p:not(.eyebrow){font-size:14px}
+ .profile-context,.profile-note{font-size:12px}
+ .profile-detail small{font-size:9px}
+ .profile-detail b{font-size:12px}
+ .crew-stat small{font-size:9px}
+ .crew-stat b{font-size:15px}
+ .forecast-card>p,.award-card p,.award-winner,.krillion-panel p:not(.eyebrow),.krillion-list,.vault-card p:last-child,.vault-empty p,.log-empty p{font-size:12px}
+}
