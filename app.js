@@ -12,6 +12,10 @@
   Ali:"A 337.7 historical average with a 2.2% No Answer rate, second-lowest in the available sample.",
   Neil:"Only four historical games are available, so comparisons are especially uncertain. The recorded SD is 12.5, but the sample is much smaller than everyone else's."
  };
+ if($("historical-positioning")){
+  const ranked=[...players].sort((x,y)=>y.average-x.average);
+  $("historical-positioning").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Historical rank</th><th>Competitor</th><th>Average</th><th>Games</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+fmt(x.average)+'</td><td>'+x.games+'</td></tr>').join("")+'</tbody></table></div><p class="method-note">Pre-tournament snapshot from the available November submissions. This is historical positioning, not the December championship leaderboard; sample sizes differ.</p>';
+ }
  if($("historical-group")&&D.historicalGroup){
   const cats=D.historicalGroup.categories;
   $("historical-group").innerHTML='<article class="chart-panel"><p class="eyebrow">THE FLEET IN NUMBERS · PRE-TOURNAMENT</p><h2>HISTORICAL ANSWER MIX</h2><p class="method-note">644 recorded answer slots across the available historical sample. Percentages are rounded.</p><div class="category-mix">'+Object.entries(cats).map(([name,value])=>'<div class="category-mix-row"><span>'+esc(name.replace(/([A-Z])/g," $1"))+'</span><div class="prob-track"><div class="prob-fill" style="width:'+value+'%"></div></div><b>'+value+'%</b></div>').join("")+'</div></article>';
@@ -49,17 +53,21 @@
   $("awards-grid").innerHTML=cards.join("");
  }
  if($("krillion-list")) $("krillion-list").innerHTML=(D.krillionClub||[]).map(k=>'<span>'+esc(k.name)+' · Puzzle #'+esc(k.puzzle)+(k.date?' · '+esc(k.date):' · date unconfirmed')+'</span>').join("")||"No verified achievements recorded yet.";
- // Show the historical baseline until December results exist; then switch to live standings.
+ // The official championship leaderboard contains tournament results only.
  if($("leaderboard-body")){
-  const historical=days.length===0;
-  const rows=historical
-   ? [...players].sort((x,y)=>y.average-x.average).map(p=>({name:p.name,total:p.total,average:p.average}))
-   : players.map(p=>{const total=days.reduce((sum,day)=>sum+Number((day.scores||[]).find(s=>s.name===p.name)?.total||0),0);return {name:p.name,total,average:total/days.length};}).sort((x,y)=>y.total-x.total);
-  $("leaderboard-body").innerHTML=rows.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.name)+'</strong></td><td>'+fmt(p.total)+'</td><td>'+fmt(p.average)+'</td></tr>').join("");
-  const status=$("standings-status"),foot=$("standings-footnote");
-  if(status)status.innerHTML='<i></i> '+(historical?'PRE-SEASON HISTORICAL BASELINE · DECEMBER RESULTS NOT YET RECORDED':'LIVE DECEMBER CHAMPIONSHIP · DAY '+days.length+' OF 31');
-  if(foot)foot.textContent=historical?'Historical totals and averages are from the available pre-tournament submissions. Players have different sample sizes; these are not December championship points.':'Live totals include recorded December days. A missed day scores zero unless the group unanimously approves an average-score replacement.';
-  if(days.length){drawCumulative(days,players);drawDaily(days[days.length-1],players);}else{drawHistoricalBars("cumulative-chart","Historical total points",players.map(p=>({name:p.name,value:p.total})));drawHistoricalBars("daily-chart","Historical average points",players.map(p=>({name:p.name,value:p.average})));drawHistoricalBars("form-chart","Pre-tournament last-five average",players.map(p=>({name:p.name,value:p.lastFive})));}
+  if(days.length){
+   const rows=players.map(p=>{const total=days.reduce((sum,day)=>sum+Number((day.scores||[]).find(s=>s.name===p.name)?.total||0),0);return {name:p.name,total,average:total/days.length};}).sort((x,y)=>y.total-x.total);
+   $("leaderboard-body").innerHTML=rows.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.name)+'</strong></td><td>'+fmt(p.total)+'</td><td>'+fmt(p.average)+'</td></tr>').join("");
+   const status=$("standings-status"),foot=$("standings-footnote");
+   if(status)status.innerHTML='<i></i> LIVE DECEMBER CHAMPIONSHIP · '+days.length+' RECORDED DAY'+(days.length===1?'':'S')+' OF 31';
+   if(foot)foot.textContent='Only December tournament results count here. Historical November scores are kept separately for player profiles and pre-tournament forecasts.';
+   drawCumulative(days,players);drawDaily(days[days.length-1],players);drawHot(days,players);
+  }else{
+   $("leaderboard-body").innerHTML='<tr><td colspan="4" class="empty-cell">The championship table is not open yet. Historical November scores are kept in the pre-tournament records and do not count towards the December crown.</td></tr>';
+   const status=$("standings-status"),foot=$("standings-footnote");
+   if(status)status.innerHTML='<i></i> PRE-SEASON · OFFICIAL CHAMPIONSHIP SCORES: NONE RECORDED';
+   if(foot)foot.textContent='The official leaderboard will begin with the first December result. No November historical points are included in this table.';
+  }
  }
  if(days.length&&$("forecast-grid"))drawHot(days,players);
  function drawHistoricalBars(id,label,items){
