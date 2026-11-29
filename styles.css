@@ -279,3 +279,7 @@ td{font-size:13px}
 /* Crew dossiers: two columns on desktop/tablet, one on narrow mobile. */
 @media(min-width:651px){.crew-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:650px){.crew-grid{grid-template-columns:1fr!important}}
+
+/* Clear, consistent links within the shared dispatch on desktop and mobile. */
+.dispatch-preseason a.dispatch-link{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:700;white-space:normal}
+.dispatch-preseason a.dispatch-link:hover,.dispatch-preseason a.dispatch-link:focus-visible{color:var(--cream);text-decoration-thickness:2px}
