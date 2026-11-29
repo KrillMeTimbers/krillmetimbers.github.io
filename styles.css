@@ -49,3 +49,25 @@
  .landing-hero{grid-template-columns:minmax(0,1fr) 104px!important;padding-left:5vw!important;padding-right:5vw!important}
  .landing-copy h1{font-size:35px!important}
 }
+
+/* Mobile portrait fix: the old decorative-prawn rule absolutely positioned every
+   direct mascot child, collapsing its parent to zero height. The real portrait
+   participates in layout at all widths. */
+.hero-visual>.hero-mascot{
+  position:relative!important;
+  display:block!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  flex:0 1 340px;
+  width:min(100%,340px)!important;
+  height:auto!important;
+  max-height:390px;
+  aspect-ratio:4/5!important;
+  object-fit:cover!important;
+  object-position:50% 38%!important;
+}
+@media(max-width:650px){
+ .hero-visual{display:flex!important;min-height:0!important;height:auto!important;overflow:visible!important}
+ .hero-visual>.hero-mascot{flex:0 1 150px;width:100%!important;max-width:150px;height:auto!important;max-height:210px;aspect-ratio:3/4!important;object-position:50% 35%!important}
+}
