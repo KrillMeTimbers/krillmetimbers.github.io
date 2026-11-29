@@ -1,19 +1,100 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101d27"><title>Krill Me Timbers | The Official Footbaggers Championship</title><meta name="description" content="The Official Footbaggers Championship"><style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-:root{--ink:#101d27;--cream:#eee7d7;--muted:#aeb8b3;--gold:#b79a62;--line:rgba(238,231,215,.16)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--cream);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}
-header{min-height:72px;padding:18px 7vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}header>a{font:700 17px Cinzel;letter-spacing:.1em;color:var(--cream)}header>a span{color:var(--gold)}nav{display:flex;gap:26px}nav a{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}nav a:hover{color:var(--gold)}
-.hero{min-height:600px;padding:100px 9vw 90px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 45%,#2b4850 0%,#1a303a 34%,#101d27 72%)}.hero:after{content:'✳';position:absolute;right:12%;top:65px;font-size:390px;line-height:1;color:rgba(183,154,98,.07);pointer-events:none}.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--gold);font-weight:700;margin:0 0 17px}.hero h1{position:relative;z-index:1;font:700 clamp(55px,8vw,100px)/.95 Cinzel;margin:0 0 24px;letter-spacing:-.04em}.hero h1 em{font-style:normal;color:var(--gold)}.hero h2{font:500 17px Cinzel;letter-spacing:.05em}.hero>p:not(.eyebrow){max-width:390px;color:#c0c5bf;line-height:1.8;font-size:13px;margin:22px 0 30px}.link{display:inline-block;position:relative;z-index:1;padding:14px 17px;border:1px solid var(--gold);font-size:9px;letter-spacing:.15em}.link:hover{background:var(--gold);color:var(--ink)}
-section:not(.hero){padding:78px 9vw;border-bottom:1px solid var(--line)}section h2{font:600 clamp(26px,4vw,40px) Cinzel;margin:0 0 22px}section:not(.hero)>p:not(.eyebrow){font-size:13px;color:var(--muted)}#crew{background:#142630}#forecast{background:#1a303a}
-footer{text-align:center;padding:52px 20px;background:#0b151c;font:700 18px Cinzel;letter-spacing:.14em;color:var(--gold)}footer small{display:block;margin-top:12px;font:9px 'DM Sans',sans-serif;letter-spacing:.2em;color:var(--muted)}
-@media(max-width:700px){header{align-items:flex-start;gap:16px;flex-direction:column}nav{gap:15px;flex-wrap:wrap}nav a{font-size:8px}.hero{padding:75px 7vw;min-height:560px}.hero:after{right:-22%;top:180px;font-size:300px;opacity:.7}section:not(.hero){padding:62px 7vw}}
-</style></head><body>
-<header><a href="#">KRILL ME TIMBERS <span>⚓</span></a><nav><a href="#standings">Standings</a><a href="#crew">The crew</a><a href="#forecast">Forecast</a><a href="#scoring">Scoring</a></nav></header>
-<main>
-<section class="hero"><p class="eyebrow">THE OFFICIAL FOOTBAGGERS CHAMPIONSHIP</p><h1>KRILL ME<br><em>TIMBERS.</em></h1><h2>Seven competitors. Thirty-one days. One crown.</h2><p>A contest of nerve, knowledge and the occasional spectacular brain fade.</p><a class="link" href="#standings">EXPLORE THE CHAMPIONSHIP ↓</a></section>
-<section id="standings"><p class="eyebrow">01 / THE TABLE</p><h2>THE PECKING ORDER</h2><p>Standings will appear here.</p></section>
-<section id="crew"><p class="eyebrow">02 / THE CREW</p><h2>THE COMPETITORS</h2><p>Player profiles will appear here.</p></section>
-<section id="forecast"><p class="eyebrow">03 / THE FORECAST</p><h2>READING THE TIDE</h2><p>Tournament predictions will appear here.</p></section>
-<section id="scoring"><p class="eyebrow">04 / THE CODE</p><h2>THE SCORING LADDER</h2><p>Scoring details will appear here.</p></section>
-</main><footer>KRILL ME TIMBERS ⚓<small>THE OFFICIAL FOOTBAGGERS CHAMPIONSHIP</small></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d27">
+<title>Krill Me Timbers | The Official Footbaggers Championship</title>
+<meta name="description" content="Seven competitors. Thirty-one days. One crown. The official Footbaggers Championship.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#top">KRILL ME TIMBERS <span>⚓</span></a>
+  <nav aria-label="Main navigation">
+    <a href="#standings">Standings</a><a href="#crew">The crew</a><a href="#forecast">Forecast</a><a href="#honours">Honours</a><a href="#vault">Answer Vault</a>
+  </nav>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">THE OFFICIAL FOOTBAGGERS CHAMPIONSHIP</p>
+    <h1>KRILL ME<br><em>TIMBERS.</em></h1>
+    <h2>Seven competitors. Thirty-one days. One crown.</h2>
+    <p>A month-long trial of nerve, knowledge and the occasional spectacular brain fade. Every answer counts. Every point goes in the log.</p>
+    <a class="gold-link" href="#standings">BOARD THE SHIP <span>↓</span></a>
+  </div>
+  <div class="hero-stamp" aria-hidden="true"><span>EST. DECEMBER 2026</span><b>⚓</b><span>NO QUARTER GIVEN</span></div>
+  <div class="hero-bottom"><span>31 DAYS AT SEA</span><span>DECEMBER 01 — 31, 2026</span><span>ONE CUMULATIVE CHAMPION</span></div>
+</section>
+
+<section id="standings" class="section">
+  <div class="section-head"><div><p class="eyebrow">01 / THE TABLE</p><h2>THE PECKING ORDER</h2><p class="section-intro">The championship is decided by cumulative points across all 31 days. The average is a supporting statistic, not the crown itself.</p></div><span class="section-number">01</span></div>
+  <div class="status-strip"><span class="status-dot"></span><span>PRE-SEASON — THE DECEMBER LOG IS NOT OPEN YET</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Competitor</th><th>Total points</th><th>Average / game</th><th>Games</th><th>Best game</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="6" class="empty-cell">The first scores have yet to come aboard. Stand by for 1 December.</td></tr></tbody></table></div>
+  <div class="chart-grid">
+    <article class="chart-panel chart-wide"><div class="panel-head"><div><p class="eyebrow">THE RACE FOR THE CROWN</p><h3>CUMULATIVE POINTS</h3></div><span class="chart-key">31-DAY TOTAL</span></div><div id="cumulative-chart" class="chart-placeholder">The course will be plotted when the first daily scores arrive.</div><p class="chart-note">Tracks each competitor's running December total. The official champion is whoever finishes with the most points.</p></article>
+    <article class="chart-panel"><div class="panel-head"><div><p class="eyebrow">ONE DAY AT A TIME</p><h3>DAILY SCORES</h3></div></div><div id="daily-chart" class="chart-placeholder compact">Daily score comparisons will appear here.</div><p class="chart-note">A day-by-day view of who topped the scoring table.</p></article>
+    <article class="chart-panel"><div class="panel-head"><div><p class="eyebrow">THE LAST FIVE</p><h3>RECENT FORM</h3></div></div><div id="form-chart" class="chart-placeholder compact">The first five tournament results will unlock the form guide.</div><p class="chart-note">A rolling view of the most recent five tournament games, separate from pre-tournament form.</p></article>
+  </div>
+</section>
+
+<section id="crew" class="section section-alt">
+  <div class="section-head"><div><p class="eyebrow">02 / THE MANIFEST</p><h2>THE CREW</h2><p class="section-intro">Seven names on the crew list. The numbers below are historical pre-tournament records, not December standings.</p></div><span class="section-number">02</span></div>
+  <div id="crew-grid" class="crew-grid"></div>
+</section>
+
+<section id="forecast" class="section">
+  <div class="section-head"><div><p class="eyebrow">03 / THE FORECAST</p><h2>READING THE TIDE</h2><p class="section-intro">Four different lenses on the contest. Historical forecasts stay frozen; live views will move as December unfolds.</p></div><span class="section-number">03</span></div>
+  <div class="forecast-grid" id="forecast-grid"></div>
+  <p class="method-note"><strong>Important:</strong> The Long Game and Starting Form are pre-tournament forecasts based on historical results. They are not live predictions. Final Tide will be the live probability of winning the cumulative-points championship.</p>
+</section>
+
+<section id="honours" class="section section-alt">
+  <div class="section-head"><div><p class="eyebrow">04 / THE HONOURS BOARD</p><h2>DECORATIONS & DISGRACES</h2><p class="section-intro">The championship's individual titles. Awards will populate as the December results accumulate.</p></div><span class="section-number">04</span></div>
+  <div class="awards-grid" id="awards-grid"></div>
+  <article class="krillion-panel"><div class="krillion-mark">✦</div><div><p class="eyebrow">A PERMANENT DISTINCTION</p><h3>THE ONE IN A KRILLION CLUB</h3><p>Every recorded perfect rarity gets its own place in the ledger. No member is ever struck from the roll.</p><div id="krillion-list" class="krillion-list"></div></div></article>
+</section>
+
+<section id="vault" class="section">
+  <div class="section-head"><div><p class="eyebrow">05 / THE ARCHIVE</p><h2>THE ANSWER VAULT</h2><p class="section-intro">Every December question, every submitted answer and every score — kept together so the smallest details can become the biggest stories.</p></div><span class="section-number">05</span></div>
+  <div class="vault-intro-grid">
+    <article class="vault-card"><span class="vault-icon">⌕</span><p class="eyebrow">THE QUESTION ARCHIVE</p><h3>THE DAILY RECORD</h3><p>Browse each day's question and the answers submitted by all seven competitors, with the score awarded to each answer.</p></article>
+    <article class="vault-card"><span class="vault-icon">✧</span><p class="eyebrow">PERSONAL BESTS</p><h3>THE ANSWER TROPHY CASE</h3><p>Each competitor's highest-scoring answer to every question, with the original wording, points, puzzle number and date.</p></article>
+  </div>
+  <div class="vault-empty"><span class="eyebrow">THE LEDGER IS READY</span><h3>NO DECEMBER ANSWERS RECORDED YET</h3><p>When the first daily results arrive, the archive will begin. Full historical chat records are not published here.</p></div>
+  <div class="analysis-teaser"><p class="eyebrow">WHAT THE ARCHIVE WILL LET US DISCOVER</p><div class="tag-cloud"><span>Most valuable answers</span><span>Deep Cut specialists</span><span>Category strengths</span><span>Best individual rounds</span><span>Biggest score swings</span><span>Blank-answer counts</span><span>One in a Krillion moments</span></div></div>
+</section>
+
+<section id="scoring" class="section section-alt">
+  <div class="section-head"><div><p class="eyebrow">06 / THE CODE</p><h2>THE SCORING LADDER</h2><p class="section-intro">Six possible outcomes for each answer. The higher the rarity, the richer the haul.</p></div><span class="section-number">06</span></div>
+  <div class="scoring-grid">
+    <div class="score-step"><span>01</span><b>NO ANSWER</b><strong>0</strong><small>POINTS</small></div>
+    <div class="score-step"><span>02</span><b>PLANKTON</b><strong>10</strong><small>POINTS</small></div>
+    <div class="score-step"><span>03</span><b>SCHOOLER</b><strong>30</strong><small>POINTS</small></div>
+    <div class="score-step"><span>04</span><b>SQUID</b><strong>60</strong><small>POINTS</small></div>
+    <div class="score-step"><span>05</span><b>DEEP CUT</b><strong>85</strong><small>POINTS</small></div>
+    <div class="score-step score-krillion"><span>06</span><b>ONE IN A KRILLION</b><strong>100</strong><small>POINTS</small></div>
+  </div>
+</section>
+
+<section id="rules" class="section">
+  <div class="section-head"><div><p class="eyebrow">07 / ARTICLES OF THE SHIP</p><h2>THE OFFICIAL RULES</h2><p class="section-intro">The confirmed framework, without inventing the bits still awaiting the captain's word.</p></div><span class="section-number">07</span></div>
+  <div class="rules-list">
+    <div><b>01</b><p><strong>Dates:</strong> 1–31 December 2026.</p></div>
+    <div><b>02</b><p><strong>Field:</strong> Seven competitors — Jon, Ben, Ant, James, Sammy, Ali and Neil.</p></div>
+    <div><b>03</b><p><strong>Champion:</strong> The competitor with the highest cumulative points total across the competition.</p></div>
+    <div><b>04</b><p><strong>Daily scoring:</strong> Each answer is scored using the six-step scoring ladder.</p></div>
+    <div><b>05</b><p><strong>Still to confirm:</strong> How missed days are treated, tie-break procedure and any eligibility rules. These will be added only when confirmed.</p></div>
+  </div>
+</section>
+
+<section id="log" class="section section-alt">
+  <div class="section-head"><div><p class="eyebrow">08 / THE SHIP'S LOG</p><h2>DISPATCHES FROM THE DEEP</h2><p class="section-intro">Milestones, records, notable rounds and the occasional cannon salute.</p></div><span class="section-number">08</span></div>
+  <div id="ship-log" class="log-empty">The logbook awaits its first December dispatch.</div>
+</section>
+</main>
+<footer><div class="footer-mark">KRILL ME TIMBERS <span>⚓</span></div><small>THE OFFICIAL FOOTBAGGERS CHAMPIONSHIP · DECEMBER 2026</small><small class="footer-whisper">KEEP YOUR WITS SHARP AND YOUR ANSWERS SHARPER.</small></footer>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
