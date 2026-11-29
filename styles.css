@@ -240,3 +240,27 @@ td{font-size:13px}
  .landing-copy h2{font-size:20px}
  .gold-link{font-size:12px}
 }
+
+/* Crew page: two clear views for pre-tournament history and live December performance. */
+.crew-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:0 0 24px;padding-bottom:10px}
+.crew-tab{appearance:none;background:transparent;border:1px solid var(--line);color:var(--muted);padding:12px 20px;font:600 13px 'DM Sans',sans-serif;letter-spacing:.04em;cursor:pointer}
+.crew-tab:hover,.crew-tab:focus-visible{border-color:var(--gold);color:var(--cream)}
+.crew-tab.is-active{background:rgba(183,154,98,.12);border-color:var(--gold);color:var(--cream)}
+.crew-tab-panel[hidden]{display:none!important}
+.crew-tab-panel{display:block}
+.tournament-crew-intro{margin:0 0 22px;padding:22px 25px;border:1px solid var(--line);background:linear-gradient(110deg,#1b333e,#142630)}
+.tournament-crew-intro h2{font:600 25px Cinzel;margin:0 0 10px}
+.tournament-crew-intro p:last-child{font-size:15px;line-height:1.75;color:var(--muted);max-width:850px}
+.crew-tab-empty{grid-column:1/-1;padding:30px;border:1px dashed rgba(183,154,98,.4);background:rgba(17,32,42,.5)}
+.crew-tab-empty h3{font:600 19px Cinzel;margin:0 0 8px}
+.crew-tab-empty p{font-size:15px;line-height:1.7;color:var(--muted)}
+.tournament-crew-card .profile-detail-grid a{font-size:12px;font-weight:600}
+.tournament-crew-card .profile-detail b{overflow-wrap:anywhere}
+@media(max-width:650px){
+ .crew-tabs{gap:6px}
+ .crew-tab{flex:1;padding:11px 7px;font-size:11px}
+ .tournament-crew-intro{padding:18px}
+ .tournament-crew-intro h2{font-size:21px}
+ .tournament-crew-intro p:last-child,.crew-tab-empty p{font-size:13px}
+ .crew-tab-empty{padding:20px}
+}
