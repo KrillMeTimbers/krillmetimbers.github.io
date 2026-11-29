@@ -17,8 +17,11 @@
    {title:"Biggest Bellyflopper",description:"Largest spread between a player's highest and lowest counted daily score.",metric:"range",unit:"point range"}
   ];
   const rows=names.map(name=>{
-   const entries=days.flatMap(day=>(day.scores||[]).filter(s=>s.name===name).map(s=>({total:Number(s.total??s.points??0),deepCuts:Number(s.deepCuts??s.counts?.deepCuts??0),noAnswers:Number(s.noAnswers??s.counts?.noAnswers??0),squids:Number(s.squids??s.counts?.squids??0)})));
-   const total=entries.reduce((sum,e)=>sum+e.total,0), count=entries.length;
+   const entries=days.map(day=>{
+    const s=(day.scores||[]).find(x=>x.name===name);
+    return {total:Number(s?.total??s?.points??0),deepCuts:Number(s?.deepCuts??s?.counts?.deepCuts??0),noAnswers:Number(s?.noAnswers??s?.counts?.noAnswers??0),squids:Number(s?.squids??s?.counts?.squids??0)};
+   });
+   const total=entries.reduce((sum,e)=>sum+e.total,0), count=days.length;
    return {name,total,average:count?total/count:0,deepCuts:entries.reduce((s,e)=>s+e.deepCuts,0),noAnswers:entries.reduce((s,e)=>s+e.noAnswers,0),squids:entries.reduce((s,e)=>s+e.squids,0),range:count?Math.max(...entries.map(e=>e.total))-Math.min(...entries.map(e=>e.total)):0,count};
   });
   const cards=defs.map(def=>{
