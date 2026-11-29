@@ -28,3 +28,7 @@ Add each completed day to `tournamentDays` in `data.js` using `{date:"YYYY-MM-DD
 - Long Game and Starting Form are frozen pre-tournament views.
 - Hot Streak is the rolling five-game tournament form view.
 - Final Tide is a separate live forecast for the cumulative-points champion. Document its simulation method before publishing probabilities.
+
+
+## Visual direction
+Keep the visual identity cinematic and maritime: deep navy, charcoal, dark teal, aged cream, restrained brass/gold and natural prawn orange-pink. Use a classic display serif with a clean sans-serif. Keep layouts uncluttered with one focal point and generous breathing room. Do not add cartoon shrimp, repeated mascot illustrations, novelty props or oversized decorative graphics. The previously approved realistic prawn-pirate portrait should be re-uploaded by the site owner before it is placed as a restrained, correctly cropped image asset.
