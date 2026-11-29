@@ -84,7 +84,7 @@
    const allAnswers=games.flatMap(g=>(g.score.answers||[]).map(a=>({...a,puzzle:g.day.puzzle??g.day.day,question:a.question||a.prompt||"",answer:a.answer||a.text||a.response||"",points:Number(a.points??a.score??0)})));
    const unique=allAnswers.map(answer=>{
     const peerScores=days.filter(day=>String(day.puzzle??day.day)===String(answer.puzzle)).flatMap(day=>(day.scores||[]).filter(s=>s.name!==player.name).flatMap(s=>(s.answers||[]).filter(a=>String(a.question||a.prompt||"").trim().toLowerCase()===String(answer.question).trim().toLowerCase()).map(a=>Number(a.points??a.score??0))));
-    const others=peerScores.filter(v=>v!==answer.points);
+    const others=peerScores;
     return {...answer,margin:others.length?answer.points-Math.max(...others):null};
    }).filter(a=>a.margin!==null).sort((a,b)=>b.margin-a.margin)[0];
    const countAnswers=(kind,points)=>allAnswers.filter(a=>String(a.category||"").toLowerCase().replace(/[^a-z]/g,"")===kind||a.points===points).length;
