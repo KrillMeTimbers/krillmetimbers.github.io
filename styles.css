@@ -103,3 +103,9 @@
 .historical-bar-row{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:9px;align-items:center;font-size:9px}
 .historical-bar-row>b{text-align:right;font-size:9px;font-variant-numeric:tabular-nums}
 .historical-bar-row .prob-track{height:7px}
+
+.historical-group{margin-bottom:18px}
+.category-mix{display:grid;gap:9px;margin-top:15px}
+.category-mix-row{display:grid;grid-template-columns:100px minmax(0,1fr) 35px;gap:10px;align-items:center;font-size:9px;text-transform:capitalize}
+.category-mix-row b{text-align:right;font-variant-numeric:tabular-nums}
+.category-mix-row .prob-track{height:7px}
