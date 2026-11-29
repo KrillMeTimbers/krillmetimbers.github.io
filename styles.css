@@ -71,3 +71,30 @@
  .hero-visual{display:flex!important;min-height:0!important;height:auto!important;overflow:visible!important}
  .hero-visual>.hero-mascot{flex:0 1 150px;width:100%!important;max-width:150px;height:auto!important;max-height:210px;aspect-ratio:3/4!important;object-position:50% 35%!important}
 }
+
+/* Compact four-column standings table designed for portrait phone screens. */
+.standings-table-wrap{overflow-x:hidden}
+.standings-table{width:100%;min-width:0;table-layout:fixed}
+.standings-table th,.standings-table td{padding:13px 10px}
+.standings-table th{font-size:8px;letter-spacing:.09em}
+.standings-table th:nth-child(1),.standings-table td:nth-child(1){width:12%;text-align:center}
+.standings-table th:nth-child(2),.standings-table td:nth-child(2){width:28%}
+.standings-table th:nth-child(3),.standings-table td:nth-child(3){width:30%;text-align:right;font-variant-numeric:tabular-nums}
+.standings-table th:nth-child(4),.standings-table td:nth-child(4){width:30%;text-align:right;font-variant-numeric:tabular-nums}
+.standings-table td:nth-child(2){font-weight:600}
+.table-footnote{font-size:10px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.profile-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.profile-detail{min-width:0}
+.profile-detail small{display:block;color:var(--muted);font-size:7px;letter-spacing:.08em;text-transform:uppercase;line-height:1.4}
+.profile-detail b{font-size:12px;font-variant-numeric:tabular-nums}
+.profile-context{font-size:9px;color:var(--muted);line-height:1.6;margin-top:11px}
+@media(max-width:480px){
+ .standings-table th,.standings-table td{padding:12px 5px}
+ .standings-table th{font-size:7px;letter-spacing:.015em;white-space:normal;line-height:1.25}
+ .standings-table td{font-size:10px}
+ .standings-table th:nth-child(1),.standings-table td:nth-child(1){width:11%}
+ .standings-table th:nth-child(2),.standings-table td:nth-child(2){width:25%}
+ .standings-table th:nth-child(3),.standings-table td:nth-child(3){width:32%}
+ .standings-table th:nth-child(4),.standings-table td:nth-child(4){width:32%}
+ .profile-detail b{font-size:11px}
+}
