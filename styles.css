@@ -225,3 +225,18 @@ td{font-size:13px}
  .crew-stat b{font-size:15px}
  .forecast-card>p,.award-card p,.award-winner,.krillion-panel p:not(.eyebrow),.krillion-list,.vault-card p:last-child,.vault-empty p,.log-empty p{font-size:12px}
 }
+
+/* Desktop legibility pass: retain the current compact mobile scale. */
+@media(min-width:901px){
+ .landing-dashboard{padding-top:66px;padding-bottom:88px}
+ .section-head h2{font-size:clamp(34px,3.2vw,46px)}
+ .section-intro{font-size:17px;line-height:1.8}
+ .destination-card{padding:27px;min-height:238px}
+ .destination-card h3{font-size:22px}
+ .destination-card p{font-size:15px;line-height:1.8;max-width:380px}
+ .destination-card>b{font-size:11px}
+ .landing-countdown p:not(.eyebrow),.landing-intro p:not(.eyebrow){font-size:17px}
+ .landing-copy>p:not(.eyebrow){font-size:17px;line-height:1.8}
+ .landing-copy h2{font-size:20px}
+ .gold-link{font-size:12px}
+}
