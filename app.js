@@ -16,7 +16,9 @@
  if($("dispatch-content")){
   const latest=days.length?days[days.length-1]:null;
   if(!latest){
-   $("dispatch-content").innerHTML='<div class="dispatch-preseason"><p class="eyebrow">THE CAPTAIN’S PRE-SEASON DISPATCH</p><h3>THE SHIP IS READY. THE CREW ARE NOT SAFE.</h3><p>The November logbook is sealed and the December crown is up for grabs. Jon starts as the favourite, but Ben, Ant and the rest of the crew are close enough to make mutiny a distinct possibility. The Starting Form guide gives the latest five games a fresh look — four for Neil, who has fewer entries in the book. Seven sailors, one crown, and absolutely no room for excuses. Let battle commence.</p></div>';
+   const lg=[...players].sort((x,y)=>y.longGame-x.longGame);
+   const sf=[...players].sort((x,y)=>y.startingForm-x.startingForm);
+   $("dispatch-content").innerHTML='<div class="dispatch-preseason"><p class="eyebrow">THE CAPTAIN’S PRE-SEASON DISPATCH</p><h3>THE SHIP IS READY. THE CREW ARE NOT SAFE.</h3><ul class="dispatch-bullets"><li><strong>THE FAVOURITE:</strong> '+esc(lg[0].name)+' leads the pre-season charge, with '+esc(lg[1].name)+' and '+esc(lg[2].name)+' close behind. But there is a long month at sea, and plenty of time for the order to change.</li><li><strong>RECENT FORM:</strong> '+esc(sf[0].name)+' leads the latest-form picture. This view puts the spotlight on each sailor’s most recent games, so a strong finish to November has not gone unnoticed.</li><li><strong>THE CREW:</strong> The profiles and answer records are up to date through game #137. The logbook is shut; now the real contest begins.</li></ul><p class="dispatch-signoff">Seven sailors. One crown. Keep your powder dry. Krill me timbers.</p></div>';
   }else{
    const scoreFor=(day,name)=>{const x=(day.scores||[]).find(v=>v.name===name);return x?Number(x.total??x.points??0):0;};
    const totals=players.map(p=>({name:p.name,total:days.reduce((sum,day)=>sum+scoreFor(day,p.name),0)})).sort((x,y)=>y.total-x.total);
