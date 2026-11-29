@@ -3,7 +3,7 @@ window.KRILL_DATA = {
   tournament: { start:"2026-12-01", end:"2026-12-31", days:31, status:"preseason" },
   players:[
     {name:"Jon",games:17,total:6280,average:369.4,sd:95.6,median:370,best:495,worst:180,lastFive:331,longGame:43.4,startingForm:7.3,answers:119,answerMean:52.8,noAnswerRate:5.9,deepCutRate:13.4},
-    {name:"Ben",games:17,total:6080,average:357.6,sd:62.5,median:null,best:440,worst:220,lastFive:390,lastFiveAsOf:136,longGame:18.5,startingForm:49.1,answers:112,answerMean:52.1,noAnswerRate:2.9,deepCutRate:18.1},
+    {name:"Ben",games:17,total:6080,average:357.6,sd:62.5,median:null,best:440,worst:220,lastFive:390,lastFiveAsOf:136,longGame:18.5,startingForm:49.1,answers:112,answerMean:51.6,noAnswerRate:2.7,deepCutRate:17.0,answerStatsAsOf:137},
     {name:"Ant",games:11,total:3895,average:354.1,sd:67.7,median:380,best:445,worst:265,lastFive:361,longGame:18.2,startingForm:18.7,answers:77,answerMean:49.9,noAnswerRate:14.3,deepCutRate:16.9},
     {name:"James",games:14,total:4845,average:346.1,sd:52.9,median:350,best:415,worst:240,lastFive:358,longGame:7.1,startingForm:11.9,answers:98,answerMean:49.4,noAnswerRate:2.0,deepCutRate:13.3},
     {name:"Sammy",games:18,total:6175,average:343.1,sd:56.4,median:345,best:460,worst:225,lastFive:311,longGame:4.8,startingForm:0.8,answers:126,answerMean:49.0,noAnswerRate:4.0,deepCutRate:18.3},

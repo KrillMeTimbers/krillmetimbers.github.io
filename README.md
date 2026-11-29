@@ -1,5 +1,5 @@
-# Krill Me Timbers
-The Official Footbaggers Championship — public GitHub Pages site.
+# The Krillion-Ship
+The Official Footbaggers Championship — public GitHub Pages site. Slogan: “Krill me timbers!”
 
 ## Tournament
 - Dates: 1–31 December 2026.

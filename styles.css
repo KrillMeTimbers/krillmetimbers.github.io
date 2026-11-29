@@ -273,3 +273,5 @@ td{font-size:13px}
 .tournament-crew-card .profile-detail b{font-size:12px}
 .tournament-crew-card .profile-detail a{color:var(--cream);text-decoration-color:rgba(183,154,98,.55);text-underline-offset:3px}
 .tournament-crew-card .profile-detail a:hover{color:var(--gold)}
+
+.crew-grid{grid-template-columns:1fr}.crew-card{min-width:0}.profile-context{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.75}.profile-context li{margin:4px 0}.brand-tagline,.footer-tagline{display:block;font:700 8px 'DM Sans',sans-serif;letter-spacing:.18em;color:var(--gold);margin-top:4px}@media(max-width:900px){.crew-grid{grid-template-columns:1fr}}@media(max-width:650px){.crew-grid{grid-template-columns:1fr}.crew-card{width:100%}}
