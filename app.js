@@ -72,28 +72,50 @@
  });
  function renderTournamentCrew(){
   const target=$("tournament-crew-grid");if(!target)return;
-  if(!days.length){target.innerHTML='<div class="crew-tab-empty"><h3>THE DECEMBER LOG IS NOT OPEN</h3><p>Tournament profiles will populate as daily scores and answers are entered from 1 December.</p><a href="standings.html">View the championship standings →</a></div>';return;}
-  const cards=players.map((player,index)=>{
+  const metrics=[
+   {key:"total",label:"Cumulative points",high:true},{key:"average",label:"Average per game",high:true},
+   {key:"best",label:"Highest game",high:true},{key:"worst",label:"Lowest game",high:false},
+   {key:"median",label:"Median game",high:true},{key:"sd",label:"Score consistency (SD)",high:false},
+   {key:"answerMean",label:"Points per answer",high:true},{key:"deepCuts",label:"Deep Cuts",high:true},
+   {key:"squids",label:"Squids",high:true},{key:"noAnswers",label:"No Answers",high:false},
+   {key:"lastFive",label:"Latest five-game average",high:true}
+  ];
+  const rows=players.map((player,index)=>{
    const games=days.map(day=>{
     const score=(day.scores||[]).find(s=>s.name===player.name);
     return score?{day,score,total:Number(score.total??score.points??0)}:null;
    }).filter(Boolean);
    const totals=games.map(g=>g.total),total=totals.reduce((s,v)=>s+v,0),average=games.length?total/games.length:0;
+   const sorted=totals.slice().sort((a,b)=>a-b),median=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):0;
+   const sd=totals.length>1?Math.sqrt(totals.reduce((s,v)=>s+(v-average)**2,0)/(totals.length-1)):0;
    const best=games.length?games.reduce((a,b)=>b.total>a.total?b:a):null;
    const worst=games.length?games.reduce((a,b)=>b.total<a.total?b:a):null;
    const allAnswers=games.flatMap(g=>(g.score.answers||[]).map(a=>({...a,puzzle:g.day.puzzle??g.day.day,question:a.question||a.prompt||"",answer:a.answer||a.text||a.response||"",points:Number(a.points??a.score??0)})));
-   const unique=allAnswers.map(answer=>{
+   const answerMean=allAnswers.length?allAnswers.reduce((s,a)=>s+a.points,0)/allAnswers.length:0;
+   const unique=allAnswers.filter(a=>a.question.trim()).map(answer=>{
     const peerScores=days.filter(day=>String(day.puzzle??day.day)===String(answer.puzzle)).flatMap(day=>(day.scores||[]).filter(s=>s.name!==player.name).flatMap(s=>(s.answers||[]).filter(a=>String(a.question||a.prompt||"").trim().toLowerCase()===String(answer.question).trim().toLowerCase()).map(a=>Number(a.points??a.score??0))));
-    const others=peerScores;
-    return {...answer,margin:others.length?answer.points-Math.max(...others):null};
+    return {...answer,margin:peerScores.length?answer.points-Math.max(...peerScores):null};
    }).filter(a=>a.margin!==null).sort((a,b)=>b.margin-a.margin)[0];
    const countAnswers=(kind,points)=>allAnswers.filter(a=>String(a.category||"").toLowerCase().replace(/[^a-z]/g,"")===kind||a.points===points).length;
-   const deep=countAnswers("deepcut",85),squid=countAnswers("squid",60),noAnswer=countAnswers("noanswer",0);
+   const deepCuts=countAnswers("deepcut",85),squids=countAnswers("squid",60),noAnswers=countAnswers("noanswer",0);
+   const recent=totals.slice(-5),lastFive=recent.length?recent.reduce((s,v)=>s+v,0)/recent.length:0;
    const linkGame=g=>g?'<a href="vault.html#game-'+encodeURIComponent(g.day.puzzle??g.day.day)+'">Game #'+esc(g.day.puzzle??g.day.day)+' · '+fmt(g.total)+' pts ↗</a>':'—';
    const uniqueLink=unique?'<a href="vault.html#game-'+encodeURIComponent(unique.puzzle)+'">Game #'+esc(unique.puzzle)+' · '+fmt(unique.points)+' pts, '+(unique.margin>0?"+":"")+fmt(unique.margin)+' vs next-best ↗</a>':'Not enough matched answer records yet';
-   return '<article class="crew-card tournament-crew-card"><span class="crew-index">CREW MEMBER 0'+(index+1)+' · DECEMBER CAMPAIGN</span><h3>'+esc(player.name)+'</h3><div class="crew-stats"><div class="crew-stat"><small>Tournament total</small><b>'+fmt(total)+'</b></div><div class="crew-stat"><small>Average / game</small><b>'+fmt(average)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+games.length+'</b></div><div class="crew-stat"><small>Answers logged</small><b>'+allAnswers.length+'</b></div></div><div class="profile-detail-grid"><div class="profile-detail"><small>Highest game</small><b>'+linkGame(best)+'</b></div><div class="profile-detail"><small>Lowest game</small><b>'+linkGame(worst)+'</b></div><div class="profile-detail"><small>Most unique answer</small><b>'+uniqueLink+'</b></div><div class="profile-detail"><small>Deep Cuts</small><b>'+deep+'</b></div><div class="profile-detail"><small>Squids</small><b>'+squid+'</b></div><div class="profile-detail"><small>No Answers</small><b>'+noAnswer+'</b></div></div><p class="profile-context">The “most unique answer” is the answer with the largest points lead over the next-best recorded answer to the same question from another competitor. It appears once comparable answer records are available.</p></article>';
-  }).join("");
-  target.innerHTML=cards;
+   const metricsHtml='<div class="profile-detail-grid"><div class="profile-detail"><small>Highest game</small><b>'+linkGame(best)+'</b></div><div class="profile-detail"><small>Lowest game</small><b>'+linkGame(worst)+'</b></div><div class="profile-detail"><small>Most unique answer</small><b>'+uniqueLink+'</b></div><div class="profile-detail"><small>Median game</small><b>'+fmt(median)+'</b></div><div class="profile-detail"><small>Score SD</small><b>'+fmt(sd)+'</b></div><div class="profile-detail"><small>Points / answer</small><b>'+fmt(answerMean)+'</b></div><div class="profile-detail"><small>Deep Cuts</small><b>'+deepCuts+'</b></div><div class="profile-detail"><small>Squids</small><b>'+squids+'</b></div><div class="profile-detail"><small>No Answers</small><b>'+noAnswers+'</b></div><div class="profile-detail"><small>Latest five avg.</small><b>'+fmt(lastFive)+'</b></div></div>';
+   return {name:player.name,index,total,average,best:best?best.total:0,worst:worst?worst.total:0,median,sd,answerMean,deepCuts,squids,noAnswers,lastFive,games:games.length,answers:allAnswers.length,html:'<article class="crew-card tournament-crew-card"><span class="crew-index">CREW MEMBER 0'+(index+1)+' · DECEMBER CAMPAIGN</span><h3>'+esc(player.name)+'</h3><div class="crew-stats"><div class="crew-stat"><small>Tournament total</small><b>'+fmt(total)+'</b></div><div class="crew-stat"><small>Average / game</small><b>'+fmt(average)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+games.length+'</b></div><div class="crew-stat"><small>Answers logged</small><b>'+allAnswers.length+'</b></div></div>'+metricsHtml+'<p class="profile-context">“Most unique answer” means the largest points lead over the best recorded answer to the same question from another competitor. It appears when comparable answer records exist.</p></article>'};
+  });
+  if(!days.length){
+   target.innerHTML='<div class="crew-tab-empty"><h3>THE DECEMBER LOG IS NOT OPEN</h3><p>Tournament profiles and rankings will populate as daily scores and answers are entered from 1 December.</p><a href="standings.html">View the championship standings →</a></div>';
+   if($("tournament-positioning"))$("tournament-positioning").innerHTML='<p class="eyebrow">THE DECEMBER ORDER</p><h2>TOURNAMENT RANKING</h2><p class="method-note">The ranking selector will activate after the first December results are recorded.</p>';
+   return;
+  }
+  target.innerHTML=rows.map(r=>r.html).join("");
+  const control=$("tournament-ranking-control"),table=$("tournament-ranking-table");
+  if(control&&table){
+   control.innerHTML='<label for="tournament-rank-by">RANK BY</label><select id="tournament-rank-by" class="history-select">'+metrics.map(m=>'<option value="'+m.key+'">'+m.label+'</option>').join("")+'</select>';
+   const draw=key=>{const m=metrics.find(x=>x.key===key)||metrics[0],ranked=rows.slice().sort((a,b)=>m.high?b[key]-a[key]:a[key]-b[key]);table.innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Rank</th><th>Competitor</th><th>'+esc(m.label)+'</th></tr></thead><tbody>'+ranked.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(r.name)+'</strong></td><td>'+fmt(r[key])+'</td></tr>').join("")+'</tbody></table></div>';};
+   draw("total");control.querySelector("select").addEventListener("change",e=>draw(e.target.value));
+  }
  }
  renderTournamentCrew();
  const probCard=(title,label,desc,key)=>'<article class="forecast-card" id="'+(key==="longGame"?"long-game":"starting-form")+'"><p class="forecast-label">'+label+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="prob-list">'+[...players].sort((a,b)=>b[key]-a[key]).map(p=>'<div class="prob-row"><span>'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+p[key]+'%"></div></div><span class="prob-value">'+p[key].toFixed(1)+'%</span></div>').join("")+'</div></article>';
