@@ -410,3 +410,12 @@ td{font-size:13px}
 .tournament-crew-card.is-awaiting-results .crew-stats b,.tournament-crew-card.is-awaiting-results .profile-detail b{color:var(--muted)}
 .crew-history-bars.is-empty .crew-history-track{background:repeating-linear-gradient(90deg,rgba(207,215,211,.08) 0 8px,transparent 8px 14px)}
 .tournament-positioning .history-controls{margin-top:15px}
+
+
+/* Tournament time-window and collective answer-category summary. */
+.tournament-answer-mix{display:grid;gap:11px;margin-top:18px}
+.tournament-answer-mix .category-mix-row{display:grid;grid-template-columns:110px minmax(0,1fr) 105px;gap:12px;align-items:center;font-size:11px}
+.tournament-answer-mix .category-mix-row>b{text-align:right;font-variant-numeric:tabular-nums}
+.tournament-krillion-total{display:flex;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);font-size:12px}
+.tournament-krillion-total b{color:var(--gold)}
+@media(max-width:650px){.tournament-answer-mix .category-mix-row{grid-template-columns:82px minmax(0,1fr) 82px;gap:8px;font-size:10px}}

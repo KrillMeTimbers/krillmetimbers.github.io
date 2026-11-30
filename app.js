@@ -76,6 +76,7 @@ if($("historical-positioning")){
  }
  if($("crew-grid"))$("crew-grid").innerHTML=players.map((p,i)=>'<article class="crew-card"><span class="crew-index">CREW MEMBER 0'+(i+1)+' · PRE-TOURNAMENT</span><h3 style="color:'+(D.playerColours?.[p.name]||"var(--cream)")+'">'+esc(p.name)+'</h3><p class="profile-epithet">'+profileEpithets[p.name]+'</p><div class="crew-stats"><div class="crew-stat"><small>Historical average</small><b>'+fmt(p.average)+'</b></div><div class="crew-stat"><small>Historical total</small><b>'+fmt(p.total)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+fmt(p.games)+'</b></div><div class="crew-stat"><small>Best game</small><b>'+fmt(p.best)+'</b></div></div><div class="profile-detail-grid"><div class="profile-detail"><small>Median</small><b>'+fmt(p.median)+'</b></div><div class="profile-detail"><small>Lowest</small><b>'+fmt(p.worst)+'</b></div><div class="profile-detail"><small>Std. deviation</small><b>'+fmt(p.sd)+'</b></div><div class="profile-detail"><small>Points / answer</small><b>'+fmt(p.answerMean)+'</b></div><div class="profile-detail"><small>No Answer</small><b>'+fmt(p.noAnswerRate)+'%</b></div><div class="profile-detail"><small>Deep Cut</small><b>'+fmt(p.deepCutRate)+'%</b></div><div class="profile-detail"><small>Answers logged</small><b>'+fmt(p.answers)+'</b></div><div class="profile-detail"><small><a href="forecast.html#starting-form">'+(p.lastFiveAsOf?'Last-five avg. (to #'+p.lastFiveAsOf+')':'Last-five avg.')+' ↗</a></small><b>'+fmt(p.lastFive)+'</b></div><div class="profile-detail"><small><a href="forecast.html#long-game">Long Game ↗</a></small><b>'+fmt(p.longGame)+'%</b></div><div class="profile-detail"><small><a href="forecast.html#starting-form">Starting Form ↗</a></small><b>'+fmt(p.startingForm)+'%</b></div></div><ul class="profile-context">'+profileNotes[p.name].split(". ").map((bit,i,arr)=>"<li>"+esc(bit+(i<arr.length-1?".":""))+"</li>").join("")+'</ul></article>').join("");
 
+ let tournamentWindow="all";
  // Historical / live tournament crew tabs.
  document.querySelectorAll("[data-crew-tab]").forEach(button=>{
   button.addEventListener("click",()=>{
@@ -86,6 +87,7 @@ if($("historical-positioning")){
  });
  function renderTournamentCrew(){
   const target=$("tournament-crew-grid");if(!target)return;
+  const selectedDays=tournamentWindow==="recent"?days.slice(-5):days;
   const metricDefs=[
    {key:"total",label:"Cumulative points",high:true,format:fmt},
    {key:"average",label:"Average per game",high:true,format:fmt},
@@ -117,7 +119,7 @@ if($("historical-positioning")){
    return "other";
   };
   const rows=players.map((player,index)=>{
-   const games=days.map(day=>{
+   const games=selectedDays.map(day=>{
     const score=(day.scores||[]).find(item=>item.name===player.name);
     return score?{day,score,total:Number(score.total??score.points??0)}:null;
    }).filter(Boolean);
@@ -136,7 +138,7 @@ if($("historical-positioning")){
    const rate=count=>standardSlots?count/standardSlots*100:null;
    const recent=totals.slice(-5),lastFive=recent.length?recent.reduce((sum,value)=>sum+value,0)/recent.length:null;
    const unique=allAnswers.filter(answer=>answer.question.trim()).map(answer=>{
-    const peerScores=days.filter(day=>String(day.puzzle??day.day)===String(answer.puzzle)).flatMap(day=>(day.scores||[]).filter(score=>score.name!==player.name).flatMap(score=>(score.answers||[]).filter(item=>String(item.question||item.prompt||"").trim().toLowerCase()===String(answer.question).trim().toLowerCase()).map(item=>Number(item.points??item.score??0))));
+    const peerScores=selectedDays.filter(day=>String(day.puzzle??day.day)===String(answer.puzzle)).flatMap(day=>(day.scores||[]).filter(score=>score.name!==player.name).flatMap(score=>(score.answers||[]).filter(item=>String(item.question||item.prompt||"").trim().toLowerCase()===String(answer.question).trim().toLowerCase()).map(item=>Number(item.points??item.score??0))));
     return {...answer,margin:peerScores.length?answer.points-Math.max(...peerScores):null};
    }).filter(answer=>answer.margin!==null).sort((x,y)=>y.margin-x.margin)[0];
    const gameLink=game=>game?'<a href="vault.html#game-'+encodeURIComponent(game.day.puzzle??game.day.day)+'">Game #'+esc(game.day.puzzle??game.day.day)+' · '+fmt(game.total)+' pts ↗</a>':'Awaiting results';
@@ -162,9 +164,16 @@ if($("historical-positioning")){
     html:'<article class="crew-card tournament-crew-card'+(empty?' is-awaiting-results':'')+'"><span class="crew-index">CREW MEMBER 0'+(index+1)+' · DECEMBER CAMPAIGN</span><h3 style="color:'+(D.playerColours?.[player.name]||"var(--cream)")+'">'+esc(player.name)+'</h3><div class="crew-stats"><div class="crew-stat"><small>Tournament total</small><b>'+show(games.length?total:null)+'</b></div><div class="crew-stat"><small>Average / game</small><b>'+show(average)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+games.length+'</b></div><div class="crew-stat"><small>Answers logged</small><b>'+show(answerSlots||null)+'</b></div></div>'+metricsHtml+'<p class="profile-context">'+(empty?'Ready for the first verified December result. This profile will populate automatically as tournament data is added.':'“Most unique answer” means the largest points lead over the best recorded answer to the same question from another competitor. It appears only when comparable answer records exist.')+'</p></article>'};
   });
   target.innerHTML=rows.map(row=>row.html).join("");
+  const mixTarget=$("tournament-answer-mix");
+  if(mixTarget){
+   const totals=rows.reduce((sum,row)=>{sum.deepCuts+=row.deepCuts;sum.squids+=row.squids;sum.schoolers+=row.schoolers;sum.plankton+=row.plankton;sum.noAnswers+=row.noAnswers;sum.oneInAKrillion+=row.oneInAKrillion;return sum;},{deepCuts:0,squids:0,schoolers:0,plankton:0,noAnswers:0,oneInAKrillion:0});
+   const standard=totals.deepCuts+totals.squids+totals.schoolers+totals.plankton+totals.noAnswers;
+   const categories=[["Deep Cut",totals.deepCuts,"#D99B53"],["Squid",totals.squids,"#C66BC4"],["Schooler",totals.schoolers,"#55A8DB"],["Plankton",totals.plankton,"#A9A1D8"],["No Answer",totals.noAnswers,"#78838C"]];
+   mixTarget.innerHTML='<article class="chart-panel"><p class="eyebrow">THE FLEET IN NUMBERS · DECEMBER</p><h2>TOURNAMENT ANSWER MIX</h2><p class="method-note">'+(tournamentWindow==="recent"?"Across the latest five recorded tournament days.":"Across all recorded tournament days.")+' '+standard+' standard-category answer opportunities. One in a Krillion is shown separately as a 100-point achievement.</p><div class="tournament-answer-mix">'+categories.map(([label,count,colour])=>{const pct=standard?count/standard*100:0;return '<div class="category-mix-row"><span>'+label+'</span><div class="prob-track"><div class="prob-fill" style="width:'+pct+'%;background:'+colour+'"></div></div><b>'+count+' · '+(standard?pct.toFixed(1):"0.0")+'%</b></div>';}).join("")+'</div><div class="tournament-krillion-total"><span>🌟 One in a Krillion</span><b>'+totals.oneInAKrillion+' recorded</b></div></article>';
+  }
   const control=$("tournament-ranking-control"),chart=$("tournament-ranking-table");
   if(control&&chart){
-   control.innerHTML='<div class="history-controls"><label for="tournament-rank-by">RANK BY</label><select id="tournament-rank-by" class="history-select">'+metricDefs.map(metric=>'<option value="'+metric.key+'">'+metric.label+'</option>').join("")+'</select></div>';
+   control.innerHTML='<div class="history-controls"><label for="tournament-window">DATA WINDOW</label><select id="tournament-window" class="history-select"><option value="all"'+(tournamentWindow==="all"?' selected':'')+'>All tournament games</option><option value="recent"'+(tournamentWindow==="recent"?' selected':'')+'>Last five games</option></select><label for="tournament-rank-by">RANK BY</label><select id="tournament-rank-by" class="history-select">'+metricDefs.filter(metric=>!(tournamentWindow==="recent"&&metric.key==="lastFive")).map(metric=>'<option value="'+metric.key+'">'+metric.label+'</option>').join("")+'</select></div>';
    const draw=key=>{
     const metric=metricDefs.find(item=>item.key===key)||metricDefs[0];
     const ranked=rows.slice().sort((x,y)=>{
@@ -181,7 +190,8 @@ if($("historical-positioning")){
      return '<div class="crew-history-bar-row" role="listitem"><div class="crew-history-bar-meta"><span class="crew-history-rank">'+(hasResults?index+1:"—")+'</span><strong style="color:'+(D.playerColours?.[row.name]||"#9AAFC4")+'">'+esc(row.name)+'</strong><b>'+(available?metric.format(value):"Awaiting first result")+'</b></div><div class="crew-history-track" role="img" aria-label="'+esc(row.name)+': '+(available?metric.format(value):"no results yet")+'"><span style="width:'+width+'%;background:'+(D.playerColours?.[row.name]||"#9AAFC4")+'"></span></div></div>';
     }).join("")+'</div><p class="method-note">'+(hasResults?'Rankings use verified December tournament records only. The latest-five average uses up to five recorded games; the sample size is shown in each player dossier.':'The ranking chart is ready. It will populate from December tournament results only; no November scores are carried into this view.')+'</p>';
    };
-   const select=control.querySelector("select");
+   const windowSelect=control.querySelector("#tournament-window"),select=control.querySelector("#tournament-rank-by");
+   windowSelect.addEventListener("change",event=>{tournamentWindow=event.target.value;renderTournamentCrew();});
    select.addEventListener("change",event=>draw(event.target.value));
    draw("total");
   }
