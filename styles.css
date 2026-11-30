@@ -354,3 +354,20 @@ td{font-size:13px}
 .vault-score-track span{display:block;height:100%;border-radius:99px;min-width:2px}
 .vault-answer-text small{font-size:12px;font-weight:700;letter-spacing:.01em}
 @media(max-width:760px){.vault-score-meta{font-size:13px}.vault-score-meta strong,.vault-score-meta>b{font-size:13px}.vault-answer-text small{font-size:12px}}
+
+
+/* Answer Vault estimated crew distribution chart. */
+.vault-distribution-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.vault-distribution-heading h3{margin:0}
+.vault-distribution-heading>span{font-size:10px;letter-spacing:.14em;color:var(--gold);font-weight:700}
+.vault-distribution-chart{width:100%;overflow:hidden}
+.vault-distribution-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.vault-distribution-chart svg text{font-family:inherit;font-size:12px;fill:currentColor;opacity:.7}
+.vault-distribution-chart svg .vault-distribution-axis-title{font-size:11px;letter-spacing:2px;opacity:.6}
+.vault-distribution-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin-top:12px;padding-top:15px;border-top:1px solid var(--line)}
+.vault-distribution-person{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.vault-distribution-person strong{white-space:nowrap}
+.vault-distribution-person>b{margin-left:auto;white-space:nowrap;font-size:13px}
+.vault-distribution-person small{font-size:10px;font-weight:400;color:var(--muted)}
+.vault-distribution-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
+@media(max-width:760px){.vault-distribution-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vault-distribution-person{font-size:12px}.vault-distribution-person>b{font-size:12px}.vault-distribution-heading>span{font-size:9px}}
