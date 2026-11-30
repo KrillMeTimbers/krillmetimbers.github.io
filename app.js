@@ -313,35 +313,36 @@ if($("historical-positioning")){
     if(flow){
      const detail=flow.querySelector(".vault-flow-detail");
      const showPlayer=name=>{
-      const playerScore=q.scores.find(score=>score.name===name);
-      if(!playerScore)return;
+      if(!q.scores.some(score=>score.name===name))return;
       flow.querySelectorAll("[data-player-filter]").forEach(button=>{
-       const active=button.dataset.playerFilter===name;
-       button.setAttribute("aria-pressed",String(active));
+       button.setAttribute("aria-pressed",String(button.dataset.playerFilter===name));
       });
       flow.querySelectorAll("[data-player-group]").forEach(group=>{
        const active=group.dataset.playerGroup===name;
        group.classList.toggle("is-dimmed",!active);
        group.classList.toggle("is-highlighted",active);
       });
-      const answerRows=q.questions.map(item=>{
+      const rows=q.questions.map(item=>{
        const answer=item.answers.find(entry=>entry.name===name);
        if(!answer)return "";
        const emoji=({"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"})[answer.category]||"•";
        return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+emoji+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
       }).join("");
-      detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+answerRows+'</ol>';
+      detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
      };
-     flow.querySelectorAll("[data-player-filter]").forEach(button=>button.addEventListener("click",()=>showPlayer(button.dataset.playerFilter)));
+     const selectPoint=point=>{
+      showPlayer(point.dataset.player);
+      const row=detail.querySelector('[data-flow-answer-question="'+point.dataset.question+'"]');
+      if(row){row.classList.add("is-current");row.scrollIntoView({block:"nearest",behavior:"smooth"});}
+     };
+     flow.addEventListener("click",event=>{
+      const button=event.target.closest("[data-player-filter]");
+      if(button){showPlayer(button.dataset.playerFilter);return;}
+      const point=event.target.closest(".vault-flow-point");
+      if(point)selectPoint(point);
+     });
      flow.querySelectorAll(".vault-flow-point").forEach(point=>{
-      const select=()=>{
-       showPlayer(point.dataset.player);
-       const row=detail.querySelector('[data-flow-answer-question="'+point.dataset.question+'"]');
-       if(row){row.classList.add("is-current");row.scrollIntoView({block:"nearest",behavior:"smooth"});}
-      };
-      point.addEventListener("click",select);
-      point.addEventListener("touchend",event=>{event.preventDefault();select();},{passive:false});
-      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();select();}});
+      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectPoint(point);}});
      });
     }
     buttons.forEach(button=>button.addEventListener("click",()=>{

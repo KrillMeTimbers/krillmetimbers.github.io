@@ -478,3 +478,10 @@ td{font-size:13px}
  .vault-flow-chart{margin-left:-8px;width:calc(100% + 16px)}
  .vault-flow-chart svg{min-width:0;width:100%}
 }
+
+/* Smaller category glyphs and dependable selected-player contrast. */
+.vault-flow-chart svg .vault-flow-axis-emoji{font-size:15px!important}
+.vault-flow-player.is-dimmed{opacity:.10!important}
+.vault-flow-player.is-highlighted{opacity:1!important}
+.vault-flow-player.is-highlighted path{stroke-width:2.8!important}
+.vault-flow-legend-button{touch-action:manipulation}
