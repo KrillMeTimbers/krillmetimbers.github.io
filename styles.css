@@ -447,3 +447,23 @@ td{font-size:13px}
 .vault-flow-point{touch-action:manipulation;pointer-events:all}
 .vault-flow-instruction{margin:12px 0 8px;color:var(--muted);font-size:12px}
 .vault-flow-chart svg .vault-flow-axis-emoji{font-size:24px}
+
+/* Detailed Dive: compact chart and responsive answer rundown. */
+.vault-flow-point{touch-action:manipulation;pointer-events:all}
+.vault-flow-detail{min-height:110px;max-height:420px;overflow:auto}
+.vault-flow-question-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.vault-flow-question-list li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:5px 10px;align-items:baseline;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.vault-flow-question-list li>b{color:var(--gold);font-size:10px}
+.vault-flow-player-list li{grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center}
+.vault-flow-question-prompt{grid-column:2/-1;color:var(--muted);font-size:10px}
+.vault-flow-player-answer{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.vault-flow-answer-category{font-size:16px}
+.vault-flow-player-list li.is-current{background:#ffffff0d;outline:1px solid var(--gold)}
+@media(max-width:650px){
+ .vault-flow-chart svg{min-width:560px}
+ .vault-flow-player-list li{grid-template-columns:26px minmax(0,1fr) auto;gap:5px 7px;padding:8px 6px;font-size:11px}
+ .vault-flow-player-answer{grid-column:2}
+ .vault-flow-question-prompt{grid-column:2/-1}
+ .vault-flow-player-list li strong{grid-column:3;grid-row:1}
+ .vault-flow-answer-category{grid-column:3;grid-row:2}
+}

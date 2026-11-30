@@ -296,11 +296,11 @@ if($("historical-positioning")){
      const colour=D.playerColours?.[score.name]||"#9AAFC4";
      const points=q.questions.map(item=>({item,answer:item.answers.find(a=>a.name===score.name)})).filter(p=>p.answer);
      const path=points.map((p,i)=>(i?"L":"M")+flowX(p.item.number).toFixed(1)+","+flowY(p.answer.category)).join(" ");
-     const markers=points.map(({item,answer})=>'<circle class="vault-flow-point" tabindex="0" role="button" aria-label="'+esc(score.name)+', question '+fmt(item.number)+', '+esc(answer.category)+', '+fmt(answer.points)+' points. Select for answer details." data-player="'+esc(score.name)+'" data-question="'+esc(item.number)+'" cx="'+flowX(item.number)+'" cy="'+flowY(answer.category)+'" r="12" fill="'+colour+'" stroke="#10212A" stroke-width="2"><title>'+esc(score.name)+' · Q'+fmt(item.number)+' · '+esc(answer.category)+' · '+fmt(answer.points)+' pts</title></circle>').join("");
-     return '<g class="vault-flow-player" data-player-group="'+esc(score.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+markers+'</g>';
+     const markers=points.map(({item,answer})=>'<circle class="vault-flow-point" tabindex="0" role="button" aria-label="'+esc(score.name)+', question '+fmt(item.number)+', '+esc(answer.category)+', '+fmt(answer.points)+' points. Select for answer details." data-player="'+esc(score.name)+'" data-question="'+esc(item.number)+'" cx="'+flowX(item.number)+'" cy="'+flowY(answer.category)+'" r="5.5" fill="'+colour+'" stroke="#10212A" stroke-width="1.2"><title>'+esc(score.name)+' · Q'+fmt(item.number)+' · '+esc(answer.category)+' · '+fmt(answer.points)+' pts</title></circle>').join("");
+     return '<g class="vault-flow-player" data-player-group="'+esc(score.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+markers+'</g>';
     }).join("");
     const flowLegend=q.scores.map(score=>{const colour=D.playerColours?.[score.name]||"#9AAFC4";return '<button type="button" class="vault-flow-legend-button" data-player-filter="'+esc(score.name)+'" aria-pressed="false"><span style="background:'+colour+'"></span>'+esc(score.name)+'</button>';}).join("");
-    const answerFlow='<article class="chart-panel vault-answer-flow"><div class="vault-distribution-heading"><h3>THE DETAILED DIVE</h3></div><div class="vault-flow-chart"><svg viewBox="0 0 900 420" role="group" aria-label="Interactive chart of each player’s answer category across questions one to seven" xmlns="http://www.w3.org/2000/svg">'+flowGrid+flowTicks+flowLines+'<text x="450" y="418" text-anchor="middle" class="vault-distribution-axis-title">QUESTION</text></svg></div><p class="vault-flow-instruction">Select a player to show their line.</p><div class="vault-flow-legend">'+flowLegend+'</div><div class="vault-flow-detail" aria-live="polite"><p class="eyebrow">ANSWER DETAIL</p></div></article>';
+    const answerFlow='<article class="chart-panel vault-answer-flow"><div class="vault-distribution-heading"><h3>THE DETAILED DIVE</h3></div><div class="vault-flow-chart"><svg viewBox="0 0 900 420" role="group" aria-label="Interactive chart of each player’s answer category across questions one to seven" xmlns="http://www.w3.org/2000/svg">'+flowGrid+flowTicks+flowLines+'<text x="450" y="418" text-anchor="middle" class="vault-distribution-axis-title">QUESTION</text></svg></div><p class="vault-flow-instruction">Choose a player to reveal their line and answers.</p><div class="vault-flow-legend">'+flowLegend+'</div><div class="vault-flow-detail" aria-live="polite"><p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+q.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol></div></article>';
     const research=q.research.map(x=>'<li class="vault-research-row"><strong>'+esc(x.answer)+'</strong><span>'+esc(shortQuestions[x.question]||("Question "+x.question))+'</span></li>').join("");
     return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><div class="vault-round-heading"><div><p class="eyebrow">'+(q.type==="final-pre-tournament-round"?"FINAL PRE-TOURNAMENT ROUND":"DAILY ANSWER RECORD")+' · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2></div></div><p class="method-note">Complete record of the crew’s answers and scores. '+(q.type==="final-pre-tournament-round"?"This is the final November historical round, not a December tournament day.":"")+'</p>'+scoreChart+'<div class="vault-view-switch" role="group" aria-label="Choose answer summary view"><button type="button" class="vault-view-button is-active" data-vault-view="questions" aria-pressed="true">BY QUESTION</button><button type="button" class="vault-view-button" data-vault-view="players" aria-pressed="false">BY PLAYER</button><button type="button" class="vault-view-button" data-vault-view="flow" aria-pressed="false">ANSWER JOURNEY</button></div><div class="vault-view-panel is-active" data-vault-panel="questions"><div class="vault-question-grid">'+qs+'</div></div><div class="vault-view-panel" data-vault-panel="players" hidden><div class="vault-player-game-grid">'+playerViews+'</div></div><div class="vault-view-panel" data-vault-panel="flow" hidden>'+answerFlow+'</div><article class="chart-panel vault-research"><p class="eyebrow">INDEPENDENT ANSWER RESEARCH</p><h3>ONE IN A KRILLION ANSWERS</h3><ul class="vault-research-list">'+research+'</ul><p class="method-note">The rare-answer reference for each question.</p><p><a href="https://krillion-game.com/archive/2026-11-30/">Dated answer archive ↗</a> · <a href="https://krillion.vip/today/krillion-2026-11-30-question/">Second answer-sheet reference ↗</a></p></article></section>';
    };
@@ -312,29 +312,33 @@ if($("historical-positioning")){
     const flow=round.querySelector(".vault-answer-flow");
     if(flow){
      const detail=flow.querySelector(".vault-flow-detail");
-     flow.querySelectorAll(".vault-flow-point").forEach(point=>{
-      const show=()=>{
-       const player=point.dataset.player,number=Number(point.dataset.question);
-       const item=q.questions.find(x=>Number(x.number)===number);
-       const answer=item?.answers.find(x=>x.name===player);
-       if(!item||!answer)return;
-       const colour=D.playerColours?.[player]||"#9AAFC4";
-       detail.innerHTML='<p class="eyebrow">Q'+fmt(number)+' · '+esc(answer.category)+'</p><h4 style="color:'+colour+'">'+esc(player)+'</h4><p class="vault-flow-answer">“'+esc(answer.answer)+'”</p><strong>'+fmt(answer.points)+' points</strong><p class="method-note">'+esc(item.question)+'</p>';
-       flow.querySelectorAll(".vault-flow-point").forEach(p=>p.classList.toggle("is-selected",p===point));
-      };
-      point.addEventListener("click",show);
-      point.addEventListener("touchend",event=>{event.preventDefault();show();},{passive:false});
-      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();show();}});
-     });
-     flow.querySelectorAll("[data-player-filter]").forEach(button=>button.addEventListener("click",()=>{
-      const name=button.dataset.playerFilter,wasActive=button.getAttribute("aria-pressed")==="true";
-      flow.querySelectorAll("[data-player-filter]").forEach(b=>b.setAttribute("aria-pressed",String(!wasActive&&b===button)));
+     const setPlayer=name=>{
+      const colour=D.playerColours?.[name]||"#9AAFC4";
+      flow.querySelectorAll("[data-player-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.playerFilter===name)));
       flow.querySelectorAll("[data-player-group]").forEach(group=>{
-       const active=wasActive||group.dataset.playerGroup===name;
+       const active=group.dataset.playerGroup===name;
        group.classList.toggle("is-dimmed",!active);
-       group.classList.toggle("is-highlighted",!wasActive&&active);
+       group.classList.toggle("is-highlighted",active);
       });
-     }));
+      const rows=q.questions.map(item=>{
+       const answer=item.answers.find(x=>x.name===name);
+       if(!answer)return "";
+       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(shortQuestions[item.number]||item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" title="'+esc(answer.category)+'">'+({"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"}[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
+      }).join("");
+      detail.innerHTML='<p class="eyebrow" style="color:'+colour+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
+     };
+     flow.querySelectorAll("[data-player-filter]").forEach(button=>button.addEventListener("click",()=>setPlayer(button.dataset.playerFilter)));
+     flow.querySelectorAll(".vault-flow-point").forEach(point=>{
+      const selectQuestion=()=>{
+       const player=point.dataset.player,number=Number(point.dataset.question);
+       setPlayer(player);
+       const row=detail.querySelector('[data-flow-answer-question="'+number+'"]');
+       if(row){row.classList.add("is-current");row.scrollIntoView({block:"nearest",behavior:"smooth"});}
+      };
+      point.addEventListener("click",selectQuestion);
+      point.addEventListener("touchend",event=>{event.preventDefault();selectQuestion();},{passive:false});
+      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectQuestion();}});
+     });
     }
     buttons.forEach(button=>button.addEventListener("click",()=>{
      const view=button.dataset.vaultView;
