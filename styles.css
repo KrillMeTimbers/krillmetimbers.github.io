@@ -283,3 +283,54 @@ td{font-size:13px}
 /* Clear, consistent links within the shared dispatch on desktop and mobile. */
 .dispatch-preseason a.dispatch-link{color:var(--gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:700;white-space:normal}
 .dispatch-preseason a.dispatch-link:hover,.dispatch-preseason a.dispatch-link:focus-visible{color:var(--cream);text-decoration-thickness:2px}
+
+
+/* Answer Vault: compact, ranked answer cards that fit desktop and mobile widths. */
+.vault-round-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:28px 0 8px}
+.vault-round-heading h2{margin:0;font:600 clamp(25px,3vw,34px) Cinzel}
+.vault-round-count{font-size:10px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
+.vault-scoreboard{margin:20px 0}
+.vault-score-list,.vault-answer-list,.vault-research-list{list-style:none;margin:0;padding:0}
+.vault-score-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.vault-score-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;padding:10px 11px;background:#122630;border:1px solid var(--line);min-width:0;font-size:13px}
+.vault-rank{color:var(--gold);font-size:11px}
+.vault-score-row strong{overflow-wrap:anywhere}
+.vault-score-row>b,.vault-answer-points{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vault-score-row small,.vault-answer-points small{font-size:9px;color:var(--muted);font-weight:500}
+.vault-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.archive-question{padding:19px;background:#142832;border:1px solid var(--line);min-width:0}
+.archive-question .eyebrow{margin:0 0 7px}
+.archive-question h3{font-size:17px;line-height:1.4;margin:0 0 14px;overflow-wrap:anywhere}
+.vault-answer-list{display:grid;gap:0}
+.vault-answer-row{display:grid;grid-template-columns:minmax(0,1fr) 28px 58px;gap:9px;align-items:center;padding:8px 0;border-top:1px solid rgba(207,215,211,.12);min-width:0}
+.vault-answer-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vault-answer-text strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.vault-answer-text small{font-size:10px;color:var(--muted)}
+.vault-category-emoji{text-align:center;font-size:20px;line-height:1}
+.vault-answer-points{text-align:right;font-size:12px}
+.vault-research{margin-top:18px}
+.vault-research h3{margin:0 0 12px}
+.vault-research-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
+.vault-research-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid rgba(207,215,211,.12);min-width:0}
+.vault-research-row strong{font-size:13px;overflow-wrap:anywhere}
+.vault-research-row span{font-size:11px;color:var(--muted);text-align:right}
+.vault-archive-index{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.vault-archive-index h2{margin:0 0 12px;font:600 22px Cinzel}
+.vault-archive-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vault-archive-links a{display:flex;justify-content:space-between;gap:10px;padding:12px;background:#142832;border:1px solid var(--line);color:var(--cream);text-decoration:none;font-size:12px;min-width:0}
+.vault-archive-links a span{color:var(--muted);text-align:right}
+.vault-archive-links a:hover{border-color:var(--gold)}
+.vault-archive-coming{font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+ .vault-question-grid{grid-template-columns:1fr}
+ .vault-score-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vault-research-list{grid-template-columns:1fr}
+ .vault-archive-links{grid-template-columns:1fr}
+ .vault-round-heading{align-items:flex-start;flex-direction:column;gap:6px}
+}
+@media(max-width:390px){
+ .archive-question{padding:14px}
+ .vault-answer-row{grid-template-columns:minmax(0,1fr) 24px 52px;gap:6px}
+ .vault-answer-text strong{font-size:12px}
+ .vault-answer-points{font-size:11px}
+}

@@ -191,12 +191,24 @@ if($("historical-positioning")){
  const vault=D.answerVault||[];
  if(vault.length){
   const box=document.querySelector(".vault-empty");
-  if(box)box.outerHTML=vault.map(q=>{
-   const scoreRows=q.scores.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+fmt(x.total)+' pts</td></tr>').join("");
-   const qs=q.questions.map(item=>'<article class="archive-question"><p class="eyebrow">QUESTION '+fmt(item.number)+'</p><h3>'+esc(item.question)+'</h3><div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Submitted answer</th><th>Category</th><th>Points</th></tr></thead><tbody>'+item.answers.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.answer)+'</td><td>'+esc(x.category)+'</td><td>'+fmt(x.points)+'</td></tr>').join("")+'</tbody></table></div></article>').join("");
-   const research=q.research.map(x=>'<li><strong>Q'+fmt(x.question)+': '+esc(x.answer)+'</strong> — 100 points; not submitted by the crew</li>').join("");
-   return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><p class="eyebrow">FINAL PRE-TOURNAMENT ROUND · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2><p class="method-note">Complete record: seven questions and all 49 crew answers. This is the final November historical round, not a December tournament day.</p><article class="chart-panel"><h3>DAILY SCOREBOARD</h3><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Competitor</th><th>Daily total</th></tr></thead><tbody>'+scoreRows+'</tbody></table></div></article>'+qs+'<article class="chart-panel"><p class="eyebrow">INDEPENDENT ANSWER RESEARCH</p><h3>THE SEVEN MISSED 100-POINT ANSWERS</h3><ul>'+research+'</ul><p class="method-note">'+esc(q.researchNote)+'</p><p><a href="https://krillion-game.com/archive/2026-11-30/">Dated answer archive ↗</a> · <a href="https://krillion.vip/today/krillion-2026-11-30-question/">Second answer-sheet reference ↗</a></p></article></section>';
-  }).join("");
+  if(box){
+   const categoryEmoji={ "One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛" };
+   const shortQuestions={1:"Country ending in -ia",2:"Bone or joint",3:"Laundry product",4:"Pet supply",5:"Cosmetic procedure",6:"Musical-instrument part",7:"Weather forecast"};
+   const ordered=[...vault].sort((x,y)=>Number(y.puzzle)-Number(x.puzzle));
+   const latest=ordered[0];
+   const roundHtml=q=>{
+    const scoreRows=q.scores.map((x,i)=>'<li class="vault-score-row"><span class="vault-rank">'+(i+1)+'</span><strong>'+esc(x.name)+'</strong><b>'+fmt(x.total)+' <small>pts</small></b></li>').join("");
+    const qs=q.questions.map(item=>{
+     const answers=[...item.answers].sort((x,y)=>Number(y.points)-Number(x.points));
+     return '<article class="archive-question"><p class="eyebrow">QUESTION '+fmt(item.number)+'</p><h3>'+esc(item.question)+'</h3><ol class="vault-answer-list">'+answers.map(x=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(x.answer)+'</strong><small>'+esc(x.name)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(x.category)+'" title="'+esc(x.category)+'">'+(categoryEmoji[x.category]||"•")+'</span><b class="vault-answer-points">'+fmt(x.points)+' <small>pts</small></b></li>').join("")+'</ol></article>';
+    }).join("");
+    const research=q.research.map(x=>'<li class="vault-research-row"><strong>'+esc(x.answer)+'</strong><span>'+esc(shortQuestions[x.question]||("Question "+x.question))+'</span></li>').join("");
+    return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><div class="vault-round-heading"><div><p class="eyebrow">'+(q.type==="final-pre-tournament-round"?"FINAL PRE-TOURNAMENT ROUND":"DAILY ANSWER RECORD")+' · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2></div><span class="vault-round-count">7 QUESTIONS · 49 ANSWERS</span></div><p class="method-note">Complete record of the crew’s answers and scores. '+(q.type==="final-pre-tournament-round"?"This is the final November historical round, not a December tournament day.":"")+'</p><article class="chart-panel vault-scoreboard"><h3>DAILY SCOREBOARD</h3><ol class="vault-score-list">'+scoreRows+'</ol></article><div class="vault-question-grid">'+qs+'</div><article class="chart-panel vault-research"><p class="eyebrow">INDEPENDENT ANSWER RESEARCH</p><h3>ONE IN A KRILLION ANSWERS</h3><ul class="vault-research-list">'+research+'</ul><p class="method-note">The rare-answer reference for each question.</p><p><a href="https://krillion-game.com/archive/2026-11-30/">Dated answer archive ↗</a> · <a href="https://krillion.vip/today/krillion-2026-11-30-question/">Second answer-sheet reference ↗</a></p></article></section>';
+   };
+   const older=ordered.slice(1);
+   const archiveLinks=older.length?'<section class="vault-archive-index"><p class="eyebrow">PREVIOUS ROUNDS</p><h2>THE ARCHIVE</h2><div class="vault-archive-links">'+older.map(q=>'<a href="puzzle-'+esc(q.puzzle)+'.html"><strong>Puzzle #'+esc(q.puzzle)+'</strong><span>'+esc(q.date)+' ↗</span></a>').join("")+'</div></section>':'<p class="vault-archive-coming">Earlier rounds will appear here as their individual archive pages are added.</p>';
+   box.outerHTML=roundHtml(latest)+archiveLinks;
+  }
  }
  if($("ship-log")&&D.shipLog?.length){
   $("ship-log").className="ship-log";
