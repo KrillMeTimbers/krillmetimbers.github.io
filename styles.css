@@ -401,3 +401,12 @@ td{font-size:13px}
 .vault-player-game .vault-answer-row{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
 .vault-player-game .vault-answer-text small{font-size:10px;line-height:1.45}
 @media(max-width:760px){.vault-player-game-grid{grid-template-columns:1fr}.vault-player-game{padding:16px}.vault-view-button{flex:1;padding:11px 9px;font-size:9px}}
+
+
+/* Tournament Tracker blank-state scaffolding mirrors the Historical Record. */
+.tournament-crew-card{min-height:100%;display:flex;flex-direction:column}
+.tournament-crew-card .profile-detail-grid{margin-top:16px}
+.tournament-crew-card .profile-context{margin-top:auto;padding-top:14px}
+.tournament-crew-card.is-awaiting-results .crew-stats b,.tournament-crew-card.is-awaiting-results .profile-detail b{color:var(--muted)}
+.crew-history-bars.is-empty .crew-history-track{background:repeating-linear-gradient(90deg,rgba(207,215,211,.08) 0 8px,transparent 8px 14px)}
+.tournament-positioning .history-controls{margin-top:15px}
