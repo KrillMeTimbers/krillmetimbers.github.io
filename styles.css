@@ -371,3 +371,15 @@ td{font-size:13px}
 .vault-distribution-person small{font-size:10px;font-weight:400;color:var(--muted)}
 .vault-distribution-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%}
 @media(max-width:760px){.vault-distribution-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vault-distribution-person{font-size:12px}.vault-distribution-person>b{font-size:12px}.vault-distribution-heading>span{font-size:9px}}
+
+
+/* Crew page: colour-coded horizontal comparison charts. */
+.crew-history-bars{display:grid;gap:15px;margin-top:16px;padding:20px 0}
+.crew-history-bar-row{min-width:0}
+.crew-history-bar-meta{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;margin-bottom:7px;font-size:14px}
+.crew-history-rank{font-size:11px;color:var(--gold);font-variant-numeric:tabular-nums}
+.crew-history-bar-meta strong{font-size:15px;font-weight:700}
+.crew-history-bar-meta>b{font-size:14px;font-variant-numeric:tabular-nums}
+.crew-history-track{height:13px;border-radius:99px;background:rgba(207,215,211,.10);overflow:hidden}
+.crew-history-track span{display:block;height:100%;min-width:2px;border-radius:99px;transition:width .25s ease}
+@media(max-width:650px){.crew-history-bars{gap:13px}.crew-history-bar-meta{font-size:13px}.crew-history-bar-meta strong,.crew-history-bar-meta>b{font-size:13px}.crew-history-track{height:11px}}
