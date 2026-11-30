@@ -342,3 +342,15 @@ td{font-size:13px}
 .dispatch-archive h3{font:600 15px Cinzel;color:var(--cream);margin:22px 0 9px}
 .dispatch-archive p,.dispatch-archive li{font-size:14px;line-height:1.75}
 .dispatch-archive .dispatch-podium-list{padding-left:22px}
+
+
+/* Answer Vault: crew colours, readable attribution and a compact daily score chart. */
+.vault-score-list{grid-template-columns:1fr;gap:11px}
+.vault-score-row{display:block;padding:0;background:transparent;border:0}
+.vault-score-meta{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:9px;align-items:baseline;margin-bottom:6px;font-size:14px}
+.vault-score-meta strong{font-size:14px;font-weight:700}
+.vault-score-meta>b{font-size:14px}
+.vault-score-track{height:10px;background:rgba(207,215,211,.10);border-radius:99px;overflow:hidden}
+.vault-score-track span{display:block;height:100%;border-radius:99px;min-width:2px}
+.vault-answer-text small{font-size:12px;font-weight:700;letter-spacing:.01em}
+@media(max-width:760px){.vault-score-meta{font-size:13px}.vault-score-meta strong,.vault-score-meta>b{font-size:13px}.vault-answer-text small{font-size:12px}}
