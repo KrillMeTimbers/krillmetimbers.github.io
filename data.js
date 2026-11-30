@@ -1,15 +1,15 @@
 /* Public, curated championship data only. Never add surnames, contact details, chat exports or private message text. */
 window.KRILL_DATA = {
   tournament: { start:"2026-12-01", end:"2026-12-31", days:31, status:"preseason" },
-  forecastMeta: { dataThroughPuzzle:138, startingFormWindow:5, startingFormNeilWindow:5, simulationCount:500000, randomSeed:42, pooledSD:65.95, variancePrior:5 },
+  forecastMeta: { dataThroughPuzzle:138, startingFormWindow:5, startingFormNeilWindow:5, simulationCount:500000, randomSeed:42, pooledSD:65.16, variancePrior:5 },
   players:[
-    {name:"Jon",games:17,total:6280,average:369.4,sd:95.6,median:370,best:495,worst:180,lastFive:331,longGame:48.07,startingForm:29.23,answers:119,answerMean:52.8,noAnswerRate:5.9,deepCutRate:13.4},
-    {name:"Ben",games:17,total:6080,average:357.6,sd:62.5,median:380,best:440,worst:220,lastFive:376,lastFiveAsOf:137,longGame:19.60,startingForm:16.47,answers:119,answerMean:51.1,noAnswerRate:3.4,deepCutRate:16.8,answerStatsAsOf:137},
-    {name:"Ant",games:11,total:3895,average:354.1,sd:67.7,median:380,best:445,worst:265,lastFive:361,longGame:11.33,startingForm:4.76,answers:77,answerMean:50.6,noAnswerRate:14.3,deepCutRate:16.9},
-    {name:"James",games:14,total:4845,average:346.1,sd:52.9,median:350,best:415,worst:240,lastFive:358,longGame:9.82,startingForm:37.72,answers:98,answerMean:49.4,noAnswerRate:2.0,deepCutRate:13.3},
-    {name:"Sammy",games:18,total:6175,average:343.1,sd:56.4,median:345,best:460,worst:225,lastFive:311,longGame:5.88,startingForm:1.12,answers:126,answerMean:49.0,noAnswerRate:4.0,deepCutRate:18.3},
-    {name:"Ali",games:14,total:4750,average:339.3,sd:53.5,median:337.5,best:415,worst:260,lastFive:363,lastFiveAsOf:137,longGame:3.53,startingForm:9.77,answers:98,answerMean:48.5,noAnswerRate:2.0,deepCutRate:14.3},
-    {name:"Neil",games:4,total:1285,average:321.3,sd:12.5,median:322.5,best:335,worst:305,lastFive:321.2,longGame:1.77,startingForm:0.93,answers:28,answerMean:45.9,noAnswerRate:7.1,deepCutRate:17.9}
+    {name:"Jon",games:18,total:6645,average:369.2,sd:92.8,median:370,best:495,worst:180,lastFive:368,longGame:48.07,startingForm:29.23,answers:126,answerMean:52.7,noAnswerRate:5.6,deepCutRate:13.5},
+    {name:"Ben",games:18,total:6415,average:356.4,sd:60.8,median:372.5,best:440,worst:220,lastFive:355,longGame:19.60,startingForm:16.47,answers:126,answerMean:50.9,noAnswerRate:3.2,deepCutRate:16.7},
+    {name:"Ant",games:12,total:4115,average:342.9,sd:75.3,median:372.5,best:445,worst:220,lastFive:317,longGame:11.33,startingForm:4.76,answers:84,answerMean:49.0,noAnswerRate:14.3,deepCutRate:15.5},
+    {name:"James",games:15,total:5225,average:348.3,sd:51.7,median:360,best:415,worst:240,lastFive:376,longGame:9.82,startingForm:37.72,answers:105,answerMean:49.8,noAnswerRate:1.9,deepCutRate:14.3},
+    {name:"Sammy",games:19,total:6530,average:343.7,sd:54.9,median:355,best:460,worst:225,lastFive:310,longGame:5.88,startingForm:1.12,answers:133,answerMean:49.1,noAnswerRate:3.8,deepCutRate:18.0},
+    {name:"Ali",games:15,total:5055,average:337.0,sd:52.3,median:325,best:415,worst:260,lastFive:347,longGame:3.53,startingForm:9.77,answers:105,answerMean:48.1,noAnswerRate:1.9,deepCutRate:14.3},
+    {name:"Neil",games:5,total:1565,average:313.0,sd:21.4,median:320,best:335,worst:280,lastFive:313,longGame:1.77,startingForm:0.93,answers:35,answerMean:44.7,noAnswerRate:5.7,deepCutRate:14.3}
   ],
   historicalGroup:{answers:664,categories:{squid:48,deepCut:16,schooler:25,plankton:7,noAnswer:5}},
   historicalGames:[{puzzle:137,scores:[{name:"Ali",total:360,counts:{schooler:2,squid:5}},{name:"Ben",total:310,counts:{squid:4,schooler:2,plankton:1}}]}],

@@ -11,7 +11,7 @@
   James:"The consistent challenger: the lowest scoring variation among the established contenders (SD 52.9) and a remarkably low 2.0% No Answer rate. His danger is the pursuit of perfection — he has admitted that hunting for the ideal answer can cost him points. Sometimes the first good answer is the right answer, James.",
   Sammy:"The endurance specialist, with the largest historical sample (18 games), a 460-point best and the group’s highest Deep Cut rate at 18.3%. The ability is not in doubt; the question is whether it turns up every morning. His #126 post-mortem — “The game didn’t shaft me” — remains a useful starting point for the comeback story.",
   Ali:"The quiet operator: 339.3 across 14 games, with a 363-point average across his latest five recorded games (#133–137). His 2.0% No Answer rate is among the lowest in the group, and a steady hand can be a serious weapon over 31 days. Not always the loudest name in the forecast, but an awkward rival to shake off.",
-  Neil:"The mystery entrant: just four recorded games, so the 321.3 average and 12.5 standard deviation come with a very large asterisk. There are hints of a Deep Cut instinct, but the sample is too small to call his level. Could be the quietest threat aboard — or the hardest to price.",
+  Neil:"The mystery entrant: just five recorded games, so the 321.3 average and 12.5 standard deviation come with a very large asterisk. There are hints of a Deep Cut instinct, but the sample is too small to call his level. Could be the quietest threat aboard — or the hardest to price.",
  };
  if($("dispatch-content")){
   const latest=days.length?days[days.length-1]:null;
