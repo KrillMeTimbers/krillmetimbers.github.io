@@ -48,8 +48,16 @@
    {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
   ];
   const recentMetrics=[
+   {key:"lastFiveTotal",label:"Last-five total points",high:true,format:v=>fmt(v)},
    {key:"lastFive",label:"Last-five average",high:true,format:v=>fmt(v)},
-   {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
+   {key:"lastFiveBest",label:"Best score (last five)",high:true,format:v=>fmt(v)},
+   {key:"lastFiveMedian",label:"Median score (last five)",high:true,format:v=>fmt(v)},
+   {key:"lastFiveWorst",label:"Lowest score (last five)",high:false,format:v=>fmt(v)},
+   {key:"lastFiveSD",label:"Standard deviation (last five)",high:false,format:v=>fmt(v)},
+   {key:"lastFiveAnswerMean",label:"Points per answer (last five)",high:true,format:v=>fmt(v)},
+   {key:"lastFiveNoAnswerRate",label:"No Answer rate (last five)",high:false,format:v=>fmt(v)+"%"},
+   {key:"lastFiveDeepCutRate",label:"Deep Cut rate (last five)",high:true,format:v=>fmt(v)+"%"},
+   {key:"lastFiveAnswers",label:"Answers logged (last five)",high:true,format:v=>fmt(v)}
   ];
   const panel=$("historical-positioning");
   panel.innerHTML='<div class="history-controls"><label for="history-window">DATA WINDOW</label><select id="history-window" class="history-select"><option value="all">All pre-tournament history</option><option value="recent">Last five games · pre-tournament form</option></select><label for="history-metric">RANK BY</label><select id="history-metric" class="history-select"></select></div><div id="history-ranking-table"></div><p class="method-note" id="history-method-note"></p>';
@@ -64,7 +72,7 @@
    const ranked=[...players].sort((x,y)=>metric.high?y[metric.key]-x[metric.key]:x[metric.key]-y[metric.key]);
    $("history-ranking-table").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Rank</th><th>Competitor</th><th>'+esc(metric.label)+'</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+metric.format(x[metric.key])+'</td></tr>').join("")+'</tbody></table></div>';
    $("history-method-note").textContent=recent
-    ?"Pre-tournament form uses each player’s latest five games through puzzle #138. The available like-for-like measures are the five-game average and the Starting Form forecast."
+    ?"Pre-tournament form uses each player’s latest five games through puzzle #138. The measures below are calculated from those five games only."
     :"All historical pre-tournament results through puzzle #138. Rankings update when you choose a different measure. Lower is better for Lowest Score, Standard Deviation and No Answer Rate.";
   };
   windowSelect.addEventListener("change",drawHistory);
