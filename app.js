@@ -33,7 +33,7 @@
   }
  }
  if($("historical-positioning")){
-  const metricOptions=[
+  const historicalMetrics=[
    {key:"average",label:"Historical average",high:true,format:v=>fmt(v)},
    {key:"total",label:"Historical total",high:true,format:v=>fmt(v)},
    {key:"best",label:"Best score",high:true,format:v=>fmt(v)},
@@ -47,15 +47,29 @@
    {key:"longGame",label:"Long Game probability",high:true,format:v=>fmt(v)+"%"},
    {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
   ];
+  const recentMetrics=[
+   {key:"lastFive",label:"Last-five average",high:true,format:v=>fmt(v)},
+   {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
+  ];
   const panel=$("historical-positioning");
-  panel.innerHTML='<div class="history-controls"><label for="history-metric">RANK BY</label><select id="history-metric" class="history-select">'+metricOptions.map(m=>'<option value="'+m.key+'">'+m.label+'</option>').join("")+'</select></div><div id="history-ranking-table"></div><p class="method-note">Pre-tournament snapshot from the available November submissions. Rankings update when you choose a different measure. Lower is better for Lowest Score, Standard Deviation and No Answer Rate.</p>';
-  const drawHistory=key=>{
-   const metric=metricOptions.find(m=>m.key===key)||metricOptions[0];
-   const ranked=[...players].sort((x,y)=>metric.high?y[key]-x[key]:x[key]-y[key]);
-   $("history-ranking-table").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Rank</th><th>Competitor</th><th>'+esc(metric.label)+'</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+metric.format(x[key])+'</td></tr>').join("")+'</tbody></table></div>';
+  panel.innerHTML='<div class="history-controls"><label for="history-window">DATA WINDOW</label><select id="history-window" class="history-select"><option value="all">All pre-tournament history</option><option value="recent">Last five games · pre-tournament form</option></select><label for="history-metric">RANK BY</label><select id="history-metric" class="history-select"></select></div><div id="history-ranking-table"></div><p class="method-note" id="history-method-note"></p>';
+  const metricSelect=$("history-metric"),windowSelect=$("history-window");
+  const drawHistory=()=>{
+   const recent=windowSelect.value==="recent";
+   const options=recent?recentMetrics:historicalMetrics;
+   const prior=metricSelect.value;
+   metricSelect.innerHTML=options.map(m=>'<option value="'+m.key+'">'+m.label+'</option>').join("");
+   if(options.some(m=>m.key===prior))metricSelect.value=prior;
+   const metric=options.find(m=>m.key===metricSelect.value)||options[0];
+   const ranked=[...players].sort((x,y)=>metric.high?y[metric.key]-x[metric.key]:x[metric.key]-y[metric.key]);
+   $("history-ranking-table").innerHTML='<div class="table-wrap"><table class="history-table"><thead><tr><th>Rank</th><th>Competitor</th><th>'+esc(metric.label)+'</th></tr></thead><tbody>'+ranked.map((x,i)=>'<tr><td>'+(i+1)+'</td><td><strong>'+esc(x.name)+'</strong></td><td>'+metric.format(x[metric.key])+'</td></tr>').join("")+'</tbody></table></div>';
+   $("history-method-note").textContent=recent
+    ?"Pre-tournament form uses each player’s latest five games through puzzle #138. The available like-for-like measures are the five-game average and the Starting Form forecast."
+    :"All historical pre-tournament results through puzzle #138. Rankings update when you choose a different measure. Lower is better for Lowest Score, Standard Deviation and No Answer Rate.";
   };
-  drawHistory("average");
-  $("history-metric").addEventListener("change",e=>drawHistory(e.target.value));
+  windowSelect.addEventListener("change",drawHistory);
+  metricSelect.addEventListener("change",drawHistory);
+  drawHistory();
  }
  if($("historical-group")&&D.historicalGroup){
   const categoryPoints={"deepCut":85,"squid":60,"schooler":30,"plankton":10,"noAnswer":0};
