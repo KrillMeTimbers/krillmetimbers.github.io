@@ -419,3 +419,15 @@ td{font-size:13px}
 .tournament-krillion-total{display:flex;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);font-size:12px}
 .tournament-krillion-total b{color:var(--gold)}
 @media(max-width:650px){.tournament-answer-mix .category-mix-row{grid-template-columns:82px minmax(0,1fr) 82px;gap:8px;font-size:10px}}
+
+
+/* Compact public-answer humour feature in the Answer Vault. */
+.vault-absurdity{margin:26px 0;padding:22px;background:var(--panel);border:1px solid var(--line)}
+.vault-absurdity h2{font:600 22px Cinzel;margin:5px 0 8px}
+.vault-absurdity-list{list-style:none;padding:0;margin:15px 0;display:grid;gap:0}
+.vault-absurdity-list li{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:12px}
+.vault-absurdity-question{color:var(--muted);font-size:10px}
+.vault-absurdity-list strong{color:var(--cream);font-size:13px}
+.vault-absurdity-points{color:var(--gold);font-size:10px;white-space:nowrap}
+.vault-absurdity>p:last-child{font-size:10px}
+@media(max-width:650px){.vault-absurdity{padding:16px}.vault-absurdity-list li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.vault-absurdity-question{grid-column:1/-1}.vault-absurdity-list strong{font-size:12px}}
