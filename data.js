@@ -2,6 +2,7 @@
 window.KRILL_DATA = {
   tournament: { start:"2026-12-01", end:"2026-12-31", days:31, status:"preseason" },
   forecastMeta: { dataThroughPuzzle:138, startingFormWindow:5, startingFormNeilWindow:5, simulationCount:500000, randomSeed:42, pooledSD:65.16, variancePrior:5 },
+  playerColours:{James:"#D6A65D",Jon:"#6CA8D9",Sammy:"#68B99B",Ben:"#C58CCB",Ali:"#D98779",Neil:"#86A9A0",Ant:"#B5A0E0"},
   players:[
     {name:"Jon",games:18,total:6645,average:369.2,sd:92.8,median:370,best:495,worst:180,lastFive:368,lastFiveTotal:1840,lastFiveBest:470,lastFiveMedian:365,lastFiveWorst:300,lastFiveSD:63.5,lastFiveAnswerMean:52.6,lastFiveNoAnswerRate:0,lastFiveDeepCutRate:11.4,lastFiveAnswers:35,longGame:48.07,startingForm:29.23,answers:126,answerMean:52.7,noAnswerRate:5.6,deepCutRate:13.5},
     {name:"Ben",games:18,total:6415,average:356.4,sd:60.8,median:372.5,best:440,worst:220,lastFive:355,lastFiveTotal:1775,lastFiveBest:440,lastFiveMedian:335,lastFiveWorst:295,lastFiveSD:60.9,lastFiveAnswerMean:50.7,lastFiveNoAnswerRate:2.9,lastFiveDeepCutRate:20,lastFiveAnswers:35,longGame:19.60,startingForm:16.47,answers:126,answerMean:50.9,noAnswerRate:3.2,deepCutRate:16.7},
