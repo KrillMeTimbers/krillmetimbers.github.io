@@ -485,3 +485,10 @@ td{font-size:13px}
 .vault-flow-player.is-highlighted{opacity:1!important}
 .vault-flow-player.is-highlighted path{stroke-width:2.8!important}
 .vault-flow-legend-button{touch-action:manipulation}
+
+/* Reinforce the selected crew member state. */
+.vault-flow-legend-button.is-selected{border-color:var(--gold);background:#ffffff12}
+.vault-flow-player{transition:opacity .2s ease}
+.vault-flow-player.is-dimmed{opacity:.10}
+.vault-flow-player.is-highlighted{opacity:1}
+.vault-flow-chart svg .vault-flow-axis-emoji{font-size:15px!important}

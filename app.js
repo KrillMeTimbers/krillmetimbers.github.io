@@ -290,7 +290,7 @@ if($("historical-positioning")){
     ];
     const flowY=category=>flowCategories.find(c=>c.name===category)?.y??340;
     const flowX=number=>80+(Math.max(1,Math.min(7,Number(number)||1))-1)*90;
-    const flowGrid=flowCategories.map(c=>'<g><line x1="55" y1="'+c.y+'" x2="650" y2="'+c.y+'" stroke="currentColor" opacity=".12" stroke-dasharray="3 6"/><text x="82" y="'+(c.y+7)+'" text-anchor="end" class="vault-flow-axis-emoji">'+c.emoji+'</text></g>').join("");
+    const flowGrid=flowCategories.map(c=>'<g><line x1="55" y1="'+c.y+'" x2="650" y2="'+c.y+'" stroke="currentColor" opacity=".12" stroke-dasharray="3 6"/><text x="42" y="'+(c.y+7)+'" text-anchor="end" class="vault-flow-axis-emoji">'+c.emoji+'</text></g>').join("");
     const flowTicks=Array.from({length:7},(_,i)=>'<g><line x1="'+(80+i*90)+'" y1="42" x2="'+(80+i*90)+'" y2="370" stroke="currentColor" opacity=".07"/><text x="'+(80+i*90)+'" y="397" text-anchor="middle">Q'+(i+1)+'</text></g>').join("");
     const flowLines=q.scores.map(score=>{
      const colour=D.playerColours?.[score.name]||"#9AAFC4";
@@ -313,36 +313,43 @@ if($("historical-positioning")){
     if(flow){
      const detail=flow.querySelector(".vault-flow-detail");
      const showPlayer=name=>{
-      if(!q.scores.some(score=>score.name===name))return;
-      flow.querySelectorAll("[data-player-filter]").forEach(button=>{
-       button.setAttribute("aria-pressed",String(button.dataset.playerFilter===name));
+      const player=q.scores.find(score=>String(score.name)===String(name));
+      if(!player)return;
+      flow.querySelectorAll(".vault-flow-legend-button").forEach(button=>{
+       const active=button.dataset.playerFilter===name;
+       button.setAttribute("aria-pressed",active?"true":"false");
+       button.classList.toggle("is-selected",active);
       });
-      flow.querySelectorAll("[data-player-group]").forEach(group=>{
-       const active=group.dataset.playerGroup===name;
+      flow.querySelectorAll(".vault-flow-player").forEach(group=>{
+       const active=group.getAttribute("data-player-group")===name;
        group.classList.toggle("is-dimmed",!active);
        group.classList.toggle("is-highlighted",active);
+       group.style.opacity=active?"1":".10";
       });
+      const emojiByCategory={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
       const rows=q.questions.map(item=>{
        const answer=item.answers.find(entry=>entry.name===name);
        if(!answer)return "";
-       const emoji=({"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"})[answer.category]||"•";
-       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+emoji+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
+       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojiByCategory[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
       }).join("");
       detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
      };
-     const selectPoint=point=>{
-      showPlayer(point.dataset.player);
-      const row=detail.querySelector('[data-flow-answer-question="'+point.dataset.question+'"]');
-      if(row){row.classList.add("is-current");row.scrollIntoView({block:"nearest",behavior:"smooth"});}
-     };
-     flow.addEventListener("click",event=>{
-      const button=event.target.closest("[data-player-filter]");
-      if(button){showPlayer(button.dataset.playerFilter);return;}
-      const point=event.target.closest(".vault-flow-point");
-      if(point)selectPoint(point);
+     flow.querySelectorAll(".vault-flow-legend-button").forEach(button=>{
+      button.addEventListener("click",event=>{
+       event.preventDefault();
+       showPlayer(button.getAttribute("data-player-filter"));
+      });
      });
+     const selectPoint=point=>{
+      showPlayer(point.getAttribute("data-player"));
+      const row=detail.querySelector('[data-flow-answer-question="'+point.getAttribute("data-question")+'"]');
+      if(row){row.classList.add("is-current");}
+     };
      flow.querySelectorAll(".vault-flow-point").forEach(point=>{
-      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();selectPoint(point);}});
+      point.addEventListener("click",()=>selectPoint(point));
+      point.addEventListener("keydown",event=>{
+       if(event.key==="Enter"||event.key===" "){event.preventDefault();selectPoint(point);}
+      });
      });
     }
     buttons.forEach(button=>button.addEventListener("click",()=>{
