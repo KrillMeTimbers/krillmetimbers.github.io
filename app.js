@@ -43,7 +43,6 @@
    {key:"answerMean",label:"Points per answer",high:true,format:v=>fmt(v)},
    {key:"noAnswerRate",label:"No Answer rate",high:false,format:v=>fmt(v)+"%"},
    {key:"deepCutRate",label:"Deep Cut rate",high:true,format:v=>fmt(v)+"%"},
-   {key:"lastFive",label:"Last-five average",high:true,format:v=>fmt(v)},
    {key:"longGame",label:"Long Game probability",high:true,format:v=>fmt(v)+"%"},
    {key:"startingForm",label:"Starting Form probability",high:true,format:v=>fmt(v)+"%"}
   ];
@@ -57,7 +56,6 @@
    {key:"lastFiveAnswerMean",label:"Points per answer (last five)",high:true,format:v=>fmt(v)},
    {key:"lastFiveNoAnswerRate",label:"No Answer rate (last five)",high:false,format:v=>fmt(v)+"%"},
    {key:"lastFiveDeepCutRate",label:"Deep Cut rate (last five)",high:true,format:v=>fmt(v)+"%"},
-   {key:"lastFiveAnswers",label:"Answers logged (last five)",high:true,format:v=>fmt(v)}
   ];
   const panel=$("historical-positioning");
   panel.innerHTML='<div class="history-controls"><label for="history-window">DATA WINDOW</label><select id="history-window" class="history-select"><option value="all">All pre-tournament history</option><option value="recent">Last five games · pre-tournament form</option></select><label for="history-metric">RANK BY</label><select id="history-metric" class="history-select"></select></div><div id="history-ranking-table"></div><p class="method-note" id="history-method-note"></p>';
