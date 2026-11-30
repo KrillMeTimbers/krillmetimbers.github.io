@@ -529,3 +529,6 @@ td{font-size:13px}
  .vault-flow-player-list .vault-flow-answer-category{grid-column:3;grid-row:2;font-size:15px}
  .vault-flow-player-list li strong{grid-column:4;grid-row:1/3;font-size:11px}
 }
+
+/* Restore the category emoji scale and tuck them closer to the plot axis. */
+.vault-flow-chart svg .vault-flow-axis-emoji{font-size:21px!important}
