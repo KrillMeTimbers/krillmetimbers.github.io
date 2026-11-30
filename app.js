@@ -211,6 +211,6 @@ if($("historical-positioning")){
  }
  if($("ship-log")&&D.shipLog?.length){
   $("ship-log").className="ship-log";
-  $("ship-log").innerHTML=D.shipLog.map(x=>'<article class="log-entry"><p class="eyebrow">'+esc(x.date)+'</p><h2>'+esc(x.title)+'</h2><div class="dispatch-archive">'+x.content+'</div></article>').join("");
+  $("ship-log").innerHTML=[...D.shipLog].reverse().map(x=>'<article class="log-entry"><p class="eyebrow">'+esc(x.date)+'</p><h2>'+esc(x.title)+'</h2><div class="dispatch-archive">'+x.content+'</div></article>').join("");
  }
 })();
