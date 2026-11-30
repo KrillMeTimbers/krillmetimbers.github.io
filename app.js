@@ -280,14 +280,61 @@ if($("historical-positioning")){
      const answerRows=answers.map(({item,answer})=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(answer.answer)+'</strong><small>'+esc(item.question)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(answer.category)+'" title="'+esc(answer.category)+'">'+(categoryEmoji[answer.category]||"•")+'</span><b class="vault-answer-points">'+fmt(answer.points)+' <small>pts</small></b></li>').join("");
      return '<article class="vault-player-game"><header><div><p class="eyebrow">INDIVIDUAL GAME</p><h3 style="color:'+colour+'">'+esc(score.name)+'</h3></div><strong>'+fmt(score.total)+' <small>pts</small></strong></header><ol class="vault-answer-list">'+answerRows+'</ol></article>';
     }).join("");
+    const flowCategories=[
+     {name:"No Answer",emoji:"⬛",y:340},
+     {name:"Plankton",emoji:"🫧",y:285},
+     {name:"Schooler",emoji:"🐟",y:230},
+     {name:"Squid",emoji:"🦑",y:175},
+     {name:"Deep Cut",emoji:"🏮",y:120},
+     {name:"One in a Krillion",emoji:"🌟",y:65}
+    ];
+    const flowY=category=>flowCategories.find(c=>c.name===category)?.y??340;
+    const flowX=number=>130+(Math.max(1,Math.min(7,Number(number)||1))-1)*105;
+    const flowGrid=flowCategories.map(c=>'<g><line x1="105" y1="'+c.y+'" x2="790" y2="'+c.y+'" stroke="currentColor" opacity=".12" stroke-dasharray="3 6"/><text x="82" y="'+(c.y+7)+'" text-anchor="end" class="vault-flow-axis-emoji">'+c.emoji+'</text><text x="95" y="'+(c.y+5)+'" text-anchor="end" class="vault-flow-axis-label">'+esc(c.name)+'</text></g>').join("");
+    const flowTicks=Array.from({length:7},(_,i)=>'<g><line x1="'+(130+i*105)+'" y1="42" x2="'+(130+i*105)+'" y2="370" stroke="currentColor" opacity=".07"/><text x="'+(130+i*105)+'" y="397" text-anchor="middle">Q'+(i+1)+'</text></g>').join("");
+    const flowLines=q.scores.map(score=>{
+     const colour=D.playerColours?.[score.name]||"#9AAFC4";
+     const points=q.questions.map(item=>({item,answer:item.answers.find(a=>a.name===score.name)})).filter(p=>p.answer);
+     const path=points.map((p,i)=>(i?"L":"M")+flowX(p.item.number).toFixed(1)+","+flowY(p.answer.category)).join(" ");
+     const markers=points.map(({item,answer})=>'<circle class="vault-flow-point" tabindex="0" role="button" aria-label="'+esc(score.name)+', question '+fmt(item.number)+', '+esc(answer.category)+', '+fmt(answer.points)+' points. Select for answer details." data-player="'+esc(score.name)+'" data-question="'+esc(item.number)+'" cx="'+flowX(item.number)+'" cy="'+flowY(answer.category)+'" r="7" fill="'+colour+'" stroke="#10212A" stroke-width="2"><title>'+esc(score.name)+' · Q'+fmt(item.number)+' · '+esc(answer.category)+' · '+fmt(answer.points)+' pts</title></circle>').join("");
+     return '<g class="vault-flow-player" data-player-group="'+esc(score.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+markers+'</g>';
+    }).join("");
+    const flowLegend=q.scores.map(score=>{const colour=D.playerColours?.[score.name]||"#9AAFC4";return '<button type="button" class="vault-flow-legend-button" data-player-filter="'+esc(score.name)+'" aria-pressed="false"><span style="background:'+colour+'"></span>'+esc(score.name)+'</button>';}).join("");
+    const answerFlow='<article class="chart-panel vault-answer-flow"><div class="vault-distribution-heading"><h3>THE ANSWER JOURNEY</h3><span>CATEGORY BY QUESTION</span></div><p class="method-note">Follow each player across the seven questions. The vertical axis shows answer category, not points; select any marker to reveal the answer and score.</p><div class="vault-flow-chart"><svg viewBox="0 0 900 420" role="group" aria-label="Interactive chart of each player’s answer category across questions one to seven" xmlns="http://www.w3.org/2000/svg">'+flowGrid+flowTicks+flowLines+'<text x="450" y="418" text-anchor="middle" class="vault-distribution-axis-title">QUESTION</text></svg></div><div class="vault-flow-legend">'+flowLegend+'</div><div class="vault-flow-detail" aria-live="polite"><p class="eyebrow">ANSWER DETAIL</p><p>Select a point on the chart to inspect the player’s answer.</p></div></article>';
     const research=q.research.map(x=>'<li class="vault-research-row"><strong>'+esc(x.answer)+'</strong><span>'+esc(shortQuestions[x.question]||("Question "+x.question))+'</span></li>').join("");
-    return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><div class="vault-round-heading"><div><p class="eyebrow">'+(q.type==="final-pre-tournament-round"?"FINAL PRE-TOURNAMENT ROUND":"DAILY ANSWER RECORD")+' · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2></div></div><p class="method-note">Complete record of the crew’s answers and scores. '+(q.type==="final-pre-tournament-round"?"This is the final November historical round, not a December tournament day.":"")+'</p>'+scoreChart+'<div class="vault-view-switch" role="group" aria-label="Choose answer summary view"><button type="button" class="vault-view-button is-active" data-vault-view="questions" aria-pressed="true">BY QUESTION</button><button type="button" class="vault-view-button" data-vault-view="players" aria-pressed="false">BY PLAYER</button></div><div class="vault-view-panel is-active" data-vault-panel="questions"><div class="vault-question-grid">'+qs+'</div></div><div class="vault-view-panel" data-vault-panel="players" hidden><div class="vault-player-game-grid">'+playerViews+'</div></div><article class="chart-panel vault-research"><p class="eyebrow">INDEPENDENT ANSWER RESEARCH</p><h3>ONE IN A KRILLION ANSWERS</h3><ul class="vault-research-list">'+research+'</ul><p class="method-note">The rare-answer reference for each question.</p><p><a href="https://krillion-game.com/archive/2026-11-30/">Dated answer archive ↗</a> · <a href="https://krillion.vip/today/krillion-2026-11-30-question/">Second answer-sheet reference ↗</a></p></article></section>';
+    return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><div class="vault-round-heading"><div><p class="eyebrow">'+(q.type==="final-pre-tournament-round"?"FINAL PRE-TOURNAMENT ROUND":"DAILY ANSWER RECORD")+' · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2></div></div><p class="method-note">Complete record of the crew’s answers and scores. '+(q.type==="final-pre-tournament-round"?"This is the final November historical round, not a December tournament day.":"")+'</p>'+scoreChart+'<div class="vault-view-switch" role="group" aria-label="Choose answer summary view"><button type="button" class="vault-view-button is-active" data-vault-view="questions" aria-pressed="true">BY QUESTION</button><button type="button" class="vault-view-button" data-vault-view="players" aria-pressed="false">BY PLAYER</button><button type="button" class="vault-view-button" data-vault-view="flow" aria-pressed="false">ANSWER JOURNEY</button></div><div class="vault-view-panel is-active" data-vault-panel="questions"><div class="vault-question-grid">'+qs+'</div></div><div class="vault-view-panel" data-vault-panel="players" hidden><div class="vault-player-game-grid">'+playerViews+'</div></div><div class="vault-view-panel" data-vault-panel="flow" hidden>'+answerFlow+'</div><article class="chart-panel vault-research"><p class="eyebrow">INDEPENDENT ANSWER RESEARCH</p><h3>ONE IN A KRILLION ANSWERS</h3><ul class="vault-research-list">'+research+'</ul><p class="method-note">The rare-answer reference for each question.</p><p><a href="https://krillion-game.com/archive/2026-11-30/">Dated answer archive ↗</a> · <a href="https://krillion.vip/today/krillion-2026-11-30-question/">Second answer-sheet reference ↗</a></p></article></section>';
    };
    const older=ordered.slice(1);
    const archiveLinks=older.length?'<section class="vault-archive-index"><p class="eyebrow">PREVIOUS ROUNDS</p><h2>THE ARCHIVE</h2><div class="vault-archive-links">'+older.map(q=>'<a href="puzzle-'+esc(q.puzzle)+'.html"><strong>Puzzle #'+esc(q.puzzle)+'</strong><span>'+esc(q.date)+' ↗</span></a>').join("")+'</div></section>':'<p class="vault-archive-coming">Earlier rounds will appear here as their individual archive pages are added.</p>';
    box.outerHTML=roundHtml(latest)+archiveLinks;
    document.querySelectorAll(".archive-round").forEach(round=>{
     const buttons=round.querySelectorAll("[data-vault-view]");
+    const flow=round.querySelector(".vault-answer-flow");
+    if(flow){
+     const detail=flow.querySelector(".vault-flow-detail");
+     flow.querySelectorAll(".vault-flow-point").forEach(point=>{
+      const show=()=>{
+       const player=point.dataset.player,number=Number(point.dataset.question);
+       const item=q.questions.find(x=>Number(x.number)===number);
+       const answer=item?.answers.find(x=>x.name===player);
+       if(!item||!answer)return;
+       const colour=D.playerColours?.[player]||"#9AAFC4";
+       detail.innerHTML='<p class="eyebrow">Q'+fmt(number)+' · '+esc(answer.category)+'</p><h4 style="color:'+colour+'">'+esc(player)+'</h4><p class="vault-flow-answer">“'+esc(answer.answer)+'”</p><strong>'+fmt(answer.points)+' points</strong><p class="method-note">'+esc(item.question)+'</p>';
+       flow.querySelectorAll(".vault-flow-point").forEach(p=>p.classList.toggle("is-selected",p===point));
+      };
+      point.addEventListener("click",show);
+      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();show();}});
+     });
+     flow.querySelectorAll("[data-player-filter]").forEach(button=>button.addEventListener("click",()=>{
+      const name=button.dataset.playerFilter,wasActive=button.getAttribute("aria-pressed")==="true";
+      flow.querySelectorAll("[data-player-filter]").forEach(b=>b.setAttribute("aria-pressed",String(!wasActive&&b===button)));
+      flow.querySelectorAll("[data-player-group]").forEach(group=>{
+       const active=wasActive||group.dataset.playerGroup===name;
+       group.classList.toggle("is-dimmed",!active);
+       group.classList.toggle("is-highlighted",!wasActive&&active);
+      });
+     }));
+    }
     buttons.forEach(button=>button.addEventListener("click",()=>{
      const view=button.dataset.vaultView;
      buttons.forEach(b=>{const active=b===button;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});

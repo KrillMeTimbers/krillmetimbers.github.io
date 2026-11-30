@@ -419,3 +419,27 @@ td{font-size:13px}
 .tournament-krillion-total{display:flex;justify-content:space-between;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);font-size:12px}
 .tournament-krillion-total b{color:var(--gold)}
 @media(max-width:650px){.tournament-answer-mix .category-mix-row{grid-template-columns:82px minmax(0,1fr) 82px;gap:8px;font-size:10px}}
+
+
+/* Answer Vault: interactive category journey chart. */
+.vault-answer-flow{margin:22px 0}
+.vault-flow-chart{width:100%;overflow-x:auto}
+.vault-flow-chart svg{display:block;width:100%;min-width:620px;height:auto;overflow:visible}
+.vault-flow-chart svg text{font-family:inherit;font-size:12px;fill:currentColor;opacity:.72}
+.vault-flow-chart svg .vault-flow-axis-emoji{font-size:21px;opacity:1}
+.vault-flow-chart svg .vault-flow-axis-label{font-size:10px;opacity:.58}
+.vault-flow-point{cursor:pointer;transition:r .15s ease,opacity .15s ease}
+.vault-flow-point:hover,.vault-flow-point:focus,.vault-flow-point.is-selected{r:10;stroke:#fff;stroke-width:3;outline:none}
+.vault-flow-player{transition:opacity .2s ease}
+.vault-flow-player.is-dimmed{opacity:.12}
+.vault-flow-player.is-highlighted path{stroke-width:5;opacity:1}
+.vault-flow-legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.vault-flow-legend-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--cream);padding:7px 10px;font:600 11px "DM Sans",sans-serif;cursor:pointer}
+.vault-flow-legend-button span{width:9px;height:9px;border-radius:50%}
+.vault-flow-legend-button[aria-pressed="true"]{border-color:var(--gold);background:#ffffff0b}
+.vault-flow-detail{min-height:115px;padding:16px 18px;background:var(--panel);border:1px solid var(--line)}
+.vault-flow-detail .eyebrow{margin:0 0 7px}
+.vault-flow-detail h4{margin:0 0 6px;font:600 17px Cinzel}
+.vault-flow-detail p{margin:6px 0}
+.vault-flow-answer{font-size:16px;font-weight:600}
+@media(max-width:650px){.vault-flow-legend{gap:6px}.vault-flow-legend-button{font-size:10px;padding:7px 8px}.vault-flow-detail{padding:13px}}
