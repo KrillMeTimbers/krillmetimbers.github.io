@@ -467,3 +467,14 @@ td{font-size:13px}
  .vault-flow-player-list li strong{grid-column:3;grid-row:1}
  .vault-flow-answer-category{grid-column:3;grid-row:2}
 }
+
+/* Keep the complete seven-question plot visible on narrow screens. */
+.vault-flow-chart{overflow:visible;width:100%}
+.vault-flow-chart svg{width:100%;min-width:0;max-width:100%;height:auto}
+.vault-flow-point{r:5.5;stroke-width:1.2}
+.vault-flow-player path{stroke-width:2!important}
+.vault-flow-player.is-highlighted path{stroke-width:2.8!important}
+@media(max-width:650px){
+ .vault-flow-chart{margin-left:-8px;width:calc(100% + 16px)}
+ .vault-flow-chart svg{min-width:0;width:100%}
+}
