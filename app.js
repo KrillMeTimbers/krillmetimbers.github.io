@@ -313,14 +313,53 @@ if($("historical-positioning")){
     const flow=round.querySelector(".vault-answer-flow");
     if(flow){
      const detail=flow.querySelector(".vault-flow-detail");
-     const showAll=()=>{
-      flow.querySelector("[data-player-show-all]")?.addEventListener("click",showAll);
+     const renderAll=()=>{
+      flow.querySelectorAll(".vault-flow-legend-button").forEach(button=>{
+       const isAll=button.hasAttribute("data-player-show-all");
+       button.setAttribute("aria-pressed",String(isAll));
+       button.classList.toggle("is-selected",isAll);
+      });
+      flow.querySelectorAll(".vault-flow-player").forEach(group=>{
+       group.classList.remove("is-dimmed","is-highlighted");
+       group.style.opacity="1";
+      });
+      detail.innerHTML='<p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+latest.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol>';
+     };
+     const renderPlayer=name=>{
+      if(!latest.scores.some(score=>score.name===name))return;
+      flow.querySelectorAll("[data-player-filter]").forEach(button=>{
+       const active=button.getAttribute("data-player-filter")===name;
+       button.setAttribute("aria-pressed",String(active));
+       button.classList.toggle("is-selected",active);
+      });
+      const allButton=flow.querySelector("[data-player-show-all]");
+      if(allButton){allButton.setAttribute("aria-pressed","false");allButton.classList.remove("is-selected");}
+      flow.querySelectorAll(".vault-flow-player").forEach(group=>{
+       const active=group.getAttribute("data-player-group")===name;
+       group.classList.toggle("is-dimmed",!active);
+       group.classList.toggle("is-highlighted",active);
+       group.style.opacity=active?"1":".10";
+      });
+      const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
+      const rows=latest.questions.map(item=>{
+       const answer=item.answers.find(entry=>entry.name===name);
+       if(!answer)return "";
+       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojis[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
+      }).join("");
+      detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
+     };
+     flow.querySelector("[data-player-show-all]")?.addEventListener("click",renderAll);
      flow.querySelectorAll("[data-player-filter]").forEach(button=>{
-      button.addEventListener("click",event=>{event.preventDefault();showPlayer(button.getAttribute("data-player-filter"));});
+      button.addEventListener("click",event=>{event.preventDefault();renderPlayer(button.getAttribute("data-player-filter"));});
      });
      flow.querySelectorAll(".vault-flow-point").forEach(point=>{
-      point.addEventListener("click",()=>{showPlayer(point.getAttribute("data-player"));const row=detail.querySelector('[data-flow-answer-question="'+point.getAttribute("data-question")+'"]');row?.classList.add("is-current");});
-      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showPlayer(point.getAttribute("data-player"));}});
+      const select=()=>{
+       renderPlayer(point.getAttribute("data-player"));
+       const row=detail.querySelector('[data-flow-answer-question="'+point.getAttribute("data-question")+'"]');
+       row?.classList.add("is-current");
+      };
+      point.addEventListener("click",select);
+      point.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();select();}});
      });
     }
     buttons.forEach(button=>button.addEventListener("click",()=>{
