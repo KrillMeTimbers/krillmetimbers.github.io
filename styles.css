@@ -334,3 +334,11 @@ td{font-size:13px}
  .vault-answer-text strong{font-size:12px}
  .vault-answer-points{font-size:11px}
 }
+
+/* Make dispatch navigation clearly identifiable in live and archived copy. */
+.dispatch-daily a.dispatch-link,.dispatch-archive a.dispatch-link{display:inline-block;color:var(--gold);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding:2px 0}
+.dispatch-daily a.dispatch-link:hover,.dispatch-daily a.dispatch-link:focus-visible,.dispatch-archive a.dispatch-link:hover,.dispatch-archive a.dispatch-link:focus-visible{color:var(--cream);text-decoration-thickness:2px}
+.dispatch-archive{max-width:980px}
+.dispatch-archive h3{font:600 15px Cinzel;color:var(--cream);margin:22px 0 9px}
+.dispatch-archive p,.dispatch-archive li{font-size:14px;line-height:1.75}
+.dispatch-archive .dispatch-podium-list{padding-left:22px}
