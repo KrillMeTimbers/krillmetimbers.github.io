@@ -492,3 +492,6 @@ td{font-size:13px}
 .vault-flow-player.is-dimmed{opacity:.10}
 .vault-flow-player.is-highlighted{opacity:1}
 .vault-flow-chart svg .vault-flow-axis-emoji{font-size:15px!important}
+
+/* Slightly more breathing room between category icons and the plot axis. */
+.vault-flow-chart svg .vault-flow-axis-emoji{font-size:15px!important}
