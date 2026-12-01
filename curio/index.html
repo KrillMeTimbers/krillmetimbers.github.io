@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>Curio — Daily mind dives</title>
+<style>
+:root{--paper:#f5f1e8;--ink:#20241f;--muted:#74786e;--green:#315b48;--lime:#d9e6a5;--line:#dedbcf;--white:#fffdf7;--orange:#d97745;--shadow:0 12px 36px #27352b12}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}.shell{max-width:1040px;margin:auto;padding:26px 24px 64px}.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0 20px}.brand{font-size:25px;font-weight:900;letter-spacing:.16em}.brand span{color:var(--green)}.date{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}.hero{padding:58px 0 34px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end}.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,76px);line-height:.98;letter-spacing:-.055em;font-weight:500;margin:13px 0 16px}.hero p{max-width:530px;color:#62675e;font-size:17px;line-height:1.6;margin:0}.hero-note{background:var(--lime);padding:22px 24px;border-radius:4px 28px 4px 4px;font-family:Georgia,serif;font-size:19px;line-height:1.35;transform:rotate(1deg)}.hero-note small{display:block;font:700 10px ui-sans-serif,system-ui;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px;color:#526244}.section-head{display:flex;justify-content:space-between;align-items:end;margin:25px 0 15px}.section-head h2{font:500 29px Georgia,serif;margin:0}.section-head p{font-size:13px;color:var(--muted);margin:0}.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.topic{background:var(--white);border:1px solid var(--line);padding:21px 20px 18px;min-height:220px;display:flex;flex-direction:column;position:relative;box-shadow:var(--shadow);transition:transform .18s,border .18s}.topic:hover{transform:translateY(-3px);border-color:#9da98b}.topic-no{font-size:11px;letter-spacing:.13em;color:var(--muted)}.topic h3{font:500 32px Georgia,serif;margin:27px 0 8px}.topic p{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 20px}.topic-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;font-size:11px;color:var(--muted)}.topic-foot strong{color:var(--green);font-size:12px}.topic button{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;background:transparent}.topic:focus-within{outline:2px solid var(--green)}.bottomline{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:20px;padding:18px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--green);font-weight:700;white-space:nowrap}
+.panel{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);padding:clamp(20px,4vw,38px);margin-top:24px}.hidden{display:none!important}.back{border:0;background:none;color:var(--green);padding:0;font-size:13px;font-weight:700}.progressline{height:5px;background:#e9e6dc;margin:24px 0 30px;border-radius:8px;overflow:hidden}.progressline span{display:block;height:100%;background:var(--green);transition:width .25s}.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em}.qtitle{font:500 clamp(27px,4vw,40px)/1.14 Georgia,serif;max-width:740px;margin:22px 0 27px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{padding:16px 17px;border:1px solid var(--line);background:#fffefa;text-align:left;min-height:65px;display:flex;gap:13px;align-items:center;transition:.15s}.answer:hover:not(:disabled){border-color:var(--green);background:#f6f8ef}.answer:disabled{cursor:default}.letter{width:26px;height:26px;display:grid;place-items:center;background:#f0eee6;color:var(--green);font-size:12px;font-weight:800;flex:none}.answer.correct{border-color:#4e795b;background:#eef5e9}.answer.wrong{border-color:#d18a68;background:#fbefe8}.feedback{margin-top:18px;padding:18px;background:#f1efe7;border-left:3px solid var(--green);line-height:1.55;font-size:14px}.feedback strong{display:block;margin-bottom:5px}.feedback a{color:var(--green);font-weight:700}.nextrow{display:flex;justify-content:space-between;align-items:center;margin-top:20px}.primary{border:0;background:var(--green);color:white;padding:13px 19px;font-weight:750}.primary:hover{background:#244936}.secondary{border:1px solid var(--line);background:transparent;padding:12px 16px;color:var(--green);font-weight:700}.results-head{text-align:center;padding:25px 0 30px}.results-head h2{font:500 46px Georgia,serif;margin:10px}.results-head p{color:var(--muted)}.scorebig{font:500 64px Georgia,serif;color:var(--green)}.resultcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.resultcard{border:1px solid var(--line);padding:18px;background:#fffefa}.resultcard h3{font:500 23px Georgia,serif;margin:0 0 8px}.resultcard .num{font:500 38px Georgia,serif;color:var(--green)}.depth{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:8px}.resultcard p{font-size:12px;line-height:1.5;color:var(--muted)}.result-actions{display:flex;justify-content:center;gap:10px;margin:24px 0}.note{font-size:11px;color:var(--muted);line-height:1.5;text-align:center;margin-top:25px}
+@media(max-width:700px){.shell{padding:18px 16px 44px}.hero{grid-template-columns:1fr;padding:40px 0 25px}.hero-note{max-width:390px}.topics{grid-template-columns:1fr}.topic{min-height:155px}.topic h3{margin-top:17px}.answers{grid-template-columns:1fr}.resultcards{grid-template-columns:1fr}.bottomline{align-items:flex-start;flex-direction:column}.section-head{align-items:flex-start;gap:8px;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand">CUR<span>I</span>O</div><div class="date" id="today"></div></header>
+<main>
+<section id="home">
+<div class="hero"><div><div class="eyebrow">A daily dose of discovery</div><h1>Follow your<br>curiosity.</h1><p>Three subjects. Five questions each. Start with what you know and see how deep you can go.</p></div><div class="hero-note"><small>Today's little challenge</small>Some things you know. Some things you think you know. And some things you'll be delighted to learn.</div></div>
+<div class="section-head"><h2>Choose your first dive</h2><p>All three make up today's challenge</p></div>
+<div class="topics" id="topicCards"></div>
+<div class="bottomline"><span>15 questions · 3 subjects · explanations worth exploring</span><span class="pill">Play at your own pace</span></div>
+</section>
+<section id="game" class="panel hidden">
+<button class="back" id="backHome">← All subjects</button>
+<div class="progressline"><span id="progress" style="width:0%"></span></div>
+<div class="qmeta"><span id="qtopic"></span><span id="qcount"></span></div>
+<h2 class="qtitle" id="question"></h2>
+<div class="answers" id="answers"></div>
+<div id="feedback" class="feedback hidden"></div>
+<div class="nextrow"><span id="pointsHint" class="date"></span><button id="next" class="primary" disabled>Next question →</button></div>
+</section>
+<section id="results" class="panel hidden">
+<div class="results-head"><div class="eyebrow">Daily challenge complete</div><h2>Look how far you went.</h2><div class="scorebig" id="totalScore"></div><p id="resultLine"></p></div>
+<div class="section-head"><h2>Your depth by subject</h2><p>Three different rabbit holes</p></div>
+<div class="resultcards" id="resultCards"></div>
+<div class="result-actions"><button class="primary" id="share">Share my result</button><button class="secondary" id="again">Play again</button></div>
+<p class="note">This is an early playable prototype. Scores are saved only in this browser; shared leaderboards and head-to-head comparisons can come later.</p>
+</section>
+</main>
+</div>
+<script>
+const dives = [
+{title:"France",sub:"A country with more layers than a croissant.",wiki:"https://en.wikipedia.org/wiki/France",questions:[
+{q:"Let's start simply: what is the capital of France?",a:["Lyon","Paris","Marseille","Bordeaux"],c:1,why:"Paris is France's capital and its largest city. It has been the country's political and cultural centre for centuries.",link:"https://en.wikipedia.org/wiki/Paris"},
+{q:"France's national motto is which trio of values?",a:["Peace, unity, justice","Liberty, equality, fraternity","Faith, family, country","Strength, honour, courage"],c:1,why:"Liberté, égalité, fraternité — liberty, equality, fraternity — emerged from the French Revolution and became the national motto of the Republic.",link:"https://en.wikipedia.org/wiki/Libert%C3%A9,_%C3%A9galit%C3%A9,_fraternit%C3%A9"},
+{q:"Before becoming the world's most visited art museum, the Louvre was primarily what?",a:["A royal palace","A railway station","A university","A military hospital"],c:0,why:"The Louvre began as a medieval fortress and was later transformed into a royal palace. It became a public museum during the French Revolution, opening in 1793.",link:"https://en.wikipedia.org/wiki/Louvre"},
+{q:"The Pont du Gard, an astonishing Roman aqueduct, carried water towards which city?",a:["Arles","Avignon","Nîmes","Toulouse"],c:2,why:"The Pont du Gard formed part of a roughly 50-kilometre aqueduct supplying the Roman city of Nemausus, now Nîmes. The bridge is a UNESCO World Heritage Site.",link:"https://en.wikipedia.org/wiki/Pont_du_Gard"},
+{q:"Which French region was historically the centre of the country's perfume industry, thanks partly to its flower-growing fields?",a:["Normandy","Provence","Brittany","The Loire Valley"],c:1,why:"Grasse in Provence-Alpes-Côte d'Azur became famous for perfume, with local cultivation of flowers such as jasmine, rose and tuberose helping supply the industry.",link:"https://en.wikipedia.org/wiki/Grasse"}
+]},
+{title:"Invertebrates",sub:"No backbone. No shortage of extraordinary tricks.",wiki:"https://en.wikipedia.org/wiki/Invertebrate",questions:[
+{q:"Which of these animals is an invertebrate?",a:["Frog","Octopus","Salmon","Lizard"],c:1,why:"An octopus has no backbone. Invertebrates make up the vast majority of animal species known to science.",link:"https://en.wikipedia.org/wiki/Octopus"},
+{q:"How many hearts does an octopus have?",a:["One","Two","Three","Four"],c:2,why:"Three. Two hearts pump blood to the gills; the third pumps it around the rest of the body. Octopus blood is blue because it uses copper-rich haemocyanin to carry oxygen.",link:"https://en.wikipedia.org/wiki/Octopus"},
+{q:"A horseshoe crab is more closely related to which group than to true crabs?",a:["Spiders and scorpions","Snails and slugs","Earthworms","Sea urchins"],c:0,why:"Despite its name and crab-like shape, the horseshoe crab is a chelicerate, placing it in the wider group that includes spiders, scorpions and mites.",link:"https://en.wikipedia.org/wiki/Horseshoe_crab"},
+{q:"What remarkable ability do some species of nudibranch sea slug have?",a:["They generate their own electricity","They incorporate stinging cells stolen from prey","They breathe air through lungs","They regrow an entire shell"],c:1,why:"Some nudibranchs eat stinging animals such as hydroids and retain their working stinging cells in specialised tissues for their own defence. The cells are called kleptocnidae.",link:"https://en.wikipedia.org/wiki/Nudibranch"},
+{q:"The mantis shrimp's famous punch is powered by which spring-like structure?",a:["A mineralised claw hinge","A saddle-shaped elastic structure in its arm","A jet of water stored in its tail","A coiled muscle in its abdomen"],c:1,why:"Smash-type mantis shrimps store elastic energy in a saddle-shaped structure in the limb. Releasing it rapidly accelerates the club, producing an exceptionally fast strike.",link:"https://en.wikipedia.org/wiki/Mantis_shrimp"}
+]},
+{title:"Sherman",sub:"A tank, a general, and a surprising amount of history.",wiki:"https://en.wikipedia.org/wiki/M4_Sherman",questions:[
+{q:"The M4 Sherman was best known as what type of vehicle?",a:["Fighter aircraft","Medium tank","Armoured personnel carrier","Self-propelled artillery tractor"],c:1,why:"The M4 Sherman was the principal US medium tank during the Second World War and was also supplied to several Allied nations.",link:"https://en.wikipedia.org/wiki/M4_Sherman"},
+{q:"The Sherman was named after which American Civil War general?",a:["Ulysses S. Grant","Robert E. Lee","William Tecumseh Sherman","George B. McClellan"],c:2,why:"The British named the M4 after Union general William Tecumseh Sherman. The US Army's official designation was simply M4; the name Sherman became widely used by the Allies.",link:"https://en.wikipedia.org/wiki/William_Tecumseh_Sherman"},
+{q:"Which country gave the M4 its familiar 'Sherman' name?",a:["United States","Canada","United Kingdom","Australia"],c:2,why:"The British named the tank Sherman under their system for naming American tanks after US Civil War generals. The name was then widely adopted by Allied forces.",link:"https://en.wikipedia.org/wiki/M4_Sherman"},
+{q:"What was the main gun fitted to many early-production M4 Shermans?",a:["37 mm gun","75 mm gun","17-pounder gun","105 mm howitzer"],c:1,why:"Many early Shermans carried a 75 mm M3 gun. Later variants included the 76 mm gun, while some specialised versions mounted a 105 mm howitzer.",link:"https://en.wikipedia.org/wiki/M4_Sherman"},
+{q:"What was the nickname of the amphibious Sherman fitted with flotation screens and twin propellers for the D-Day landings?",a:["Firefly","Duplex Drive or DD tank","Crab","Calliope"],c:1,why:"The Duplex Drive Sherman, or DD tank, used a collapsible flotation screen and two propellers to swim ashore. Some were launched too far from the beaches in rough seas, with tragic results.",link:"https://en.wikipedia.org/wiki/DD_tank"}
+]}
+];
+let topicIndex=0,questionIndex=0,answers=[],scoreByTopic=[0,0,0],correctByTopic=[0,0,0],deepByTopic=[0,0,0],answered=false;
+const $=id=>document.getElementById(id);
+const today=new Date();$("today").textContent=today.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+function renderHome(){
+ $("home").classList.remove("hidden");$("game").classList.add("hidden");$("results").classList.add("hidden");
+ $("topicCards").innerHTML=dives.map((d,i)=>'<article class="topic"><div class="topic-no">DIVE 0'+(i+1)+'</div><h3>'+d.title+'</h3><p>'+d.sub+'</p><div class="topic-foot"><span>5 questions</span><strong>Explore →</strong></div><button aria-label="Start '+d.title+'" data-topic="'+i+'"></button></article>').join("");
+ document.querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>startTopic(Number(b.dataset.topic))));
+}
+function startTopic(i){topicIndex=i;questionIndex=0;answers=[];$("home").classList.add("hidden");$("results").classList.add("hidden");$("game").classList.remove("hidden");renderQuestion()}
+function renderQuestion(){
+ answered=false;const d=dives[topicIndex],q=d.questions[questionIndex];
+ $("qtopic").textContent=d.title;$("qcount").textContent="Question "+(questionIndex+1)+" of 5";$("progress").style.width=(questionIndex/5*100)+"%";$("question").textContent=q.q;$("pointsHint").textContent="A little deeper each time";$("feedback").classList.add("hidden");$("feedback").innerHTML="";$("next").disabled=true;$("next").textContent=questionIndex===4?"Finish this dive →":"Next question →";
+ $("answers").innerHTML=q.a.map((a,i)=>'<button class="answer" data-answer="'+i+'"><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+a+'</span></button>').join("");
+ document.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>chooseAnswer(Number(b.dataset.answer))));
+}
+function chooseAnswer(choice){
+ if(answered)return;answered=true;const q=dives[topicIndex].questions[questionIndex],ok=choice===q.c;answers.push({choice,correct:ok});if(ok){correctByTopic[topicIndex]++;scoreByTopic[topicIndex]+=questionIndex+1;deepByTopic[topicIndex]=questionIndex+1}
+ document.querySelectorAll("[data-answer]").forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ $("feedback").innerHTML='<strong>'+(ok?'You got it.':'Not quite — now you know.')+'</strong>'+q.why+'<br><br><a href="'+q.link+'" target="_blank" rel="noopener">Explore this on Wikipedia ↗</a>';
+ $("feedback").classList.remove("hidden");$("next").disabled=false;$("progress").style.width=((questionIndex+1)/5*100)+"%";
+}
+$("next").addEventListener("click",()=>{if(!answered)return;if(questionIndex<4){questionIndex++;renderQuestion()}else{finishTopic()}});
+function finishTopic(){if(topicIndex<2){const next=topicIndex+1;const keep=confirm('You completed '+dives[topicIndex].title+'. Ready to dive into '+dives[next].title+'?');if(keep)startTopic(next);else{$("game").classList.add("hidden");$("home").classList.remove("hidden")}}else showResults()}
+$("backHome").addEventListener("click",()=>{if(confirm("Leave this dive? Your answers in this session will be lost.")){answers=[];renderHome()}});
+function showResults(){
+ $("game").classList.add("hidden");$("home").classList.add("hidden");$("results").classList.remove("hidden");
+ const total=scoreByTopic.reduce((a,b)=>a+b,0);$("totalScore").textContent=total+" pts";
+ $("resultLine").textContent=correctByTopic.reduce((a,b)=>a+b,0)+" of 15 correct. Here's how deep you went.";
+ $("resultCards").innerHTML=dives.map((d,i)=>{const c=correctByTopic[i],deep=deepByTopic[i];let label=deep===5?"Deep diver":deep>=3?"Getting curious":deep>=1?"Found your feet":"Surface level";return '<article class="resultcard"><h3>'+d.title+'</h3><div class="num">'+c+'/5</div><div class="depth">'+label+'</div><p>You reached question '+(deep||0)+' of 5. '+(c===5?'A seriously impressive dive.':c>=3?'Some good knowledge in there.':'A few new facts for next time.')+'</p><a href="'+d.wiki+'" target="_blank" rel="noopener" style="color:#315b48;font-size:12px;font-weight:700">Explore the subject ↗</a></article>'}).join("");
+}
+$("share").addEventListener("click",async()=>{const total=scoreByTopic.reduce((a,b)=>a+b,0);const text="My Curio daily dive: "+total+" points. "+dives.map((d,i)=>d.title+" "+correctByTopic[i]+"/5").join(" · ")+" — how deep does your knowledge go?";try{await navigator.clipboard.writeText(text);$("share").textContent="Copied to clipboard ✓"}catch(e){$("share").textContent=text}});
+$("again").addEventListener("click",()=>{topicIndex=0;questionIndex=0;answers=[];scoreByTopic=[0,0,0];correctByTopic=[0,0,0];deepByTopic=[0,0,0];renderHome()});
+renderHome();
+</script>
+</body></html>
