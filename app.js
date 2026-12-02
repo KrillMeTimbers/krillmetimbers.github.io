@@ -300,11 +300,17 @@ if($("historical-positioning")){
   const sums=ps.map((p,i)=>({name:p.name,colour:colours[i],vals:[0]}));
   ds.forEach(day=>ps.forEach((p,i)=>{const score=(day.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(score?.total??score?.points??0));}));
   const rawMax=Math.max(100,...sums.flatMap(s=>s.vals));
-  const max=Math.ceil(rawMax/5)*5;
+  const targetInterval=rawMax/5;
+  const magnitude=Math.pow(10,Math.floor(Math.log10(targetInterval)));
+  const scaled=targetInterval/magnitude;
+  const niceFactor=scaled<=1?1:scaled<=2?2:scaled<=5?5:10;
+  const interval=niceFactor*magnitude;
+  const max=Math.ceil(rawMax/interval)*interval;
+  const tickCount=Math.round(max/interval);
   const x=i=>L+i*(W-L-R)/Math.max(ds.length,1),y=v=>H-B-v/max*(H-T-B);
-  const grid=[0,1,2,3,4,5].map(step=>{
-   const value=Math.round(max*step/5);
-   return '<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'</text></g>';
+  const grid=Array.from({length:tickCount+1},(_,step)=>{
+   const value=step*interval;
+   return '<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+Math.round(value).toLocaleString("en-GB")+'</text></g>';
   }).join("");
   const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
   const roundLabels=ds.map((d,i)=>'<text x="'+x(i+1)+'" y="'+(H-9)+'" text-anchor="'+(i===ds.length-1?'end':'middle')+'">ROUND '+(i+1)+'</text>').join("");
