@@ -307,13 +307,20 @@ if($("historical-positioning")){
    const line='<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>';
    return '<g class="cumulative-player" data-cumulative-player="'+esc(s.name)+'" style="color:'+s.colour+'">'+line+points+'</g>';
   }).join("");
-  const legend=sums.map(s=>'<button type="button" class="cumulative-player-filter" data-cumulative-filter="'+esc(s.name)+'" aria-pressed="false"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</button>').join("");
-  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+playerGroups+'<text x="'+L+'" y="'+(H-9)+'">START</text><text x="'+(W-R)+'" y="'+(H-9)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+legend+'</div>';
+  const legend=sums.map(s=>'<button type="button" class="vault-flow-legend-button cumulative-player-filter" data-cumulative-filter="'+esc(s.name)+'" aria-pressed="false"><span style="background:'+s.colour+'"></span>'+esc(s.name)+'</button>').join("");
+  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+playerGroups+'<text x="'+L+'" y="'+(H-9)+'">START</text><text x="'+(W-R)+'" y="'+(H-9)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><p class="vault-flow-instruction cumulative-chart-instruction">Click on a player to highlight them.</p><div class="chart-legend standings-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-cumulative-all aria-pressed="true">SHOW ALL</button></div>';
   const filters=target.querySelectorAll("[data-cumulative-filter]");
+  const showAll=()=>{
+   target.querySelectorAll(".cumulative-player").forEach(group=>group.classList.remove("is-dimmed","is-highlighted"));
+   filters.forEach(filter=>filter.setAttribute("aria-pressed","false"));
+   target.querySelector("[data-cumulative-all]")?.setAttribute("aria-pressed","true");
+  };
+  target.querySelector("[data-cumulative-all]")?.addEventListener("click",showAll);
   filters.forEach(button=>button.addEventListener("click",()=>{
    const name=button.getAttribute("data-cumulative-filter");
    const wasActive=button.getAttribute("aria-pressed")==="true";
    filters.forEach(filter=>filter.setAttribute("aria-pressed",String(!wasActive&&filter===button)));
+   target.querySelector("[data-cumulative-all]")?.setAttribute("aria-pressed",String(wasActive));
    target.querySelectorAll(".cumulative-player").forEach(group=>{
     const active=group.getAttribute("data-cumulative-player")===name;
     group.classList.toggle("is-dimmed",!wasActive&&!active);
@@ -373,7 +380,7 @@ if($("historical-positioning")){
    return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="'+(mobile?3.5:2.7)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Click on a player to highlight them.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
   const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth=mobile?"3.5":"2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
   target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);

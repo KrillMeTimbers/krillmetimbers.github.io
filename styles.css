@@ -946,3 +946,33 @@ nav a{font-size:10px;letter-spacing:.14em}
 }
 #cumulative-chart .cumulative-player-filter .legend-dot{flex:0 0 9px}
 #cumulative-chart .standings-legend{display:flex;flex-wrap:wrap;gap:5px 8px}
+
+
+/* Shared compact legend and instruction treatment for both player charts. */
+#cumulative-chart .cumulative-chart-instruction,
+#form-chart .vault-flow-instruction{
+ font-size:7px;
+ line-height:1.4;
+ margin:8px 0 6px;
+}
+#cumulative-chart .standings-legend,
+#form-chart .recent-form-legend{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:5px 7px;
+}
+#cumulative-chart .cumulative-player-filter,
+#form-chart .recent-form-filter,
+#cumulative-chart [data-cumulative-all],
+#form-chart [data-recent-all]{
+ font-size:7px;
+ padding:5px 6px;
+ gap:5px;
+}
+#cumulative-chart .cumulative-player-filter span,
+#form-chart .recent-form-filter span{
+ width:7px;
+ height:7px;
+ flex:0 0 7px;
+}
