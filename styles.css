@@ -569,3 +569,17 @@ td{font-size:13px}
  .recent-form-legend{gap:5px}
  .recent-form-filter{padding:6px 7px;font-size:9px}
 }
+
+
+/* Final layout correction: chart containers become normal block flow after rendering. */
+#daily-chart,#form-chart{display:block;width:100%;min-width:0}
+#daily-chart .daily-score-list{width:100%}
+#daily-chart .daily-score-row{grid-template-columns:72px minmax(0,1fr) 72px;width:100%}
+#form-chart .recent-form-chart-wrap{display:block;width:100%}
+#form-chart .recent-form-svg{width:100%;height:auto;min-height:0;aspect-ratio:760/340}
+#form-chart .recent-form-legend{display:flex;flex-wrap:wrap}
+@media(max-width:650px){
+ #daily-chart .daily-score-row{grid-template-columns:48px minmax(0,1fr) 52px}
+ #daily-chart .daily-answer-emojis{flex-wrap:wrap}
+ #form-chart .recent-form-svg{aspect-ratio:760/380}
+}
