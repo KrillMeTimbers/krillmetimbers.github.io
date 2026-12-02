@@ -265,19 +265,24 @@ if($("historical-positioning")){
   $("awards-grid").innerHTML=cards.join("");
  }
  if($("krillion-list")) $("krillion-list").innerHTML=(D.krillionClub||[]).map(k=>'<span>'+esc(k.name)+' · Game #'+esc(k.puzzle)+'</span>').join("")||"No verified achievements recorded yet.";
- // The official championship leaderboard contains tournament results only.
- if($("leaderboard-body")){
+ // Championship charts use tournament data directly; the leaderboard markup is optional.
+ {
+  if($("leaderboard-body")){
+   if(days.length){
+    const rows=players.map(p=>{const total=days.reduce((sum,day)=>sum+Number((day.scores||[]).find(s=>s.name===p.name)?.total||0),0);return {name:p.name,total,average:total/days.length};}).sort((x,y)=>y.total-x.total);
+    $("leaderboard-body").innerHTML=rows.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</strong></td><td>'+fmt(p.total)+'</td><td>'+fmt(p.average)+'</td></tr>').join("");
+   }else{
+    $("leaderboard-body").innerHTML='<tr><td colspan="4" class="empty-cell">The championship table is not open yet. Historical November scores are kept in the pre-tournament records and do not count towards the December crown.</td></tr>';
+   }
+  }
+  const status=$("standings-status"),foot=$("standings-footnote");
+  if(status&&days.length)status.innerHTML='<i></i> LIVE DECEMBER CHAMPIONSHIP · '+days.length+' RECORDED DAY'+(days.length===1?'':'S')+' OF 31';
+  if(foot)foot.textContent=days.length?'Only December tournament results count here. Historical November scores and player profiles are kept separately on The Crew.':'The official championship will begin with the first December result. November historical points are excluded.';
   if(days.length){
-   const rows=players.map(p=>{const total=days.reduce((sum,day)=>sum+Number((day.scores||[]).find(s=>s.name===p.name)?.total||0),0);return {name:p.name,total,average:total/days.length};}).sort((x,y)=>y.total-x.total);
-   $("leaderboard-body").innerHTML=rows.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><strong style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</strong></td><td>'+fmt(p.total)+'</td><td>'+fmt(p.average)+'</td></tr>').join("");
-   const status=$("standings-status"),foot=$("standings-footnote");
-   if(status)status.innerHTML='<i></i> LIVE DECEMBER CHAMPIONSHIP · '+days.length+' RECORDED DAY'+(days.length===1?'':'S')+' OF 31';
-   if(foot)foot.textContent='Only December tournament results count here. Historical November scores and player profiles are kept separately on <a href="crew.html#historical-crew-panel">The Crew</a>.';
-   drawCumulative(days,players);drawDaily(days[days.length-1],players);drawHot(days,players);
-  }else{
-   $("leaderboard-body").innerHTML='<tr><td colspan="4" class="empty-cell">The championship table is not open yet. Historical November scores are kept in the pre-tournament records and do not count towards the December crown.</td></tr>';
-   const foot=$("standings-footnote");
-   if(foot)foot.textContent='The official leaderboard will begin with the first December result. No November historical points are included in this table.';
+   drawCumulative(days,players);
+   drawDaily(days[days.length-1],players);
+   drawRecentForm(days,players);
+   drawHot(days,players);
   }
  }
  if(days.length&&$("forecast-grid"))drawHot(days,players);
@@ -286,8 +291,68 @@ if($("historical-positioning")){
   const max=Math.max(...items.map(x=>x.value));
   target.innerHTML='<div class="historical-bars" role="img" aria-label="'+esc(label)+'">'+items.map(x=>'<div class="historical-bar-row"><span>'+esc(x.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+((x.value/max)*100)+'%"></div></div><b>'+fmt(x.value)+'</b></div>').join("")+'</div><p class="method-note">'+esc(label)+' · pre-tournament historical data</p>';
  }
- function drawCumulative(ds,ps){const W=760,H=220,L=42,R=12,T=12,B=28,colors=["#d2b779","#86aaa3","#c27d65","#9a9bc0","#d0d0c0","#7c9ab5","#c18baf"];let sums=ps.map(p=>({name:p.name,vals:[0]}));ds.forEach(d=>ps.forEach((p,i)=>{const s=(d.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(s?.total||0));}));const max=Math.max(100,...sums.flatMap(s=>s.vals)),x=i=>L+i*(W-L-R)/(ds.length),y=v=>H-B-v/max*(H-T-B);const grid=[0,.25,.5,.75,1].map(q=>'<line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.12)"/><text x="'+(L-8)+'" y="'+(y(max*q)+3)+'" text-anchor="end">'+Math.round(max*q)+'</text>').join("");const lines=sums.map((s,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.5" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");$("cumulative-chart").innerHTML='<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points">'+grid+lines+'<text x="'+L+'" y="'+(H-5)+'">START</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end">DAY '+ds.length+'</text></svg><div class="chart-legend">'+sums.map((s,i)=>'<span><i class="legend-dot" style="background:'+colors[i]+'"></i>'+esc(s.name)+'</span>').join("")+'</div>';}
- function drawDaily(day,ps){$("daily-chart").innerHTML='<div class="prob-list">'+ps.map(p=>{const v=Number((day.scores||[]).find(s=>s.name===p.name)?.total||0);return '<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,v/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+fmt(v)+'</span></div>';}).join("")+'</div>';}
+ function drawCumulative(ds,ps){
+  const target=$("cumulative-chart");if(!target)return;
+  const W=900,H=300,L=42,R=14,T=18,B=30;
+  const colours=ps.map(p=>D.playerColours?.[p.name]||"#9AAFC4");
+  const sums=ps.map((p,i)=>({name:p.name,colour:colours[i],vals:[0]}));
+  ds.forEach(day=>ps.forEach((p,i)=>{const score=(day.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(score?.total??score?.points??0));}));
+  const max=Math.max(100,...sums.flatMap(s=>s.vals)),x=i=>L+i*(W-L-R)/Math.max(ds.length,1),y=v=>H-B-v/max*(H-T-B);
+  const grid=[0,.25,.5,.75,1].map(q=>'<g><line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(max*q)+3)+'" text-anchor="end">'+Math.round(max*q)+'</text></g>').join("");
+  const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
+  const lines=sums.map(s=>'<polyline fill="none" stroke="'+s.colour+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");
+  const dots=sums.map(s=>s.vals.slice(1).map((v,j)=>'<circle cx="'+x(j+1)+'" cy="'+y(v)+'" r="3.2" fill="'+s.colour+'"/>').join("")).join("");
+  target.innerHTML='<svg class="chart-svg standings-cumulative-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+lines+dots+'<text x="'+L+'" y="'+(H-7)+'">START</text><text x="'+(W-R)+'" y="'+(H-7)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+sums.map(s=>'<span title="'+esc(s.name)+'"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</span>').join("")+'</div>';
+ }
+ function drawDaily(day,ps){
+  const target=$("daily-chart");if(!target)return;
+  const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
+  const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
+  const emojiFor=answer=>{
+   const category=normalise(answer.category);
+   const points=Number(answer.points??answer.score);
+   if(category.includes("oneinakrillion")||points===100)return emojis["One in a Krillion"];
+   if(category.includes("deepcut")||points===85)return emojis["Deep Cut"];
+   if(category==="squid"||points===60)return emojis.Squid;
+   if(category==="schooler"||points===30)return emojis.Schooler;
+   if(category==="plankton"||points===10)return emojis.Plankton;
+   if(category==="noanswer"||points===0)return emojis["No Answer"];
+   return "•";
+  };
+  const entries=ps.map(p=>{
+   const score=(day.scores||[]).find(s=>s.name===p.name);
+   const answers=score?.answers||[];
+   let marks=answers.length?answers.map(answer=>'<span class="daily-answer-emoji" title="'+esc(answer.category||"Answer")+' · '+fmt(answer.points??answer.score??0)+' pts" aria-label="'+esc(answer.category||"Answer")+'">'+emojiFor(answer)+'</span>').join(""):"";
+   if(!answers.length&&score){
+    const counts=score.counts||{},fallback=[["deepCuts","Deep Cut"],["squids","Squid"],["schoolers","Schooler"],["plankton","Plankton"],["noAnswers","No Answer"],["oneInAKrillion","One in a Krillion"]];
+    marks=fallback.map(([key,label])=>Array.from({length:Math.max(0,Number(score[key]??counts[key]??0))},()=>'<span class="daily-answer-emoji" title="'+label+'">'+emojis[label]+'</span>').join("")).join("");
+   }
+   const total=score?Number(score.total??score.points??0):null,colour=D.playerColours?.[p.name]||"#9AAFC4";
+   return {name:p.name,total,colour,marks};
+  }).sort((x,y)=>(y.total??-1)-(x.total??-1));
+  target.innerHTML='<div class="daily-score-list">'+entries.map(p=>'<div class="daily-score-row"><strong class="daily-player-name" style="color:'+p.colour+'">'+esc(p.name)+'</strong><div class="daily-answer-emojis">'+(p.marks||'<span class="daily-no-answers">No answer detail logged</span>')+'</div><b class="daily-total">'+(p.total===null?"—":fmt(p.total)+' <small>pts</small>')+'</b></div>').join("")+'</div><p class="method-note">Puzzle #'+esc(day.puzzle??day.day??"—")+' · Each symbol represents an answer category; the total at right is the round score.</p>';
+ }
+ function drawRecentForm(ds,ps){
+  const target=$("form-chart");if(!target)return;
+  const recent=ds.slice(-5),W=760,H=340,L=58,R=18,T=22,B=48,maxScore=500;
+  const x=value=>L+Math.max(0,Math.min(maxScore,Number(value)||0))/maxScore*(W-L-R);
+  const y=index=>T+index*(H-T-B)/Math.max(recent.length-1,1);
+  const ticks=[0,100,200,300,400,500].map(value=>'<g><line x1="'+x(value)+'" y1="'+T+'" x2="'+x(value)+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+x(value)+'" y="'+(H-B+22)+'" text-anchor="middle">'+value+'</text></g>').join("");
+  const rounds=recent.map((day,i)=>'<g><line x1="'+L+'" y1="'+y(i)+'" x2="'+(W-R)+'" y2="'+y(i)+'" stroke="currentColor" opacity=".13" stroke-dasharray="4 6"/><text x="'+(L-10)+'" y="'+(y(i)+4)+'" text-anchor="end">#'+esc(day.puzzle??day.day??i+1)+'</text></g>').join("");
+  const series=ps.map(player=>{
+   const points=recent.map((day,i)=>{const score=(day.scores||[]).find(s=>s.name===player.name);return score?{i,value:Number(score.total??score.points??0)}:null;}).filter(Boolean);
+   const colour=D.playerColours?.[player.name]||"#9AAFC4";
+   const path=points.map((point,i)=>(i?"L":"M")+x(point.value).toFixed(1)+","+y(point.i).toFixed(1)).join(" ");
+   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.value).toFixed(1)+'" cy="'+y(point.i).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round #'+esc(recent[point.i].puzzle??recent[point.i].day??point.i+1)+' · '+fmt(point.value)+' points</title></circle>').join("");
+   return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
+  }).join("");
+  const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: scores on the horizontal axis and round numbers on the vertical axis">'+ticks+rounds+series+'<text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail across the latest five rounds.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
+  const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
+  const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth="2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
+  target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
+  buttons.forEach(button=>button.addEventListener("click",()=>{const name=button.getAttribute("data-recent-filter");groups.forEach(group=>{const active=group.getAttribute("data-recent-player")===name;group.style.opacity=active?"1":".12";group.querySelector("path").style.strokeWidth=active?"4.5":"2.7";});buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","false");}));
+ }
  function drawHot(ds,ps){const target=$("hot-streak-content");if(!target)return;const rows=ps.map(p=>{const recent=ds.map(day=>({day,score:(day.scores||[]).find(s=>s.name===p.name)})).filter(x=>x.score).slice(-5);const values=recent.map(x=>Number(x.score.total??x.score.points??0));const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;return {name:p.name,avg,count:values.length};});target.innerHTML='<div class="prob-list">'+rows.sort((a,b)=>b.avg-a.avg).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,p.avg/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+(p.count?fmt(p.avg):"—")+(p.count?" ("+p.count+"/5)":"")+'</span></div>').join("")+'</div><p class="method-note">Average of each player’s latest five recorded tournament games (including recorded zero scores). The window rolls forward after each result.</p>';}
 
  function renderStandingsMetric(){
