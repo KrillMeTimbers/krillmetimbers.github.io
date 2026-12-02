@@ -538,7 +538,7 @@ if($("historical-positioning")){
       const rows=latest.questions.map(item=>{
        const answer=item.answers.find(entry=>entry.name===name);
        if(!answer)return "";
-       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojis[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
+       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(latest.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojis[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
       }).join("");
       detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
      };
