@@ -617,3 +617,39 @@ td{font-size:13px}
  .daily-game-meta span:last-child{flex-basis:100%}
  .recent-form-svg .recent-form-game-label{font-size:7px}
 }
+
+
+/* Dedicated mobile chart layouts: larger plotting areas, labels and legends. */
+@media(max-width:650px){
+ #cumulative-chart,#form-chart{display:block;width:100%;min-width:0}
+ #cumulative-chart .standings-cumulative-svg{display:block;width:100%;height:auto;min-height:0;max-height:none}
+ #cumulative-chart .standings-cumulative-svg text{font-size:15px}
+ #cumulative-chart .standings-legend{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 10px;
+  margin-top:16px;
+ }
+ #cumulative-chart .standings-legend span{font-size:13px;gap:8px;white-space:normal}
+ #cumulative-chart .standings-legend .legend-dot{width:10px;height:10px;flex:0 0 10px}
+ #form-chart .recent-form-chart-wrap{width:100%;overflow:visible}
+ #form-chart .recent-form-svg.is-mobile-chart{display:block;width:100%;height:auto;min-height:0;aspect-ratio:520/560}
+ #form-chart .recent-form-svg.is-mobile-chart text{font-size:15px}
+ #form-chart .recent-form-svg.is-mobile-chart .recent-form-game-label{font-size:12px}
+ #form-chart .recent-form-legend{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin-top:16px;
+ }
+ #form-chart .recent-form-legend .recent-form-filter,
+ #form-chart .recent-form-legend [data-recent-all]{
+  min-height:42px;
+  justify-content:flex-start;
+  padding:9px 11px;
+  font-size:12px;
+ }
+ #form-chart .vault-flow-instruction{font-size:13px;line-height:1.5;margin-top:14px}
+ #form-chart .method-note{font-size:12px;line-height:1.6;margin-top:14px}
+ .chart-grid>.chart-panel{padding:18px}
+}
