@@ -466,12 +466,12 @@ if($("historical-positioning")){
     const scoreChart='<article class="chart-panel vault-scoreboard"><div class="vault-distribution-heading"><h3>CREW SCORE DISTRIBUTION</h3><span>ESTIMATED CURVE</span></div><div class="vault-distribution-chart"><svg viewBox="0 0 900 255" role="img" aria-label="Estimated normal distribution curve with all seven crew scores marked on the score axis" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vaultCurveFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#70D8DF" stop-opacity=".25"/><stop offset="100%" stop-color="#70D8DF" stop-opacity=".015"/></linearGradient></defs><path d="'+curveArea+'" fill="url(#vaultCurveFill)"/><path d="'+curvePath+'" fill="none" stroke="#70D8DF" stroke-width="3" stroke-linecap="round"/><line x1="'+curveLeft+'" y1="'+curveBase+'" x2="'+curveRight+'" y2="'+curveBase+'" stroke="currentColor" opacity=".35"/>'+scoreMarkers+scoreTicks+'<text x="450" y="250" text-anchor="middle" class="vault-distribution-axis-title">SCORE IN POINTS</text></svg></div><div class="vault-distribution-legend">'+scoreLegend+'</div><p class="method-note">The crew scores are exact. The background curve is an illustrative estimate based on the shape and scale shown in the supplied Daily Dive PDF, not the underlying population data.</p></article>';
     const qs=q.questions.map(item=>{
      const answers=[...item.answers].sort((x,y)=>Number(y.points)-Number(x.points));
-     return '<article class="archive-question"><p class="eyebrow">QUESTION '+fmt(item.number)+'</p><h3>'+esc(item.question)+'</h3><ol class="vault-answer-list">'+answers.map(x=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(x.answer)+'</strong><small style="color:'+(D.playerColours?.[x.name]||"var(--muted)")+'">'+esc(x.name)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(x.category)+'" title="'+esc(x.category)+'">'+(categoryEmoji[x.category]||"•")+'</span><b class="vault-answer-points">'+fmt(x.points)+' <small>pts</small></b></li>').join("")+'</ol></article>';
+     return '<article class="archive-question"><p class="eyebrow">QUESTION '+fmt(item.number)+'</p><h3>'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</h3><ol class="vault-answer-list">'+answers.map(x=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(x.answer)+'</strong><small style="color:'+(D.playerColours?.[x.name]||"var(--muted)")+'">'+esc(x.name)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(x.category)+'" title="'+esc(x.category)+'">'+(categoryEmoji[x.category]||"•")+'</span><b class="vault-answer-points">'+fmt(x.points)+' <small>pts</small></b></li>').join("")+'</ol></article>';
     }).join("");
     const playerViews=q.scores.map(score=>{
      const colour=D.playerColours?.[score.name]||"#9AAFC4";
      const answers=q.questions.map(item=>({item,answer:item.answers.find(x=>x.name===score.name)})).filter(x=>x.answer);
-     const answerRows=answers.map(({item,answer})=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(answer.answer)+'</strong><small>'+esc(item.question)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(answer.category)+'" title="'+esc(answer.category)+'">'+(categoryEmoji[answer.category]||"•")+'</span><b class="vault-answer-points">'+fmt(answer.points)+' <small>pts</small></b></li>').join("");
+     const answerRows=answers.map(({item,answer})=>'<li class="vault-answer-row"><span class="vault-answer-text"><strong>'+esc(answer.answer)+'</strong><small>'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</small></span><span class="vault-category-emoji" role="img" aria-label="'+esc(answer.category)+'" title="'+esc(answer.category)+'">'+(categoryEmoji[answer.category]||"•")+'</span><b class="vault-answer-points">'+fmt(answer.points)+' <small>pts</small></b></li>').join("");
      return '<article class="vault-player-game"><header><div><p class="eyebrow">INDIVIDUAL GAME</p><h3 style="color:'+colour+'">'+esc(score.name)+'</h3></div><strong>'+fmt(score.total)+' <small>pts</small></strong></header><ol class="vault-answer-list">'+answerRows+'</ol></article>';
     }).join("");
     const flowCategories=[
@@ -517,7 +517,7 @@ if($("historical-positioning")){
        group.classList.remove("is-dimmed","is-highlighted");
        group.style.opacity="1";
       });
-      detail.innerHTML='<p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+latest.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol>';
+      detail.innerHTML='<p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+latest.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol>';
      };
      const renderPlayer=name=>{
       if(!latest.scores.some(score=>score.name===name))return;
@@ -538,7 +538,7 @@ if($("historical-positioning")){
       const rows=latest.questions.map(item=>{
        const answer=item.answers.find(entry=>entry.name===name);
        if(!answer)return "";
-       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojis[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
+       return '<li data-flow-answer-question="'+fmt(item.number)+'"><b>Q'+fmt(item.number)+'</b><span class="vault-flow-question-prompt">'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span><span class="vault-flow-player-answer">'+esc(answer.answer)+'</span><span class="vault-flow-answer-category" aria-label="'+esc(answer.category)+'">'+(emojis[answer.category]||"•")+'</span><strong>'+fmt(answer.points)+' pts</strong></li>';
       }).join("");
       detail.innerHTML='<p class="eyebrow" style="color:'+(D.playerColours?.[name]||"#9AAFC4")+'">'+esc(name)+' · ANSWERS</p><ol class="vault-flow-question-list vault-flow-player-list">'+rows+'</ol>';
      };
