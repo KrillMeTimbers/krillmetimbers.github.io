@@ -583,3 +583,26 @@ td{font-size:13px}
  #daily-chart .daily-answer-emojis{flex-wrap:wrap}
  #form-chart .recent-form-svg{aspect-ratio:760/380}
 }
+
+
+/* Desktop daily score rows distribute each answer marker across the full row. */
+@media(min-width:651px){
+ #daily-chart .daily-answer-emojis{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  justify-items:center;
+  align-items:center;
+  gap:0;
+  width:100%;
+ }
+ #daily-chart .daily-answer-emoji{font-size:19px}
+ #daily-chart .daily-player-name{font-size:11px}
+ #daily-chart .daily-total{font-size:13px}
+}
+/* Recent form now uses round number horizontally and score vertically. */
+#form-chart .recent-form-svg{aspect-ratio:760/340}
+@media(max-width:650px){
+ #daily-chart .daily-answer-emojis{display:flex;justify-content:flex-start;gap:2px}
+ #daily-chart .daily-answer-emoji{font-size:15px}
+}
