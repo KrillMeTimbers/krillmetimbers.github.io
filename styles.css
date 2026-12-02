@@ -674,3 +674,29 @@ td{font-size:13px}
  #daily-chart .daily-answer-emoji{font-size:20px}
  #daily-chart .daily-game-meta{font-size:10px}
 }
+
+
+/* Desktop cumulative chart legend: larger player labels, centred beneath plot. */
+@media(min-width:651px){
+ #cumulative-chart .standings-legend{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px 28px;
+  width:100%;
+  margin:18px auto 2px;
+ }
+ #cumulative-chart .standings-legend span{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:500;
+  white-space:nowrap;
+ }
+ #cumulative-chart .standings-legend .legend-dot{
+  width:9px;
+  height:9px;
+  flex:0 0 9px;
+ }
+}
