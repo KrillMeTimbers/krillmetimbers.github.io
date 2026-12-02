@@ -1145,3 +1145,12 @@ nav a{font-size:10px;letter-spacing:.14em}
  .vault-player-game-grid .vault-answer-points{font-size:14px}
 }
 
+/* By Question: make the player attribution beneath each answer easier to read
+   on desktop without changing answer text, scores or mobile sizing. */
+@media(min-width:761px){
+ .vault-question-grid .vault-answer-text small{
+  font-size:14px;
+  line-height:1.4;
+ }
+}
+
