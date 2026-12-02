@@ -775,3 +775,38 @@ td{font-size:13px}
   height:auto;
  }
 }
+
+
+/* Site-wide header and navigation: stronger hierarchy on desktop and mobile. */
+.site-header{
+ padding:18px 6vw;
+ gap:24px;
+}
+.brand{font-size:18px}
+nav{gap:22px 24px}
+nav a{font-size:10px;letter-spacing:.14em}
+@media(max-width:760px){
+ .site-header{
+  min-height:0;
+  padding:15px 4vw 13px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:12px;
+ }
+ .brand{font-size:18px;line-height:1.35}
+ nav{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-items:center;
+  width:100%;
+  gap:10px 20px;
+ }
+ nav a{font-size:10px;letter-spacing:.12em;line-height:1.5}
+}
+@media(max-width:420px){
+ .site-header{padding-left:16px;padding-right:16px}
+ nav{column-gap:16px;row-gap:9px}
+ nav a{font-size:10px}
+}
