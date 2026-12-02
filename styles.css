@@ -653,3 +653,24 @@ td{font-size:13px}
  #form-chart .method-note{font-size:12px;line-height:1.6;margin-top:14px}
  .chart-grid>.chart-panel{padding:18px}
 }
+
+
+/* Improve latest daily scores typography and balance on narrow screens. */
+@media(max-width:650px){
+ #daily-chart .daily-game-meta{font-size:9px;gap:7px 12px}
+ #daily-chart .daily-game-meta span:last-child{font-size:10px}
+ #daily-chart .daily-score-row{grid-template-columns:54px minmax(0,1fr) 58px;gap:7px;padding:11px 0}
+ #daily-chart .daily-player-name{font-size:11px;font-weight:600}
+ #daily-chart .daily-answer-emojis{gap:3px}
+ #daily-chart .daily-answer-emoji{font-size:17px;line-height:1.25}
+ #daily-chart .daily-total{font-size:12px;font-weight:600}
+ #daily-chart .daily-total small{font-size:9px}
+ #daily-chart .daily-no-answers{font-size:10px}
+}
+@media(min-width:651px){
+ #daily-chart .daily-player-name{font-size:12px}
+ #daily-chart .daily-total{font-size:14px}
+ #daily-chart .daily-total small{font-size:9px}
+ #daily-chart .daily-answer-emoji{font-size:20px}
+ #daily-chart .daily-game-meta{font-size:10px}
+}
