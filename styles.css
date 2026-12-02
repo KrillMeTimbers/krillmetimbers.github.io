@@ -700,3 +700,24 @@ td{font-size:13px}
   flex:0 0 9px;
  }
 }
+
+
+/* Centre and evenly space answer symbols within each mobile score row. */
+@media(max-width:650px){
+ #daily-chart .daily-answer-emojis{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:nowrap;
+  gap:clamp(5px,1.8vw,10px);
+  width:100%;
+  min-width:0;
+ }
+ #daily-chart .daily-answer-emoji{
+  flex:0 1 auto;
+  font-size:clamp(16px,4.4vw,20px);
+  line-height:1.3;
+  white-space:nowrap;
+ }
+ #daily-chart .daily-no-answers{white-space:normal;text-align:center}
+}
