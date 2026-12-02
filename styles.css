@@ -1111,3 +1111,16 @@ nav a{font-size:10px;letter-spacing:.14em}
 }
 #cumulative-chart .standings-legend,
 #form-chart .recent-form-legend{margin-top:0}
+
+
+/* Current cumulative score shown alongside each selectable player name. */
+#cumulative-chart .cumulative-player-filter b{
+ font:600 10px/1.2 "DM Sans",sans-serif;
+ color:var(--muted);
+ margin-left:2px;
+ white-space:nowrap;
+}
+#cumulative-chart .cumulative-player-filter[aria-pressed="true"] b{color:var(--cream)}
+@media(max-width:650px){
+ #cumulative-chart .cumulative-player-filter b{font-size:9px}
+}
