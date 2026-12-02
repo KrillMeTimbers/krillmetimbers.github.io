@@ -289,6 +289,85 @@ if($("historical-positioning")){
  function drawCumulative(ds,ps){const W=760,H=220,L=42,R=12,T=12,B=28,colors=["#d2b779","#86aaa3","#c27d65","#9a9bc0","#d0d0c0","#7c9ab5","#c18baf"];let sums=ps.map(p=>({name:p.name,vals:[0]}));ds.forEach(d=>ps.forEach((p,i)=>{const s=(d.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(s?.total||0));}));const max=Math.max(100,...sums.flatMap(s=>s.vals)),x=i=>L+i*(W-L-R)/(ds.length),y=v=>H-B-v/max*(H-T-B);const grid=[0,.25,.5,.75,1].map(q=>'<line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.12)"/><text x="'+(L-8)+'" y="'+(y(max*q)+3)+'" text-anchor="end">'+Math.round(max*q)+'</text>').join("");const lines=sums.map((s,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="2.5" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");$("cumulative-chart").innerHTML='<svg class="chart-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points">'+grid+lines+'<text x="'+L+'" y="'+(H-5)+'">START</text><text x="'+(W-R)+'" y="'+(H-5)+'" text-anchor="end">DAY '+ds.length+'</text></svg><div class="chart-legend">'+sums.map((s,i)=>'<span><i class="legend-dot" style="background:'+colors[i]+'"></i>'+esc(s.name)+'</span>').join("")+'</div>';}
  function drawDaily(day,ps){$("daily-chart").innerHTML='<div class="prob-list">'+ps.map(p=>{const v=Number((day.scores||[]).find(s=>s.name===p.name)?.total||0);return '<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,v/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+fmt(v)+'</span></div>';}).join("")+'</div>';}
  function drawHot(ds,ps){const target=$("hot-streak-content");if(!target)return;const rows=ps.map(p=>{const recent=ds.map(day=>({day,score:(day.scores||[]).find(s=>s.name===p.name)})).filter(x=>x.score).slice(-5);const values=recent.map(x=>Number(x.score.total??x.score.points??0));const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;return {name:p.name,avg,count:values.length};});target.innerHTML='<div class="prob-list">'+rows.sort((a,b)=>b.avg-a.avg).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,p.avg/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+(p.count?fmt(p.avg):"—")+(p.count?" ("+p.count+"/5)":"")+'</span></div>').join("")+'</div><p class="method-note">Average of each player’s latest five recorded tournament games (including recorded zero scores). The window rolls forward after each result.</p>';}
+
+ function renderStandingsMetric(){
+  const controls=$("standings-metric-controls"),chart=$("standings-metric-chart");
+  if(!controls||!chart)return;
+  const metrics=[
+   {key:"total",label:"Cumulative points",high:true,format:fmt},
+   {key:"average",label:"Average per game",high:true,format:fmt},
+   {key:"best",label:"Highest game",high:true,format:fmt},
+   {key:"worst",label:"Lowest game",high:false,format:fmt},
+   {key:"median",label:"Median game",high:true,format:fmt},
+   {key:"sd",label:"Score consistency (SD)",high:false,format:fmt},
+   {key:"answerMean",label:"Points per answer",high:true,format:fmt},
+   {key:"deepCuts",label:"Deep Cut answers",high:true,format:fmt},
+   {key:"deepCutRate",label:"Deep Cut rate",high:true,format:v=>fmt(v)+"%"},
+   {key:"squids",label:"Squid answers",high:true,format:fmt},
+   {key:"squidRate",label:"Squid rate",high:true,format:v=>fmt(v)+"%"},
+   {key:"schoolers",label:"Schooler answers",high:true,format:fmt},
+   {key:"plankton",label:"Plankton answers",high:true,format:fmt},
+   {key:"noAnswers",label:"No Answer results",high:false,format:fmt},
+   {key:"noAnswerRate",label:"No Answer rate",high:false,format:v=>fmt(v)+"%"},
+   {key:"oneInAKrillion",label:"One in a Krillion",high:true,format:fmt},
+   {key:"lastFive",label:"Latest five-game average",high:true,format:fmt}
+  ];
+  const classify=answer=>{
+   const category=String(answer.category||"").toLowerCase().replace(/[^a-z]/g,"");
+   const points=Number(answer.points??answer.score);
+   if(category.includes("oneinakrillion")||points===100)return "oneInAKrillion";
+   if(category.includes("deepcut")||points===85)return "deepCuts";
+   if(category==="squid"||points===60)return "squids";
+   if(category==="schooler"||points===30)return "schoolers";
+   if(category==="plankton"||points===10)return "plankton";
+   if(category==="noanswer"||points===0)return "noAnswers";
+   return null;
+  };
+  const draw=()=>{
+   const windowSelect=controls.querySelector("#standings-metric-window");
+   const metricSelect=controls.querySelector("#standings-metric-rank");
+   const selectedDays=windowSelect.value==="recent"?days.slice(-5):days;
+   const metric=metrics.find(item=>item.key===metricSelect.value)||metrics[0];
+   const rows=players.map(player=>{
+    const games=selectedDays.map(day=>({day,score:(day.scores||[]).find(item=>item.name===player.name)})).filter(item=>item.score);
+    const scores=games.map(game=>Number(game.score.total??game.score.points??0));
+    const total=scores.reduce((sum,value)=>sum+value,0);
+    const sorted=scores.slice().sort((a,b)=>a-b);
+    const median=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):null;
+    const average=scores.length?total/scores.length:null;
+    const sd=scores.length>1?Math.sqrt(scores.reduce((sum,value)=>sum+(value-average)**2,0)/(scores.length-1)):null;
+    const counts={deepCuts:0,squids:0,schoolers:0,plankton:0,noAnswers:0,oneInAKrillion:0};
+    const answers=games.flatMap(game=>game.score.answers||[]);
+    answers.forEach(answer=>{const key=classify(answer);if(key)counts[key]++;});
+    const standard=counts.deepCuts+counts.squids+counts.schoolers+counts.plankton+counts.noAnswers;
+    const rate=key=>standard?counts[key]/standard*100:null;
+    const recentScores=days.map(day=>(day.scores||[]).find(item=>item.name===player.name)).filter(Boolean).slice(-5).map(score=>Number(score.total??score.points??0));
+    return {name:player.name,total,average,best:scores.length?Math.max(...scores):null,worst:scores.length?Math.min(...scores):null,median,sd,
+     answerMean:answers.length?answers.reduce((sum,a)=>sum+Number(a.points??a.score??0),0)/answers.length:null,
+     deepCuts:counts.deepCuts,deepCutRate:rate("deepCuts"),squids:counts.squids,squidRate:rate("squids"),
+     schoolers:counts.schoolers,plankton:counts.plankton,noAnswers:counts.noAnswers,noAnswerRate:rate("noAnswers"),
+     oneInAKrillion:counts.oneInAKrillion,lastFive:recentScores.length?recentScores.reduce((sum,value)=>sum+value,0)/recentScores.length:null};
+   });
+   const ranked=rows.slice().sort((a,b)=>{
+    const x=a[metric.key],y=b[metric.key];
+    if(x===null||x===undefined)return 1;if(y===null||y===undefined)return -1;
+    return metric.high?y-x:x-y;
+   });
+   const values=ranked.map(row=>Number(row[metric.key])).filter(Number.isFinite);
+   const maxValue=Math.max(...values,1),hasResults=days.length>0;
+   chart.innerHTML='<div class="crew-history-bars'+(hasResults?'':' is-empty')+'" role="list" aria-label="'+esc(metric.label)+' by crew member">'+ranked.map((row,index)=>{
+    const value=row[metric.key],available=value!==null&&value!==undefined&&Number.isFinite(Number(value));
+    const width=available?Math.max(0,Math.min(100,Number(value)/maxValue*100)):0;
+    const colour=D.playerColours?.[row.name]||"#9AAFC4";
+    return '<div class="crew-history-bar-row" role="listitem"><div class="crew-history-bar-meta"><span class="crew-history-rank">'+(hasResults&&available?index+1:"—")+'</span><strong style="color:'+colour+'">'+esc(row.name)+'</strong><b>'+(available?metric.format(value):"Awaiting first result")+'</b></div><div class="crew-history-track" role="img" aria-label="'+esc(row.name)+': '+(available?metric.format(value):"no results yet")+'"><span style="width:'+width+'%;background:'+colour+'"></span></div></div>';
+   }).join("")+'</div><p class="method-note">'+(hasResults?'Verified December tournament records only. The all-games and latest-five windows are calculated independently; lower is better for Lowest Game, Score Consistency and No Answer measures.':'This chart is ready for December results. November history is deliberately excluded from the championship measures.')+'</p>';
+  };
+  controls.innerHTML='<label for="standings-metric-window">DATA WINDOW</label><select id="standings-metric-window" class="history-select"><option value="all">All tournament games</option><option value="recent">Last five games</option></select><label for="standings-metric-rank">RANK BY</label><select id="standings-metric-rank" class="history-select">'+metrics.map(item=>'<option value="'+item.key+'">'+item.label+'</option>').join("")+'</select>';
+  controls.querySelector("#standings-metric-window").addEventListener("change",draw);
+  controls.querySelector("#standings-metric-rank").addEventListener("change",draw);
+  draw();
+ }
+ renderStandingsMetric();
  const vault=D.answerVault||[];
  if(vault.length){
   const box=document.querySelector(".vault-empty");
