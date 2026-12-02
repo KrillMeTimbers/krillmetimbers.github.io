@@ -1124,3 +1124,24 @@ nav a{font-size:10px;letter-spacing:.14em}
 @media(max-width:650px){
  #cumulative-chart .cumulative-player-filter b{font-size:9px}
 }
+
+/* Answer Vault: give By Question and By Player more comfortable desktop reading size.
+   The mobile rules remain unchanged; Detailed Dive sizing is intentionally untouched. */
+@media(min-width:761px){
+ .vault-question-grid .archive-question{padding:22px}
+ .vault-question-grid .archive-question h3{font-size:20px;line-height:1.45}
+ .vault-question-grid .vault-answer-row{grid-template-columns:minmax(0,1fr) 32px 66px;gap:12px;padding:10px 0}
+ .vault-question-grid .vault-answer-text strong{font-size:15px;line-height:1.45}
+ .vault-question-grid .vault-answer-text small{font-size:12px}
+ .vault-question-grid .vault-category-emoji{font-size:22px}
+ .vault-question-grid .vault-answer-points{font-size:14px}
+ .vault-player-game-grid .vault-player-game{padding:22px}
+ .vault-player-game-grid .vault-player-game>header h3{font-size:20px}
+ .vault-player-game-grid .vault-player-game>header>strong{font-size:19px}
+ .vault-player-game-grid .vault-answer-row{gap:12px;padding:10px 0}
+ .vault-player-game-grid .vault-answer-text strong{font-size:15px;line-height:1.45}
+ .vault-player-game-grid .vault-answer-text small{font-size:12px;line-height:1.5}
+ .vault-player-game-grid .vault-category-emoji{font-size:22px}
+ .vault-player-game-grid .vault-answer-points{font-size:14px}
+}
+
