@@ -293,16 +293,19 @@ if($("historical-positioning")){
  }
  function drawCumulative(ds,ps){
   const target=$("cumulative-chart");if(!target)return;
-  const W=900,H=300,L=42,R=14,T=18,B=30;
+  target.classList.remove("chart-placeholder","compact");
+  const mobile=window.matchMedia("(max-width: 650px)").matches;
+  const W=mobile?520:900,H=mobile?440:300,L=mobile?58:42,R=mobile?18:14,T=mobile?26:18,B=mobile?48:30;
   const colours=ps.map(p=>D.playerColours?.[p.name]||"#9AAFC4");
   const sums=ps.map((p,i)=>({name:p.name,colour:colours[i],vals:[0]}));
   ds.forEach(day=>ps.forEach((p,i)=>{const score=(day.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(score?.total??score?.points??0));}));
   const max=Math.max(100,...sums.flatMap(s=>s.vals)),x=i=>L+i*(W-L-R)/Math.max(ds.length,1),y=v=>H-B-v/max*(H-T-B);
-  const grid=[0,.25,.5,.75,1].map(q=>'<g><line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(max*q)+3)+'" text-anchor="end">'+Math.round(max*q)+'</text></g>').join("");
+  const grid=[0,.25,.5,.75,1].map(q=>'<g><line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(max*q)+4)+'" text-anchor="end">'+Math.round(max*q)+'</text></g>').join("");
   const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
-  const lines=sums.map(s=>'<polyline fill="none" stroke="'+s.colour+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");
-  const dots=sums.map(s=>s.vals.slice(1).map((v,j)=>'<circle cx="'+x(j+1)+'" cy="'+y(v)+'" r="3.2" fill="'+s.colour+'"/>').join("")).join("");
-  target.innerHTML='<svg class="chart-svg standings-cumulative-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+lines+dots+'<text x="'+L+'" y="'+(H-7)+'">START</text><text x="'+(W-R)+'" y="'+(H-7)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+sums.map(s=>'<span title="'+esc(s.name)+'"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</span>').join("")+'</div>';
+  const lines=sums.map(s=>'<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");
+  const dots=sums.map(s=>s.vals.slice(1).map((v,j)=>'<circle cx="'+x(j+1)+'" cy="'+y(v)+'" r="'+(mobile?5:3.2)+'" fill="'+s.colour+'"/>').join("")).join("");
+  const legend=sums.map(s=>'<span title="'+esc(s.name)+'"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</span>').join("");
+  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+lines+dots+'<text x="'+L+'" y="'+(H-9)+'">START</text><text x="'+(W-R)+'" y="'+(H-9)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+legend+'</div>';
  }
  function drawDaily(day,ps){
   const target=$("daily-chart");if(!target)return;
@@ -337,31 +340,30 @@ if($("historical-positioning")){
  function drawRecentForm(ds,ps){
   const target=$("form-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
-  const recent=ds.slice(-5),W=760,H=360,L=66,R=20,T=20,B=66,maxScore=500;
-  const firstRound=ds.length-recent.length+1;
-  const roundValues=recent.map((day,i)=>firstRound+i);
-  const minRound=Math.min(...roundValues),maxRound=Math.max(...roundValues);
-  const roundPad=roundValues.length===1?0.5:Math.max(.5,(maxRound-minRound)*.08);
+  const mobile=window.matchMedia("(max-width: 650px)").matches;
+  const recent=ds.slice(-5),W=mobile?520:760,H=mobile?560:360,L=mobile?72:66,R=mobile?22:20,T=mobile?28:20,B=mobile?112:66,maxScore=500;
+  const firstRound=ds.length-recent.length+1,roundValues=recent.map((day,i)=>firstRound+i);
+  const minRound=Math.min(...roundValues),maxRound=Math.max(...roundValues),roundPad=roundValues.length===1?0.5:Math.max(.5,(maxRound-minRound)*.08);
   const x=round=>L+(round-(minRound-roundPad))/((maxRound+roundPad)-(minRound-roundPad))*(W-L-R);
   const y=score=>H-B-(Math.max(0,Math.min(maxScore,Number(score)||0))/maxScore)*(H-T-B);
   const scoreTicks=[0,100,200,300,400,500].map(value=>'<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="currentColor" opacity=".12"/><text x="'+(L-10)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'</text></g>').join("");
   const roundTicks=recent.map((day,i)=>{
    const round=roundValues[i],pos=x(round),game=esc(day.puzzle??"—");
-   return '<g><line x1="'+pos+'" y1="'+T+'" x2="'+pos+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+pos+'" y="'+(H-B+20)+'" text-anchor="middle">ROUND '+round+'</text><text x="'+pos+'" y="'+(H-B+36)+'" text-anchor="middle" class="recent-form-game-label">GAME #'+game+'</text></g>';
+   return '<g><line x1="'+pos+'" y1="'+T+'" x2="'+pos+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+pos+'" y="'+(H-B+(mobile?28:20))+'" text-anchor="middle">ROUND '+round+'</text><text x="'+pos+'" y="'+(H-B+(mobile?54:36))+'" text-anchor="middle" class="recent-form-game-label">GAME #'+game+'</text></g>';
   }).join("");
   const series=ps.map(player=>{
    const points=recent.map((day,i)=>{const score=(day.scores||[]).find(s=>s.name===player.name);return score?{round:roundValues[i],value:Number(score.total??score.points??0),day}:null;}).filter(Boolean);
    const colour=D.playerColours?.[player.name]||"#9AAFC4";
    const path=points.map((point,i)=>(i?"L":"M")+x(point.round).toFixed(1)+","+y(point.value).toFixed(1)).join(" ");
-   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.round).toFixed(1)+'" cy="'+y(point.value).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round '+point.round+' · Game #'+esc(point.day.puzzle??"—")+' · '+fmt(point.value)+' points</title></circle>').join("");
-   return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
+   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.round).toFixed(1)+'" cy="'+y(point.value).toFixed(1)+'" r="'+(mobile?7:5)+'" fill="'+colour+'"><title>'+esc(player.name)+' · Round '+point.round+' · Game #'+esc(point.day.puzzle??"—")+' · '+fmt(point.value)+' points</title></circle>').join("");
+   return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="'+(mobile?3.5:2.7)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
-  const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth="2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
+  const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth=mobile?"3.5":"2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
   target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
-  buttons.forEach(button=>button.addEventListener("click",()=>{const name=button.getAttribute("data-recent-filter");groups.forEach(group=>{const active=group.getAttribute("data-recent-player")===name;group.style.opacity=active?"1":".12";group.querySelector("path").style.strokeWidth=active?"4.5":"2.7";});buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","false");}));
+  buttons.forEach(button=>button.addEventListener("click",()=>{const name=button.getAttribute("data-recent-filter");groups.forEach(group=>{const active=group.getAttribute("data-recent-player")===name;group.style.opacity=active?"1":".12";group.querySelector("path").style.strokeWidth=active?"5":(mobile?"3.5":"2.7");});buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","false");}));
  }
  function drawHot(ds,ps){const target=$("hot-streak-content");if(!target)return;const rows=ps.map(p=>{const recent=ds.map(day=>({day,score:(day.scores||[]).find(s=>s.name===p.name)})).filter(x=>x.score).slice(-5);const values=recent.map(x=>Number(x.score.total??x.score.points??0));const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;return {name:p.name,avg,count:values.length};});target.innerHTML='<div class="prob-list">'+rows.sort((a,b)=>b.avg-a.avg).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,p.avg/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+(p.count?fmt(p.avg):"—")+(p.count?" ("+p.count+"/5)":"")+'</span></div>').join("")+'</div><p class="method-note">Average of each player’s latest five recorded tournament games (including recorded zero scores). The window rolls forward after each result.</p>';}
 
