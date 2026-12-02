@@ -810,3 +810,18 @@ nav a{font-size:10px;letter-spacing:.14em}
  nav{column-gap:16px;row-gap:9px}
  nav a{font-size:10px}
 }
+
+
+/* Detailed Dive: keep the chart restrained on desktop while preserving
+   the wider, touch-friendly mobile treatment above. */
+@media(min-width:651px){
+ .vault-flow-chart{
+  max-width:900px;
+  margin-left:auto;
+  margin-right:auto;
+ }
+ .vault-flow-chart svg{
+  width:100%;
+  min-width:0;
+ }
+}
