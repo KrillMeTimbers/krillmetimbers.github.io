@@ -336,20 +336,27 @@ if($("historical-positioning")){
  function drawRecentForm(ds,ps){
   const target=$("form-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
-  const recent=ds.slice(-5),W=760,H=340,L=58,R=18,T=22,B=48,maxScore=500;
-  const x=value=>L+Math.max(0,Math.min(maxScore,Number(value)||0))/maxScore*(W-L-R);
-  const y=index=>T+index*(H-T-B)/Math.max(recent.length-1,1);
-  const ticks=[0,100,200,300,400,500].map(value=>'<g><line x1="'+x(value)+'" y1="'+T+'" x2="'+x(value)+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+x(value)+'" y="'+(H-B+22)+'" text-anchor="middle">'+value+'</text></g>').join("");
-  const rounds=recent.map((day,i)=>'<g><line x1="'+L+'" y1="'+y(i)+'" x2="'+(W-R)+'" y2="'+y(i)+'" stroke="currentColor" opacity=".13" stroke-dasharray="4 6"/><text x="'+(L-10)+'" y="'+(y(i)+4)+'" text-anchor="end">#'+esc(day.puzzle??day.day??i+1)+'</text></g>').join("");
+  const recent=ds.slice(-5),W=760,H=340,L=66,R=20,T=20,B=48,maxScore=500;
+  const roundValue=day=>Number(day.puzzle??day.day??0);
+  const roundValues=recent.map((day,i)=>roundValue(day)||i+1);
+  const minRound=Math.min(...roundValues),maxRound=Math.max(...roundValues);
+  const roundPad=roundValues.length===1?0.5:Math.max(.5,(maxRound-minRound)*.08);
+  const x=round=>L+(round-(minRound-roundPad))/((maxRound+roundPad)-(minRound-roundPad))*(W-L-R);
+  const y=score=>H-B-(Math.max(0,Math.min(maxScore,Number(score)||0))/maxScore)*(H-T-B);
+  const scoreTicks=[0,100,200,300,400,500].map(value=>'<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="currentColor" opacity=".12"/><text x="'+(L-10)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'</text></g>').join("");
+  const roundTicks=recent.map((day,i)=>{
+   const round=roundValues[i],pos=x(round),label=esc(day.puzzle??day.day??i+1);
+   return '<g><line x1="'+pos+'" y1="'+T+'" x2="'+pos+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+pos+'" y="'+(H-B+21)+'" text-anchor="middle">#'+label+'</text></g>';
+  }).join("");
   const series=ps.map(player=>{
-   const points=recent.map((day,i)=>{const score=(day.scores||[]).find(s=>s.name===player.name);return score?{i,value:Number(score.total??score.points??0)}:null;}).filter(Boolean);
+   const points=recent.map((day,i)=>{const score=(day.scores||[]).find(s=>s.name===player.name);return score?{round:roundValues[i],value:Number(score.total??score.points??0),day}:null;}).filter(Boolean);
    const colour=D.playerColours?.[player.name]||"#9AAFC4";
-   const path=points.map((point,i)=>(i?"L":"M")+x(point.value).toFixed(1)+","+y(point.i).toFixed(1)).join(" ");
-   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.value).toFixed(1)+'" cy="'+y(point.i).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round #'+esc(recent[point.i].puzzle??recent[point.i].day??point.i+1)+' · '+fmt(point.value)+' points</title></circle>').join("");
+   const path=points.map((point,i)=>(i?"L":"M")+x(point.round).toFixed(1)+","+y(point.value).toFixed(1)).join(" ");
+   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.round).toFixed(1)+'" cy="'+y(point.value).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round #'+esc(point.day.puzzle??point.day.day??point.round)+' · '+fmt(point.value)+' points</title></circle>').join("");
    return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: scores on the horizontal axis and round numbers on the vertical axis">'+ticks+rounds+series+'<text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: round numbers on the horizontal axis and scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text><text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">ROUND NUMBER</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
   const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth="2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
   target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
