@@ -825,3 +825,47 @@ nav a{font-size:10px;letter-spacing:.14em}
   min-width:0;
  }
 }
+
+
+/* Detailed Dive desktop layout: chart on the left, live question/answer
+   detail alongside it. Keep the existing stacked layout on smaller screens. */
+@media(min-width:900px){
+ .vault-answer-flow{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr);
+  grid-template-areas:
+   "heading heading"
+   "chart detail"
+   "instruction detail"
+   "legend detail";
+  align-items:start;
+  column-gap:24px;
+  row-gap:12px;
+ }
+ .vault-answer-flow>.vault-distribution-heading{grid-area:heading}
+ .vault-answer-flow>.vault-flow-chart{
+  grid-area:chart;
+  width:100%;
+  max-width:none;
+  margin:0;
+ }
+ .vault-answer-flow>.vault-flow-chart svg{
+  width:100%;
+  min-width:0;
+ }
+ .vault-answer-flow>.vault-flow-instruction{
+  grid-area:instruction;
+  margin:0;
+ }
+ .vault-answer-flow>.vault-flow-legend{
+  grid-area:legend;
+  margin:0;
+ }
+ .vault-answer-flow>.vault-flow-detail{
+  grid-area:detail;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  align-self:stretch;
+ }
+}
