@@ -550,7 +550,7 @@ if($("historical-positioning")){
        group.classList.remove("is-dimmed","is-highlighted");
        group.style.opacity="1";
       });
-      detail.innerHTML='<p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+latest.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(q.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol>';
+      detail.innerHTML='<p class="eyebrow">THE SEVEN QUESTIONS</p><ol class="vault-flow-question-list">'+latest.questions.map(item=>'<li><b>Q'+fmt(item.number)+'</b><span>'+esc(latest.shortQuestions?.[item.number]||shortQuestions[item.number]||item.question)+'</span></li>').join("")+'</ol>';
      };
      const renderPlayer=name=>{
       if(!latest.scores.some(score=>score.name===name))return;
