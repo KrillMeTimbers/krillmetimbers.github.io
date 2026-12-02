@@ -915,3 +915,34 @@ nav a{font-size:10px;letter-spacing:.14em}
   font-size:12px;
  }
 }
+
+
+/* Cumulative standings chart: selectable player legend and line emphasis. */
+#cumulative-chart .cumulative-player{transition:opacity .22s ease}
+#cumulative-chart .cumulative-player.is-dimmed{opacity:.10}
+#cumulative-chart .cumulative-player.is-highlighted{opacity:1}
+#cumulative-chart .cumulative-player-filter{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ border:1px solid transparent;
+ border-radius:2px;
+ padding:5px 7px;
+ background:transparent;
+ color:var(--cream);
+ font:inherit;
+ font-size:10px;
+ cursor:pointer;
+ transition:background .18s ease,border-color .18s ease,opacity .18s ease;
+}
+#cumulative-chart .cumulative-player-filter:hover,
+#cumulative-chart .cumulative-player-filter:focus-visible{
+ border-color:var(--line);
+ outline:none;
+}
+#cumulative-chart .cumulative-player-filter[aria-pressed="true"]{
+ border-color:var(--gold);
+ background:#ffffff10;
+}
+#cumulative-chart .cumulative-player-filter .legend-dot{flex:0 0 9px}
+#cumulative-chart .standings-legend{display:flex;flex-wrap:wrap;gap:5px 8px}

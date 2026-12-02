@@ -302,10 +302,24 @@ if($("historical-positioning")){
   const max=Math.max(100,...sums.flatMap(s=>s.vals)),x=i=>L+i*(W-L-R)/Math.max(ds.length,1),y=v=>H-B-v/max*(H-T-B);
   const grid=[0,.25,.5,.75,1].map(q=>'<g><line x1="'+L+'" y1="'+y(max*q)+'" x2="'+(W-R)+'" y2="'+y(max*q)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(max*q)+4)+'" text-anchor="end">'+Math.round(max*q)+'</text></g>').join("");
   const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
-  const lines=sums.map(s=>'<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>').join("");
-  const dots=sums.map(s=>s.vals.slice(1).map((v,j)=>'<circle cx="'+x(j+1)+'" cy="'+y(v)+'" r="'+(mobile?5:3.2)+'" fill="'+s.colour+'"/>').join("")).join("");
-  const legend=sums.map(s=>'<span title="'+esc(s.name)+'"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</span>').join("");
-  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+lines+dots+'<text x="'+L+'" y="'+(H-9)+'">START</text><text x="'+(W-R)+'" y="'+(H-9)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+legend+'</div>';
+  const playerGroups=sums.map(s=>{
+   const points=s.vals.map((v,j)=>j===0?"":'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(mobile?5:3.2)+'" fill="'+s.colour+'"/>').join("");
+   const line='<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>';
+   return '<g class="cumulative-player" data-cumulative-player="'+esc(s.name)+'" style="color:'+s.colour+'">'+line+points+'</g>';
+  }).join("");
+  const legend=sums.map(s=>'<button type="button" class="cumulative-player-filter" data-cumulative-filter="'+esc(s.name)+'" aria-pressed="false"><i class="legend-dot" style="background:'+s.colour+'"></i>'+esc(s.name)+'</button>').join("");
+  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+playerGroups+'<text x="'+L+'" y="'+(H-9)+'">START</text><text x="'+(W-R)+'" y="'+(H-9)+'" text-anchor="end">ROUND '+ds.length+'</text></svg><div class="chart-legend standings-legend">'+legend+'</div>';
+  const filters=target.querySelectorAll("[data-cumulative-filter]");
+  filters.forEach(button=>button.addEventListener("click",()=>{
+   const name=button.getAttribute("data-cumulative-filter");
+   const wasActive=button.getAttribute("aria-pressed")==="true";
+   filters.forEach(filter=>filter.setAttribute("aria-pressed",String(!wasActive&&filter===button)));
+   target.querySelectorAll(".cumulative-player").forEach(group=>{
+    const active=group.getAttribute("data-cumulative-player")===name;
+    group.classList.toggle("is-dimmed",!wasActive&&!active);
+    group.classList.toggle("is-highlighted",!wasActive&&active);
+   });
+  }));
  }
  function drawDaily(day,ps){
   const target=$("daily-chart");if(!target)return;
