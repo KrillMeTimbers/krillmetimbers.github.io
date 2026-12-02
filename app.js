@@ -306,6 +306,7 @@ if($("historical-positioning")){
  }
  function drawDaily(day,ps){
   const target=$("daily-chart");if(!target)return;
+  target.classList.remove("chart-placeholder","compact");
   const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
   const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
   const emojiFor=answer=>{
@@ -330,10 +331,11 @@ if($("historical-positioning")){
    const total=score?Number(score.total??score.points??0):null,colour=D.playerColours?.[p.name]||"#9AAFC4";
    return {name:p.name,total,colour,marks};
   }).sort((x,y)=>(y.total??-1)-(x.total??-1));
-  target.innerHTML='<div class="daily-score-list">'+entries.map(p=>'<div class="daily-score-row"><strong class="daily-player-name" style="color:'+p.colour+'">'+esc(p.name)+'</strong><div class="daily-answer-emojis">'+(p.marks||'<span class="daily-no-answers">No answer detail logged</span>')+'</div><b class="daily-total">'+(p.total===null?"—":fmt(p.total)+' <small>pts</small>')+'</b></div>').join("")+'</div><p class="method-note">Puzzle #'+esc(day.puzzle??day.day??"—")+' · Each symbol represents an answer category; the total at right is the round score.</p>';
+  target.innerHTML='<div class="daily-score-list">'+entries.map(p=>'<div class="daily-score-row"><strong class="daily-player-name" style="color:'+p.colour+'">'+esc(p.name)+'</strong><div class="daily-answer-emojis">'+(p.marks||'<span class="daily-no-answers">No answer detail logged</span>')+'</div><b class="daily-total">'+(p.total===null?"—":fmt(p.total)+' <small>pts</small>')+'</b></div>').join("")+'</div></div></div>';
  }
  function drawRecentForm(ds,ps){
   const target=$("form-chart");if(!target)return;
+  target.classList.remove("chart-placeholder","compact");
   const recent=ds.slice(-5),W=760,H=340,L=58,R=18,T=22,B=48,maxScore=500;
   const x=value=>L+Math.max(0,Math.min(maxScore,Number(value)||0))/maxScore*(W-L-R);
   const y=index=>T+index*(H-T-B)/Math.max(recent.length-1,1);
@@ -347,7 +349,7 @@ if($("historical-positioning")){
    return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: scores on the horizontal axis and round numbers on the vertical axis">'+ticks+rounds+series+'<text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail across the latest five rounds.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: scores on the horizontal axis and round numbers on the vertical axis">'+ticks+rounds+series+'<text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">SCORE (POINTS)</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
   const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth="2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
   target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
