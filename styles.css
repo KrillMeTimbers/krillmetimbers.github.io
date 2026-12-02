@@ -753,3 +753,25 @@ td{font-size:13px}
   flex:0 0 9px;
  }
 }
+
+
+/* Let the Answer Vault charts use more of the available mobile card width. */
+@media(max-width:650px){
+ .vault-flow-chart,
+ .vault-distribution-chart{
+  width:calc(100% + 28px);
+  margin-left:-14px;
+  margin-right:-14px;
+ }
+ .vault-flow-chart{overflow:visible}
+ .vault-flow-chart svg{
+  width:100%;
+  min-width:0;
+  height:auto;
+ }
+ .vault-distribution-chart{overflow:visible}
+ .vault-distribution-chart svg{
+  width:100%;
+  height:auto;
+ }
+}
