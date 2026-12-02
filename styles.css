@@ -1097,3 +1097,17 @@ nav a{font-size:10px;letter-spacing:.14em}
   padding:7px 8px;
  }
 }
+
+
+/* Place each chart instruction above its outlined player controls, as in
+   the reference layout; reduce the current 12px instruction to 11px. */
+#cumulative-chart .chart-instruction-label,
+#form-chart .chart-instruction-label{
+ display:block;
+ color:var(--muted);
+ font:400 11px/1.4 "DM Sans",sans-serif;
+ margin:10px 0 7px;
+ text-align:left;
+}
+#cumulative-chart .standings-legend,
+#form-chart .recent-form-legend{margin-top:0}
