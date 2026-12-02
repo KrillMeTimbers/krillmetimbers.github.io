@@ -1025,3 +1025,75 @@ nav a{font-size:10px;letter-spacing:.14em}
  #cumulative-chart [data-cumulative-all],
  #form-chart [data-recent-all]{font-size:10px;padding:6px 4px}
 }
+
+
+/* Match both chart legends to the outlined, compact Detailed Dive controls. */
+#cumulative-chart .standings-legend,
+#form-chart .recent-form-legend{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:flex-start;
+ gap:6px 8px;
+ margin-top:10px;
+}
+#cumulative-chart .chart-instruction-label,
+#form-chart .chart-instruction-label{
+ display:inline-flex;
+ align-items:center;
+ color:var(--muted);
+ font:400 12px/1.4 "DM Sans",sans-serif;
+ margin:0 2px 0 0;
+}
+#cumulative-chart .cumulative-player-filter,
+#form-chart .recent-form-filter,
+#cumulative-chart [data-cumulative-all],
+#form-chart [data-recent-all]{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ border:1px solid var(--line);
+ border-radius:0;
+ background:transparent;
+ color:var(--cream);
+ padding:7px 10px;
+ font:600 11px/1.3 "DM Sans",sans-serif;
+ cursor:pointer;
+}
+#cumulative-chart .cumulative-player-filter:hover,
+#form-chart .recent-form-filter:hover,
+#cumulative-chart [data-cumulative-all]:hover,
+#form-chart [data-recent-all]:hover,
+#cumulative-chart .cumulative-player-filter:focus-visible,
+#form-chart .recent-form-filter:focus-visible,
+#cumulative-chart [data-cumulative-all]:focus-visible,
+#form-chart [data-recent-all]:focus-visible{
+ border-color:var(--gold);
+ outline:none;
+}
+#cumulative-chart .cumulative-player-filter[aria-pressed="true"],
+#form-chart .recent-form-filter[aria-pressed="true"],
+#cumulative-chart [data-cumulative-all][aria-pressed="true"],
+#form-chart [data-recent-all][aria-pressed="true"]{
+ border-color:var(--gold);
+ background:#ffffff0b;
+ color:var(--cream);
+}
+#cumulative-chart .cumulative-player-filter span,
+#form-chart .recent-form-filter span{
+ width:9px;
+ height:9px;
+ flex:0 0 9px;
+ border-radius:50%;
+}
+@media(max-width:650px){
+ #cumulative-chart .chart-instruction-label,
+ #form-chart .chart-instruction-label{font-size:12px}
+ #cumulative-chart .cumulative-player-filter,
+ #form-chart .recent-form-filter,
+ #cumulative-chart [data-cumulative-all],
+ #form-chart [data-recent-all]{
+  font-size:11px;
+  padding:7px 8px;
+ }
+}
