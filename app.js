@@ -310,8 +310,7 @@ if($("historical-positioning")){
   const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
   const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
   const emojiFor=answer=>{
-   const category=normalise(answer.category);
-   const points=Number(answer.points??answer.score);
+   const category=normalise(answer.category),points=Number(answer.points??answer.score);
    if(category.includes("oneinakrillion")||points===100)return emojis["One in a Krillion"];
    if(category.includes("deepcut")||points===85)return emojis["Deep Cut"];
    if(category==="squid"||points===60)return emojis.Squid;
@@ -320,9 +319,11 @@ if($("historical-positioning")){
    if(category==="noanswer"||points===0)return emojis["No Answer"];
    return "•";
   };
+  const roundNumber=days.indexOf(day)+1;
+  const gameNumber=day.puzzle??"—";
+  const dateLabel=day.date?new Date(day.date+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"Date not recorded";
   const entries=ps.map(p=>{
-   const score=(day.scores||[]).find(s=>s.name===p.name);
-   const answers=score?.answers||[];
+   const score=(day.scores||[]).find(s=>s.name===p.name),answers=score?.answers||[];
    let marks=answers.length?answers.map(answer=>'<span class="daily-answer-emoji" title="'+esc(answer.category||"Answer")+' · '+fmt(answer.points??answer.score??0)+' pts" aria-label="'+esc(answer.category||"Answer")+'">'+emojiFor(answer)+'</span>').join(""):"";
    if(!answers.length&&score){
     const counts=score.counts||{},fallback=[["deepCuts","Deep Cut"],["squids","Squid"],["schoolers","Schooler"],["plankton","Plankton"],["noAnswers","No Answer"],["oneInAKrillion","One in a Krillion"]];
@@ -331,32 +332,32 @@ if($("historical-positioning")){
    const total=score?Number(score.total??score.points??0):null,colour=D.playerColours?.[p.name]||"#9AAFC4";
    return {name:p.name,total,colour,marks};
   }).sort((x,y)=>(y.total??-1)-(x.total??-1));
-  target.innerHTML='<div class="daily-score-list">'+entries.map(p=>'<div class="daily-score-row"><strong class="daily-player-name" style="color:'+p.colour+'">'+esc(p.name)+'</strong><div class="daily-answer-emojis">'+(p.marks||'<span class="daily-no-answers">No answer detail logged</span>')+'</div><b class="daily-total">'+(p.total===null?"—":fmt(p.total)+' <small>pts</small>')+'</b></div>').join("")+'</div></div></div>';
+  target.innerHTML='<div class="daily-game-meta"><span>ROUND '+roundNumber+'</span><span>GAME #'+esc(gameNumber)+'</span><span>'+esc(dateLabel)+'</span></div><div class="daily-score-list">'+entries.map(p=>'<div class="daily-score-row"><strong class="daily-player-name" style="color:'+p.colour+'">'+esc(p.name)+'</strong><div class="daily-answer-emojis">'+(p.marks||'<span class="daily-no-answers">No answer detail logged</span>')+'</div><b class="daily-total">'+(p.total===null?"—":fmt(p.total)+' <small>pts</small>')+'</b></div>').join("")+'</div>';
  }
  function drawRecentForm(ds,ps){
   const target=$("form-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
-  const recent=ds.slice(-5),W=760,H=340,L=66,R=20,T=20,B=48,maxScore=500;
-  const roundValue=day=>Number(day.puzzle??day.day??0);
-  const roundValues=recent.map((day,i)=>roundValue(day)||i+1);
+  const recent=ds.slice(-5),W=760,H=360,L=66,R=20,T=20,B=66,maxScore=500;
+  const firstRound=ds.length-recent.length+1;
+  const roundValues=recent.map((day,i)=>firstRound+i);
   const minRound=Math.min(...roundValues),maxRound=Math.max(...roundValues);
   const roundPad=roundValues.length===1?0.5:Math.max(.5,(maxRound-minRound)*.08);
   const x=round=>L+(round-(minRound-roundPad))/((maxRound+roundPad)-(minRound-roundPad))*(W-L-R);
   const y=score=>H-B-(Math.max(0,Math.min(maxScore,Number(score)||0))/maxScore)*(H-T-B);
   const scoreTicks=[0,100,200,300,400,500].map(value=>'<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="currentColor" opacity=".12"/><text x="'+(L-10)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'</text></g>').join("");
   const roundTicks=recent.map((day,i)=>{
-   const round=roundValues[i],pos=x(round),label=esc(day.puzzle??day.day??i+1);
-   return '<g><line x1="'+pos+'" y1="'+T+'" x2="'+pos+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+pos+'" y="'+(H-B+21)+'" text-anchor="middle">#'+label+'</text></g>';
+   const round=roundValues[i],pos=x(round),game=esc(day.puzzle??"—");
+   return '<g><line x1="'+pos+'" y1="'+T+'" x2="'+pos+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".10"/><text x="'+pos+'" y="'+(H-B+20)+'" text-anchor="middle">ROUND '+round+'</text><text x="'+pos+'" y="'+(H-B+36)+'" text-anchor="middle" class="recent-form-game-label">GAME #'+game+'</text></g>';
   }).join("");
   const series=ps.map(player=>{
    const points=recent.map((day,i)=>{const score=(day.scores||[]).find(s=>s.name===player.name);return score?{round:roundValues[i],value:Number(score.total??score.points??0),day}:null;}).filter(Boolean);
    const colour=D.playerColours?.[player.name]||"#9AAFC4";
    const path=points.map((point,i)=>(i?"L":"M")+x(point.round).toFixed(1)+","+y(point.value).toFixed(1)).join(" ");
-   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.round).toFixed(1)+'" cy="'+y(point.value).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round #'+esc(point.day.puzzle??point.day.day??point.round)+' · '+fmt(point.value)+' points</title></circle>').join("");
+   const dots=points.map(point=>'<circle class="recent-form-point" cx="'+x(point.round).toFixed(1)+'" cy="'+y(point.value).toFixed(1)+'" r="5" fill="'+colour+'"><title>'+esc(player.name)+' · Round '+point.round+' · Game #'+esc(point.day.puzzle??"—")+' · '+fmt(point.value)+' points</title></circle>').join("");
    return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: round numbers on the horizontal axis and scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text><text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">ROUND NUMBER</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text><text x="'+((L+W-R)/2)+'" y="'+(H-5)+'" text-anchor="middle">CHAMPIONSHIP ROUND</text></svg></div><p class="vault-flow-instruction">Select a player to highlight their score trail.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Rolling snapshot of the latest five December tournament rounds. New results move the window forward automatically.</p>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
   const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth="2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
   target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
