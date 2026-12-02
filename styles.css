@@ -532,3 +532,40 @@ td{font-size:13px}
 
 /* Restore the category emoji scale and tuck them closer to the plot axis. */
 .vault-flow-chart svg .vault-flow-axis-emoji{font-size:21px!important}
+
+
+/* Standings charts: give the plotted data priority on narrow screens. */
+.standings-cumulative-svg{width:100%;height:auto;min-height:250px;max-height:360px}
+.standings-legend{gap:7px 12px;margin-top:9px}
+.standings-legend span{font-size:9px;white-space:nowrap}
+.daily-score-list{display:grid;gap:0}
+.daily-score-row{display:grid;grid-template-columns:64px minmax(0,1fr) 62px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.daily-player-name{font-size:10px}
+.daily-answer-emojis{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.daily-answer-emoji{font-size:17px;line-height:1.2;display:inline-flex}
+.daily-total{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.daily-total small{font-size:8px;color:var(--muted);font-weight:500}
+.daily-no-answers{font-size:9px;color:var(--muted)}
+.recent-form-chart-wrap{width:100%;overflow:hidden}
+.recent-form-svg{display:block;width:100%;height:auto;min-height:260px}
+.recent-form-svg text{font-family:'DM Sans',sans-serif;fill:var(--muted);font-size:10px}
+.recent-form-point{stroke:#10212A;stroke-width:1.5}
+.recent-form-player{transition:opacity .2s ease}
+.recent-form-filter{font-size:10px}
+.recent-form-legend{margin-top:8px}
+@media(max-width:650px){
+ .chart-panel.chart-wide{min-width:0}
+ .standings-cumulative-svg{min-height:235px}
+ .standings-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 5px}
+ .standings-legend span{font-size:8px;gap:4px;min-width:0}
+ .standings-legend .legend-dot{width:6px;height:6px;flex:0 0 6px}
+ .daily-score-row{grid-template-columns:48px minmax(0,1fr) 52px;gap:6px;padding:9px 0}
+ .daily-player-name{font-size:9px}
+ .daily-answer-emojis{gap:2px}
+ .daily-answer-emoji{font-size:15px}
+ .daily-total{font-size:10px}
+ .recent-form-svg{min-height:245px}
+ .recent-form-svg text{font-size:9px}
+ .recent-form-legend{gap:5px}
+ .recent-form-filter{padding:6px 7px;font-size:9px}
+}
