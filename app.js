@@ -488,7 +488,7 @@ if($("historical-positioning")){
    const selectedPuzzle=Number(document.body.dataset.vaultPuzzle||0);
    const latest=ordered.find(item=>Number(item.puzzle)===selectedPuzzle)||ordered[0];
    const roundHtml=q=>{
-    const curveLeft=55,curveRight=845,curveBase=205,curvePeak=58,curveMean=300,curveSigma=122;
+    const curveLeft=55,curveRight=845,curveBase=205,curvePeak=58,curveMean=Number(q.curveMean??300),curveSigma=Number(q.curveSigma??122);
     const scoreX=value=>curveLeft+(Math.max(0,Math.min(700,Number(value)||0))/700)*(curveRight-curveLeft);
     const curveY=value=>curveBase-Math.exp(-0.5*Math.pow((value-curveMean)/curveSigma,2))*(curveBase-curvePeak);
     const curvePath=Array.from({length:141},(_,i)=>{const value=i*5;return (i===0?"M":"L")+scoreX(value).toFixed(1)+" "+curveY(value).toFixed(1);}).join(" ");
