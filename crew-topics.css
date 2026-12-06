@@ -134,3 +134,21 @@
 #crew-topic-performance .topic-player-controls button[aria-pressed="false"]:focus,
 #crew-topic-performance .topic-player-controls button[aria-pressed="false"]:focus-visible,
 #crew-topic-performance .topic-player-controls button[aria-pressed="false"]:active{border-color:var(--line);background:transparent;outline:none}
+
+
+/* Keep the Rivalry Room detail panel steady as player/topic titles and stat counts change. */
+#crew-topic-performance .topic-detail-panel h3{
+  min-height:3.05em;
+  display:flex;
+  align-items:flex-start;
+  line-height:1.35;
+}
+#crew-topic-performance .topic-detail-stats{
+  grid-auto-rows:minmax(112px,auto);
+  min-height:236px;
+  align-content:start;
+}
+@media(max-width:600px){
+  #crew-topic-performance .topic-detail-panel h3{min-height:3.05em}
+  #crew-topic-performance .topic-detail-stats{grid-auto-rows:minmax(136px,auto);min-height:284px}
+}
