@@ -20,14 +20,18 @@
   const items=[];
   if(championship.length)items.push('<span class="ticker-kicker">CHAMPIONSHIP ORDER</span>'+players(championship));
   if(podium.length)items.push('<span class="ticker-kicker">PUZZLE #'+fmt(latest.puzzle)+' PODIUM</span>'+players(podium));
-  const dispatch=D.dailyDispatch&&Number(D.dailyDispatch.puzzle)===Number(latest.puzzle)?D.dailyDispatch:null;
-  const standouts=(latest.scores||[]).flatMap(p=>(p.answers||[]).filter(ans=>String(ans.answer||"").trim()&&(Number(ans.points)>=85||ans.category==="One in a Krillion")).map(ans=>({name:p.name,answer:ans.answer,points:ans.points,category:ans.category}))).sort((x,y)=>Number(y.points)-Number(x.points)).slice(0,3);
-  if(standouts.length)standouts.forEach(x=>items.push('<span class="ticker-kicker">NOTABLE ANSWER</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[x.name]||"#b79a62")+'">'+esc(x.name)+'</span><strong>'+esc(x.answer)+'</strong><span>'+fmt(x.points)+' pts · '+esc(x.category)+'</span>'));
-  else if(dispatch){
-   const match=String(dispatch.content||"").match(/<h4[^>]*>THE BLOOPER REEL<\/h4>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i);
-   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">LATEST DISPATCH</span><span class="ticker-dispatch-text">'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
-  }
-  if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">DAILY ANSWERS · PUZZLE</span><a href="puzzle-'+fmt(latest.puzzle)+'.html">#'+fmt(latest.puzzle)+' ↗</a>');
+  const titleTotals={};
+  days.forEach(day=>(day.scores||[]).forEach(p=>{
+   const t=titleTotals[p.name]||(titleTotals[p.name]={squids:0,deepCuts:0});
+   t.squids+=Number(p.squids||0);
+   t.deepCuts+=Number(p.deepCuts||0);
+  }));
+  const titleRows=Object.entries(titleTotals).map(([name,v])=>({name,...v}));
+  const squidLord=[...titleRows].sort((x,y)=>y.squids-x.squids||x.name.localeCompare(y.name))[0];
+  const deepCutSpecialist=[...titleRows].sort((x,y)=>y.deepCuts-x.deepCuts||x.name.localeCompare(y.name))[0];
+  if(squidLord&&squidLord.squids>0)items.push('<span class="ticker-kicker">CURRENT SQUID LORD</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[squidLord.name]||"#b79a62")+'">'+esc(squidLord.name)+'</span><b>'+fmt(squidLord.squids)+' Squid answers</b>');
+  if(deepCutSpecialist&&deepCutSpecialist.deepCuts>0)items.push('<span class="ticker-kicker">STANDING DEEP-CUT SPECIALIST</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[deepCutSpecialist.name]||"#b79a62")+'">'+esc(deepCutSpecialist.name)+'</span><b>'+fmt(deepCutSpecialist.deepCuts)+' Deep Cuts</b>');
+  items.push('<span class="ticker-kicker">DAILY ANSWERS · PUZZLE</span><a href="puzzle-'+fmt(latest.puzzle)+'.html">#'+fmt(latest.puzzle)+' ↗</a>');
   if(!items.length)return;
   const sequence=items.map((item,i)=>'<span class="ticker-item">'+(i?'<span class="ticker-separator">⚓</span>':"")+item+'</span>').join("");
   const ticker=document.createElement("section");
