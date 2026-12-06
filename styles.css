@@ -1180,3 +1180,22 @@ nav a{font-size:10px;letter-spacing:.14em}
   grid-column:5;grid-row:1;justify-self:end;white-space:nowrap;
  }
 }
+
+/* Site-wide Ship's Telegraph: compact ticker directly below the navigation */
+.ship-ticker{position:relative;z-index:90;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:42px;padding:7px 6vw;background:#142630;border-bottom:1px solid var(--line);color:var(--cream);overflow:hidden}
+.ticker-label{font-size:8px;letter-spacing:.17em;font-weight:700;color:var(--gold);white-space:nowrap}
+.ticker-window{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%)}
+.ticker-track{display:flex;width:max-content;animation:shipTickerScroll 72s linear infinite}
+.ship-ticker:hover .ticker-track,.ship-ticker:focus-within .ticker-track,.ship-ticker.is-paused .ticker-track{animation-play-state:paused}
+.ticker-sequence{display:flex;align-items:center;flex:0 0 auto;gap:24px;padding-right:24px;white-space:nowrap}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;font-size:10px;color:#d8ded9;white-space:nowrap}
+.ticker-kicker{font-size:8px;letter-spacing:.12em;font-weight:700;color:var(--gold)}
+.ticker-player{color:var(--ticker-player);font-weight:700}
+.ticker-player b{color:var(--cream);margin-left:3px}
+.ticker-separator{color:var(--gold);font-size:9px;opacity:.8}
+.ticker-item a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.ticker-pause{width:25px;height:25px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.ticker-pause:hover{border-color:var(--gold);color:var(--gold)}
+@keyframes shipTickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:650px){.ship-ticker{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:38px;padding:6px 4vw}.ticker-label{font-size:7px;letter-spacing:.1em}.ticker-item{font-size:9px;gap:6px}.ticker-kicker{font-size:7px}.ticker-sequence{gap:16px;padding-right:16px}.ticker-pause{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.ticker-sequence[aria-hidden="true"]{display:none}}
