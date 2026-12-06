@@ -127,3 +127,10 @@
 /* Rivalry Room: make the remaining selection state and available slot explicit. */
 #crew-topic-performance .topic-selection-status{display:block;flex:1 0 100%;margin:2px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
 #crew-topic-performance .topic-player-controls button:disabled{opacity:.42;cursor:not-allowed}
+
+
+/* A tapped-but-unselected player must never retain the gold hover/focus treatment. */
+#crew-topic-performance .topic-player-controls button[aria-pressed="false"]:hover,
+#crew-topic-performance .topic-player-controls button[aria-pressed="false"]:focus,
+#crew-topic-performance .topic-player-controls button[aria-pressed="false"]:focus-visible,
+#crew-topic-performance .topic-player-controls button[aria-pressed="false"]:active{border-color:var(--line);background:transparent;outline:none}
