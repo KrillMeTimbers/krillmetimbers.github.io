@@ -1182,7 +1182,7 @@ nav a{font-size:10px;letter-spacing:.14em}
 }
 
 /* Site-wide Ship's Telegraph: compact ticker directly below the navigation */
-.ship-ticker{position:relative;z-index:90;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:42px;padding:7px 6vw;background:#142630;border-bottom:1px solid var(--line);color:var(--cream);overflow:hidden}
+.ship-ticker{position:sticky;top:var(--ship-header-height,70px);z-index:90;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:42px;padding:7px 6vw;background:#142630;border-bottom:1px solid var(--line);color:var(--cream);overflow:hidden}
 .ticker-label{font-size:8px;letter-spacing:.17em;font-weight:700;color:var(--gold);white-space:nowrap}
 .ticker-window{min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%)}
 .ticker-track{display:flex;width:max-content;animation:shipTickerScroll 72s linear infinite}
@@ -1199,3 +1199,10 @@ nav a{font-size:10px;letter-spacing:.14em}
 @keyframes shipTickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:650px){.ship-ticker{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;min-height:38px;padding:6px 4vw}.ticker-label{font-size:7px;letter-spacing:.1em}.ticker-item{font-size:9px;gap:6px}.ticker-kicker{font-size:7px}.ticker-sequence{gap:16px;padding-right:16px}.ticker-pause{width:23px;height:23px}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.ticker-sequence[aria-hidden="true"]{display:none}}
+
+/* Keep the Ship's Telegraph compact and readable on narrow screens */
+@media(max-width:650px){
+ .ship-ticker{min-height:34px;padding-top:4px;padding-bottom:4px}
+ .ship-ticker .ticker-item,.ship-ticker .ticker-item strong,.ship-ticker .ticker-item a,.ship-ticker .ticker-player{font-size:9px!important;line-height:1.25}
+ .ship-ticker .ticker-kicker{font-size:7px!important;line-height:1.2}
+}
