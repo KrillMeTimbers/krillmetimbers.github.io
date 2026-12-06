@@ -216,3 +216,6 @@
  #crew-topic-performance .h2h-category-player>strong{font-size:8px}
  #crew-topic-performance .h2h-category-player>strong small{font-size:7px}
 }
+
+/* Topic-specific Rivalry Room rank indicator */
+#crew-topic-performance .h2h-topic-rank .h2h-rank-pill{display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:5px 10px;border-radius:3px;color:#fff;font-size:15px;letter-spacing:.03em}
