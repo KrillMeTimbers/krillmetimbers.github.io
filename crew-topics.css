@@ -61,3 +61,15 @@
 #crew-topic-performance .topic-performance-layout{grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:18px}
 #crew-topic-performance .topic-radar-svg{max-width:none}
 @media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}}
+
+/* Player identity and topic strengths in side-by-side comparison */
+#crew-topic-performance .topic-compare-card h4{color:var(--player-colour,inherit)}
+#crew-topic-performance .topic-compare-extremes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+#crew-topic-performance .topic-compare-extremes>div{min-width:0;padding:8px;border:1px solid var(--line)}
+#crew-topic-performance .topic-compare-extremes small{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}
+#crew-topic-performance .topic-compare-extremes strong{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+#crew-topic-performance .topic-compare-extremes b{display:block;margin-top:3px;font-size:10px}
+#crew-topic-performance .topic-compare-extremes .player-best-topic{background:rgba(115,180,128,.10);border-color:rgba(145,205,155,.35)}
+#crew-topic-performance .topic-compare-extremes .player-best-topic b{color:#b8e4bd}
+#crew-topic-performance .topic-compare-extremes .player-weak-topic{background:rgba(190,100,100,.10);border-color:rgba(220,135,135,.35)}
+#crew-topic-performance .topic-compare-extremes .player-weak-topic b{color:#efb4b4}
