@@ -1,5 +1,26 @@
 (() => {
- const d=window.KRILL_TOPIC_DATA,s=window.KRILL_DATA||{},root=document.getElementById("crew-topic-performance");if(!d||!root)return;
+ const source=window.KRILL_TOPIC_DATA,pre=window.KRILL_TOPIC_PRE_DATA,s=window.KRILL_DATA||{},root=document.getElementById("crew-topic-performance");if(!source||!pre||!root)return;let d=source,period="all";
+ function periodData(mode){
+  if(mode==="all")return source;
+  const names=["Jon","Ben","Ant","Sammy","Ali","James","Neil"],topics=source.topics,cloneMix=x=>x.map(r=>r.slice()),subtract=(a,b)=>a.map((v,i)=>v-(b[i]||0));
+  const players={},mix={},overall={};let records=0,totalPoints=0,playerGames=0;
+  names.forEach(name=>{
+   const p=pre.p[name],full=source.players[name],rows=[],mixRows=[];
+   for(let i=0;i<topics.length;i++){
+    const count=mode==="pre"?p[0][i]:full[i][0]-p[0][i],points=mode==="pre"?p[1][i]:full[i][1]-p[1][i],m=mode==="pre"?p[2][i]:subtract(source.mix[name][i],p[2][i]),n=m[6]||0;
+    mixRows.push(m);rows.push([count,points,count?points/count:0,n?m[0]/n:0,n?m[4]/n:0,full[i][5]]);
+   }
+   const answers=mode==="pre"?p[3]:source.overall[name][0]-p[3],points=mode==="pre"?p[4]:source.overall[name][1]-p[4],games=mode==="pre"?p[5]:source.overall[name][0]/7-p[5];
+   players[name]=rows;mix[name]=mixRows;overall[name]=[answers,points,answers?points/answers:0];records+=answers;totalPoints+=points;playerGames+=games;
+  });
+  const team=[],teamMix=topics.map((_,i)=>[0,0,0,0,0,0,0]);
+  names.forEach(name=>mix[name].forEach((m,i)=>m.forEach((v,k)=>teamMix[i][k]+=v)));
+  topics.forEach((_,i)=>{const count=names.reduce((n,p)=>n+players[p][i][0],0),points=names.reduce((n,p)=>n+players[p][i][1],0),m=teamMix[i],n=m[6]||0;team.push([count,points,count?points/count:0,n?m[0]/n:0,n?m[4]/n:0,"Period aggregate"])});
+  const h2hPairs={},topicH2hPairs={};
+  Object.keys(source.h2hPairs||{}).forEach(key=>{const a=source.h2hPairs[key],b=pre.g[key]||[0,0,0,0,0,0,0];h2hPairs[key]=mode==="pre"?b:a.map((v,i)=>v-b[i]);});
+  Object.keys(source.topicH2hPairs||{}).forEach(key=>{topicH2hPairs[key]={};topics.forEach(t=>{const a=source.topicH2hPairs[key]?.[t]||[0,0,0,0],b=pre.t[key]?.[t]||[0,0,0,0];topicH2hPairs[key][t]=mode==="pre"?b:a.map((v,i)=>v-b[i]);});});
+  return {...source,players,mix,overall,team,teamMix,records,totalPoints,playerGames,h2hPairs,topicH2hPairs,period:mode};
+ }
  const names=["Jon","Ben","Ant","Sammy","Ali","James","Neil"],topics=d.topics,colours=s.playerColours||{},cats=d.mixCats,catColours={"Deep Cut":"#C45B12","Squid":"#C66BC4","Schooler":"#55A8DB","Plankton":"#A9A1D8","No Answer":"#78838C","One in a Krillion":"#E7C34D"},categoryEmoji={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};let players=[],topic=8;
  const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString("en-GB",{maximumFractionDigits:2}),pct=n=>(100*Number(n)).toFixed(1)+"%",esc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const overall=p=>{let a=d.players[p],n=a.reduce((v,r)=>v+r[0],0),pts=a.reduce((v,r)=>v+r[1],0);return{responses:n,points:pts,average:pts/n}},teamOverall=()=>({responses:d.records,points:d.totalPoints,average:d.totalPoints/d.records}),values=p=>d.players[p].map(x=>x[2]);
@@ -75,7 +96,7 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
   const topicHeading=topicMode?esc(topics[topic])+' · TOPIC COMPARISON':'ALL TOPICS · OVERALL COMPARISON';
   const contests=topicMode?'<div class="h2h-contests h2h-topic-contests">'+resultBlock("QUESTION HEAD TO HEAD",topicQuestionWins,topicQuestionDraws,topicQuestionCount+" matched questions")+"</div>":'<div class="h2h-contests">'+resultBlock("GAME HEAD TO HEAD",gameWins,gameDraws,gameLabel)+resultBlock("QUESTION HEAD TO HEAD",questionWins,questionDraws,questionLabel)+'</div>';
   const cards=topicMode?statCard(playerStats[0],"AVERAGE POINTS / ANSWER",playerStats[0].avgAnswer,fmt(playerStats[0].answers)+" answers in this topic")+statCard(playerStats[1],"AVERAGE POINTS / ANSWER",playerStats[1].avgAnswer,fmt(playerStats[1].answers)+" answers in this topic")+rankCard(playerStats[0])+rankCard(playerStats[1]):statCard(playerStats[0],"AVERAGE POINTS / ANSWER",playerStats[0].avgAnswer,fmt(playerStats[0].answers)+" answers in source snapshot")+statCard(playerStats[1],"AVERAGE POINTS / ANSWER",playerStats[1].avgAnswer,fmt(playerStats[1].answers)+" answers in source snapshot")+statCard(playerStats[0],"AVERAGE POINTS / <span class=\"h2h-game-word\">GAME</span>",playerStats[0].avgGame,fmt(playerStats[0].answers)+" answers in source snapshot")+statCard(playerStats[1],"AVERAGE POINTS / <span class=\"h2h-game-word\">GAME</span>",playerStats[1].avgGame,fmt(playerStats[1].answers)+" answers in source snapshot");
-  const estimateNote='<p class="h2h-data-note">Head-to-head results are based on all available data that could be matched between players.</p>';
+  const estimateNote='<p class="h2h-data-note">Head-to-head results are based on all available data that could be matched between players in the selected period.</p>';
   $("topic-detail-panel").innerHTML='<div class="h2h-panel"><p class="eyebrow">'+topicHeading+'</p><h3 class="topic-detail-title">HEAD TO HEAD</h3><div class="h2h-player-headings"><strong style="color:'+colourA+'">'+esc(pair[0])+'</strong><strong style="color:'+colourB+'">'+esc(pair[1])+'</strong></div><div class="h2h-average-grid">'+cards+'</div>'+contests+'<section class="h2h-category-section"><div class="h2h-section-heading"><strong>ANSWER CATEGORY BREAKDOWN</strong><small>Count · share of '+(topicMode?'this topic’s':'each player’s')+' answers</small></div><div class="h2h-category-legend"><span style="color:'+colourA+'">● '+esc(pair[0])+'</span><span style="color:'+colourB+'">● '+esc(pair[1])+'</span></div>'+categoryRows+'</section>'+estimateNote+'</div>';
   return;
  }
@@ -87,7 +108,12 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
  if(all){stats=stat("Average points / answer",fmt(base.average))+stat("Average score / game",fmt(avgGame));if(ext)stats+=topicStat("Strongest Topic",ext.strong,"topic-strongest")+topicStat("Weakest Topic",ext.weak,"topic-weakest")}
  else if(!p){let ranked=d.team.map((r,i)=>({name:topics[i],average:r[2]})).sort((a,b)=>b.average-a.average),rank=ranked.findIndex(x=>x.name===topics[topic])+1,rankHue=Math.round(8-(rank-1))*120/7,rankColour="hsl("+rankHue+",58%,38%)";stats=stat("Average points / answer",fmt(base.average))+'<div class="h2h-topic-rank"><small>Crew topic rank</small><strong><span class="h2h-rank-pill" style="background:'+rankColour+'">#'+rank+' / '+topics.length+'</span></strong><span>Ranked by points per answer</span></div>'}
  else stats=stat("Average points / answer",fmt(base.average))+stat("Average score / game",fmt(avgGame));
- $("topic-detail-panel").innerHTML='<p class="eyebrow">SELECTED PERFORMANCE · '+fmt(d.records)+'-RECORD DATASET</p><h3 class="topic-detail-title">'+playerTitle+'</h3><div class="topic-detail-stats">'+stats+'</div><div class="topic-category-heading"><span>ANSWER CATEGORY BREAKDOWN</span><small>n='+fmt(m[6])+'</small></div><div class="topic-category-list">'+bars(m)+'</div><p class="topic-record-count">Total Questions on Record: '+fmt(base.responses)+'</p>'}
+ $("topic-detail-panel").innerHTML='<p class="eyebrow">SELECTED PERFORMANCE · '+fmt(d.records)+' RECORDS · '+(period==="pre"?"PRE-TOURNAMENT":period==="tournament"?"TOURNAMENT ONLY":"ALL AVAILABLE DATA")</p><h3 class="topic-detail-title">'+playerTitle+'</h3><div class="topic-detail-stats">'+stats+'</div><div class="topic-category-heading"><span>ANSWER CATEGORY BREAKDOWN</span><small>n='+fmt(m[6])+'</small></div><div class="topic-category-list">'+bars(m)+'</div><p class="topic-record-count">Total Questions on Record: '+fmt(base.responses)+'</p>'}
+ function periodControls(){
+ const el=$("topic-period-filter");if(!el)return;
+ el.innerHTML='<button type="button" data-period="all" aria-pressed="true">ALL AVAILABLE DATA</button><button type="button" data-period="pre" aria-pressed="false">PRE-TOURNAMENT</button><button type="button" data-period="tournament" aria-pressed="false">TOURNAMENT ONLY</button>';
+ el.addEventListener("click",e=>{const b=e.target.closest("button[data-period]");if(!b)return;period=b.dataset.period;d=periodData(period);el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));chart();details()});
+}
  function setup(){$("topic-player-controls").innerHTML=''+names.map(n=>'<button type="button" data-player="'+n+'" aria-pressed="false"><i style="background:'+(colours[n]||"#9AAFC4")+'"></i>'+n+'</button>').join("")+'<button type="button" data-all aria-pressed="true">ALL CREW</button><span class="topic-selection-status" data-selection-status aria-live="polite">No players selected · choose up to two</span>';$("topic-player-controls").querySelectorAll("[data-player]").forEach(b=>b.addEventListener("click",()=>{let n=b.dataset.player;if(players.includes(n))players=players.filter(x=>x!==n);else if(players.length<2)players.push(n);highlight();details();b.blur()}));$("topic-player-controls").querySelector("[data-all]").addEventListener("click",()=>{players=[];highlight();details()});chart();controls();details()}
- setup();
+ periodControls();d=periodData(period);setup();
 })();
