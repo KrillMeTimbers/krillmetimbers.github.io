@@ -308,7 +308,7 @@ if($("historical-positioning")){
    {title:"The Deep Sea Specialist",description:"Most Deep Cut answers across the tournament.",metric:"deepCuts",unit:"Deep Cuts"},
    {title:"The Ghost Ship",description:"Most No Answer results across the tournament.",metric:"noAnswers",unit:"No Answers"},
    {title:"The Squid Lord",description:"Most Squid answers across the tournament.",metric:"squids",unit:"Squid answers"},
-   {title:"Biggest Bellyflopper",description:"Largest spread between a player&#39;s highest and lowest counted daily score.",metric:"range",unit:"point range"}
+   {title:"Biggest Bellyflopper",description:"Largest spread between a player's highest and lowest counted daily scores.",metric:"range",unit:"point range"}
   ];
   const rows=names.map(name=>{
    const entries=days.map(day=>{
