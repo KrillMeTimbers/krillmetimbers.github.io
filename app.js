@@ -153,6 +153,15 @@ if($("historical-positioning")){
    document.querySelectorAll(".crew-tab-panel").forEach(panel=>{const active=panel.id===(tab==="historical"?"historical-crew-panel":tab==="topics"?"crew-topic-panel":"tournament-crew-panel");panel.hidden=!active;panel.classList.toggle("is-active",active);});
   });
  });
+ // Deep-link support for the Rivalry Room from the homepage and shared URLs.
+ if(window.location.hash==="#crew-topic-panel"){
+  const rivalryTab=document.querySelector('[data-crew-tab="topics"]');
+  if(rivalryTab){
+   rivalryTab.click();
+   const rivalryPanel=document.getElementById("crew-topic-panel");
+   if(rivalryPanel)window.requestAnimationFrame(()=>rivalryPanel.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
+ }
  function renderTournamentCrew(){
   const target=$("tournament-crew-grid");if(!target)return;
   const selectedDays=tournamentWindow==="recent"?days.slice(-5):days;
