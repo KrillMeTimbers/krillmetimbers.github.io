@@ -152,3 +152,24 @@
   #crew-topic-performance .topic-detail-panel h3{min-height:3.05em}
   #crew-topic-performance .topic-detail-stats{grid-auto-rows:minmax(136px,auto);min-height:284px}
 }
+
+
+/* Compact, predictable two-line title: identity first, topic second. */
+#crew-topic-performance .topic-detail-panel h3.topic-detail-title{
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  margin:5px 0 16px;
+  font-size:18px;
+  line-height:1.25;
+}
+#crew-topic-performance .topic-detail-title .topic-title-identity,
+#crew-topic-performance .topic-detail-title .topic-title-topic{display:block;max-width:100%;overflow-wrap:anywhere}
+#crew-topic-performance .topic-detail-title .topic-title-topic{font-size:.88em;color:var(--cream)}
+#crew-topic-performance .topic-detail-stats{grid-auto-rows:auto;min-height:0}
+@media(max-width:600px){
+  #crew-topic-performance .topic-detail-panel h3.topic-detail-title{min-height:0;font-size:17px;line-height:1.22;margin-bottom:14px}
+  #crew-topic-performance .topic-detail-stats{grid-auto-rows:auto;min-height:0}
+}
