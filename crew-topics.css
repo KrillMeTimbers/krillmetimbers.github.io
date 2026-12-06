@@ -73,3 +73,9 @@
 #crew-topic-performance .topic-compare-extremes .player-best-topic b{color:#b8e4bd}
 #crew-topic-performance .topic-compare-extremes .player-weak-topic{background:rgba(190,100,100,.10);border-color:rgba(220,135,135,.35)}
 #crew-topic-performance .topic-compare-extremes .player-weak-topic b{color:#efb4b4}
+
+/* Full-width Rivalry Room controls beneath chart and detail panel */
+#crew-topic-performance>.topic-player-controls,
+#crew-topic-performance>.topic-axis-controls{width:100%;margin:12px 0 0}
+#crew-topic-performance>.chart-instruction-label{margin:16px 0 8px}
+#crew-topic-performance>.topic-data-note{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.55}
