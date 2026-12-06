@@ -173,3 +173,46 @@
   #crew-topic-performance .topic-detail-panel h3.topic-detail-title{min-height:0;font-size:17px;line-height:1.22;margin-bottom:14px}
   #crew-topic-performance .topic-detail-stats{grid-auto-rows:auto;min-height:0}
 }
+
+
+/* Integrated two-player Rivalry Room head-to-head panel. */
+#crew-topic-performance .h2h-panel{border:1px solid var(--line);padding:14px;background:rgba(12,29,38,.34);min-width:0}
+#crew-topic-performance .h2h-panel>.eyebrow{margin:0 0 5px}
+#crew-topic-performance .h2h-panel>.topic-detail-title{margin:0 0 12px}
+#crew-topic-performance .h2h-player-headings{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px;font:600 13px "DM Sans",sans-serif}
+#crew-topic-performance .h2h-player-headings strong:last-child{text-align:right}
+#crew-topic-performance .h2h-average-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#crew-topic-performance .h2h-stat{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border:1px solid var(--line);min-width:0}
+#crew-topic-performance .h2h-stat small{font-size:8px;letter-spacing:.12em;color:var(--gold);font-weight:700}
+#crew-topic-performance .h2h-stat strong{font:600 19px "DM Sans",sans-serif;font-variant-numeric:tabular-nums}
+#crew-topic-performance .h2h-stat span{font-size:9px;color:var(--muted)}
+#crew-topic-performance .h2h-contests{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#crew-topic-performance .h2h-result{border:1px solid var(--line);padding:9px;min-width:0}
+#crew-topic-performance .h2h-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+#crew-topic-performance .h2h-section-heading>strong{font-size:9px;letter-spacing:.12em;color:var(--gold)}
+#crew-topic-performance .h2h-section-heading>small{font-size:9px;color:var(--muted);text-align:right}
+#crew-topic-performance .h2h-result-score{display:flex;align-items:center;justify-content:center;gap:12px;font:600 25px "DM Sans",sans-serif;font-variant-numeric:tabular-nums}
+#crew-topic-performance .h2h-result-score span{font-size:16px;color:var(--muted)}
+#crew-topic-performance .h2h-result-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+#crew-topic-performance .h2h-result>p{margin:5px 0 0;text-align:center;font-size:9px;color:var(--muted)}
+#crew-topic-performance .h2h-category-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+#crew-topic-performance .h2h-category-legend{display:flex;justify-content:flex-end;gap:12px;margin:0 0 7px;font-size:9px}
+#crew-topic-performance .h2h-category-row{display:grid;grid-template-columns:86px minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:center;padding:5px 0;border-top:1px solid rgba(255,255,255,.045)}
+#crew-topic-performance .h2h-category-name{font-size:10px;color:var(--muted)}
+#crew-topic-performance .h2h-category-player{display:grid;grid-template-columns:minmax(12px,1fr) auto;gap:6px;align-items:center;min-width:0}
+#crew-topic-performance .h2h-category-track{height:7px;background:#263c4a;border-radius:8px;overflow:hidden}
+#crew-topic-performance .h2h-category-track i{display:block;height:100%;border-radius:8px}
+#crew-topic-performance .h2h-category-player>strong{font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#crew-topic-performance .h2h-category-player>strong small{font-size:8px;color:var(--muted);font-weight:400}
+#crew-topic-performance .h2h-data-note{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:9px;line-height:1.45;color:var(--muted)}
+@media(max-width:600px){
+ #crew-topic-performance .h2h-panel{padding:10px}
+ #crew-topic-performance .h2h-contests{grid-template-columns:1fr 1fr;gap:6px}
+ #crew-topic-performance .h2h-result{padding:7px}
+ #crew-topic-performance .h2h-section-heading{display:block}
+ #crew-topic-performance .h2h-section-heading>small{display:block;text-align:left;margin-top:3px}
+ #crew-topic-performance .h2h-category-row{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr);gap:6px}
+ #crew-topic-performance .h2h-category-player{gap:4px}
+ #crew-topic-performance .h2h-category-player>strong{font-size:8px}
+ #crew-topic-performance .h2h-category-player>strong small{font-size:7px}
+}
