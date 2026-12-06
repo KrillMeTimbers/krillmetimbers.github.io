@@ -29,8 +29,19 @@
   const titleRows=Object.entries(titleTotals).map(([name,v])=>({name,...v}));
   const squidLord=[...titleRows].sort((x,y)=>y.squids-x.squids||x.name.localeCompare(y.name))[0];
   const deepCutSpecialist=[...titleRows].sort((x,y)=>y.deepCuts-x.deepCuts||x.name.localeCompare(y.name))[0];
-  if(squidLord&&squidLord.squids>0)items.push('<span class="ticker-kicker">CURRENT SQUID LORD</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[squidLord.name]||"#b79a62")+'">'+esc(squidLord.name)+'</span><b>'+fmt(squidLord.squids)+' Squid answers</b>');
-  if(deepCutSpecialist&&deepCutSpecialist.deepCuts>0)items.push('<span class="ticker-kicker">STANDING DEEP-CUT SPECIALIST</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[deepCutSpecialist.name]||"#b79a62")+'">'+esc(deepCutSpecialist.name)+'</span><b>'+fmt(deepCutSpecialist.deepCuts)+' Deep Cuts</b>');
+  if(squidLord&&squidLord.squids>0)items.push('<span class="ticker-kicker">CURRENT SQUID LORD</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[squidLord.name]||"#b79a62")+'">'+esc(squidLord.name)+'</span><b>'+fmt(squidLord.squids)+' Squids under his control</b>');
+  if(deepCutSpecialist&&deepCutSpecialist.deepCuts>0)items.push('<span class="ticker-kicker">STANDING DEEP-CUT SPECIALIST</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[deepCutSpecialist.name]||"#b79a62")+'">'+esc(deepCutSpecialist.name)+'</span><b>'+fmt(deepCutSpecialist.deepCuts)+' Deeply successful dives</b>');
+  const lastOneInAKrillion={...(D.oneInAKrillionLast||{date:"2026-11-10",player:"Ant"})};
+  days.forEach(day=>(day.scores||[]).forEach(p=>(p.answers||[]).forEach(answer=>{
+   if(answer.category==="One in a Krillion"&&answer.answer&&Number(answer.points)>=100){
+    if(!lastOneInAKrillion.date||day.date>=lastOneInAKrillion.date)Object.assign(lastOneInAKrillion,{date:day.date,player:p.name});
+   }
+  })));
+  const lastKrillionDay=Date.parse(lastOneInAKrillion.date+"T00:00:00Z");
+  const now=new Date();
+  const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const krillionDays=Math.max(0,Math.floor((todayUtc-lastKrillionDay)/86400000));
+  items.push('<span class="ticker-krillion-count" aria-label="'+fmt(krillionDays)+' days since the last One in a Krillion"><span class="ticker-krillion-count-number">'+fmt(krillionDays)+'</span><span class="ticker-krillion-count-copy"> DAYS SINCE '+esc((lastOneInAKrillion.player||"THE CREW").toUpperCase())+'’S LAST ONE IN A KRILLION</span></span>');
   items.push('<span class="ticker-kicker">DAILY ANSWERS · PUZZLE</span><a href="puzzle-'+fmt(latest.puzzle)+'.html">#'+fmt(latest.puzzle)+' ↗</a>');
   if(!items.length)return;
   const sequence=items.map((item,i)=>'<span class="ticker-item">'+(i?'<span class="ticker-separator">⚓</span>':"")+item+'</span>').join("");
