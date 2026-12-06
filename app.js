@@ -13,6 +13,7 @@
   const cumulative={};
   days.forEach(day=>(day.scores||[]).forEach(p=>{cumulative[p.name]=(cumulative[p.name]||0)+Number(p.total||0)}));
   const championship=Object.entries(cumulative).map(([name,total])=>({name,total})).sort((x,y)=>y.total-x.total);
+  championship.splice(3);
   const podium=[...(latest.scores||[])].sort((x,y)=>Number(y.total)-Number(x.total)).slice(0,3);
   const colour=p=>(D.playerColours||{})[p.name]||"#b79a62";
   const players=arr=>arr.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+colour(p)+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>');
