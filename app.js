@@ -387,7 +387,7 @@ if($("historical-positioning")){
    return '<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+Math.round(value).toLocaleString("en-GB")+'</text></g>';
   }).join("");
   const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
-  const roundLabels=ds.map((d,i)=>'<text x="'+x(i+1)+'" y="'+(H-9)+'" text-anchor="'+(i===ds.length-1?'end':'middle')+'">ROUND '+(i+1)+'</text>').join("");
+  const roundLabels=ds.map((d,i)=>'<text x="'+x(i+1)+'" y="'+(H-9)+'" text-anchor="'+(i===ds.length-1?'end':'middle')+'">R'+(i+1)+'</text>').join("");
   const playerGroups=sums.map(s=>{
    const points=s.vals.map((v,j)=>j===0?"":'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(mobile?5:3.2)+'" fill="'+s.colour+'"/>').join("");
    const line='<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>';
