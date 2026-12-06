@@ -225,3 +225,6 @@
  #crew-topic-performance .h2h-contests .h2h-result:nth-child(2) .h2h-section-heading>strong::after{content:"Q'S HEAD TO HEAD";font-size:9px;letter-spacing:.12em;color:var(--gold)}
 }
 #crew-topic-performance .h2h-category-name{text-align:center;display:flex;align-items:center;justify-content:center;min-width:0}
+
+/* Match emoji alignment and whole-number percentages across all Rivalry Room category charts. */
+#crew-topic-performance .topic-category-emoji{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
