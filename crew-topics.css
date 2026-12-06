@@ -112,3 +112,13 @@
 @media(max-width:600px){
   #crew-topic-performance .topic-axis-label{font-size:12px}
 }
+
+/* Improve Rivalry Room detail readability on phones without changing desktop */
+@media(max-width:600px){
+  #crew-topic-performance .topic-detail-panel h3{font-size:22px}
+  #crew-topic-performance .topic-detail-stats small{font-size:12px}
+  #crew-topic-performance .topic-detail-stats strong{font-size:20px}
+  #crew-topic-performance .topic-category-row{font-size:12px;grid-template-columns:82px minmax(25px,1fr) 22px 40px}
+  #crew-topic-performance .topic-player-controls button,#crew-topic-performance .topic-axis-controls button{font-size:12px;padding:8px 10px}
+  #crew-topic-performance .topic-axis-instruction,#crew-topic-performance .chart-instruction-label{font-size:13px}
+}
