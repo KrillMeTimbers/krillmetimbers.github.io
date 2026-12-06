@@ -245,3 +245,28 @@
 .topic-period-filter button{border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:var(--text,#e8e1d2);padding:10px 14px;font:600 10px/1.2 inherit;letter-spacing:.08em;cursor:pointer}
 .topic-period-filter button[aria-pressed="true"]{border-color:var(--gold,#c49b58);background:rgba(196,155,88,.13);color:var(--gold,#d2ad70)}
 @media(max-width:600px){.topic-period-filter{display:grid;grid-template-columns:1fr;gap:6px}.topic-period-filter button{width:100%;text-align:center}}
+
+/* Mobile alignment: centre the player choices and their live selection guidance beneath the radar. */
+@media(max-width:600px){
+ #crew-topic-performance .topic-detail-column .topic-player-controls{
+  justify-content:center;
+  text-align:center;
+ }
+ #crew-topic-performance .topic-player-controls button{
+  justify-content:center;
+ }
+ #crew-topic-performance .topic-player-controls .topic-selection-status,
+ #crew-topic-performance .topic-player-controls [data-selection-status]{
+  flex:1 0 100%;
+  width:100%;
+  text-align:center;
+ }
+ #crew-topic-performance .chart-instruction-label,
+ #crew-topic-performance .topic-axis-instruction{
+  width:100%;
+  text-align:center;
+ }
+ #crew-topic-performance .topic-detail-column .topic-axis-controls{
+  justify-content:center;
+ }
+}
