@@ -1288,3 +1288,18 @@ nav a{font-size:10px;letter-spacing:.14em}
 .vault-personal-result a{font-size:10px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .vault-personal-result strong{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.vault-personal-records{grid-template-columns:1fr}.vault-personal-record{padding:13px}.vault-personal-record h3{font-size:16px}.vault-personal-result a,.vault-personal-result strong{font-size:11px}}
+
+/* Compact Answer Vault personal records layout. */
+.vault-personal-records{gap:7px;margin-top:12px}
+.vault-personal-record{padding:8px 10px}
+.vault-personal-record h3{font-size:13px;margin:0 0 5px}
+.vault-personal-result{gap:2px 7px;padding:5px 0}
+.vault-personal-result span{font-size:6.5px}
+.vault-personal-result a,.vault-personal-result strong{font-size:9px}
+@media(max-width:650px){
+ .vault-personal-records{gap:7px;margin-top:12px}
+ .vault-personal-record{padding:9px 10px}
+ .vault-personal-record h3{font-size:14px;margin-bottom:5px}
+ .vault-personal-result{padding:5px 0}
+ .vault-personal-result a,.vault-personal-result strong{font-size:10px}
+}
