@@ -79,3 +79,14 @@
 #crew-topic-performance>.topic-axis-controls{width:100%;margin:12px 0 0}
 #crew-topic-performance>.chart-instruction-label{margin:16px 0 8px}
 #crew-topic-performance>.topic-data-note{margin:20px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.55}
+
+/* Rivalry Room: compact, unboxed selectors in the right-hand column */
+#crew-topic-performance .topic-performance-layout{grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);align-items:start;gap:18px}
+#crew-topic-performance .topic-detail-column{min-width:0;display:flex;flex-direction:column;gap:10px}
+#crew-topic-performance .topic-detail-column .topic-detail-panel{width:100%;min-width:0}
+#crew-topic-performance .topic-detail-column .chart-instruction-label{margin:8px 0 0;font-size:11px;line-height:1.45}
+#crew-topic-performance .topic-detail-column .topic-player-controls,
+#crew-topic-performance .topic-detail-column .topic-axis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+#crew-topic-performance .topic-detail-column .topic-player-controls button,
+#crew-topic-performance .topic-detail-column .topic-axis-controls button{flex:0 0 auto;margin:0}
+@media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}#crew-topic-performance .topic-detail-column{width:100%}}
