@@ -219,3 +219,9 @@
 
 /* Topic-specific Rivalry Room rank indicator */
 #crew-topic-performance .h2h-topic-rank .h2h-rank-pill{display:inline-flex;align-items:center;justify-content:center;min-width:74px;padding:5px 10px;border-radius:3px;color:#fff;font-size:15px;letter-spacing:.03em}
+
+@media(max-width:600px){
+ #crew-topic-performance .h2h-contests .h2h-result:nth-child(2) .h2h-section-heading>strong{font-size:0}
+ #crew-topic-performance .h2h-contests .h2h-result:nth-child(2) .h2h-section-heading>strong::after{content:"Q'S HEAD TO HEAD";font-size:9px;letter-spacing:.12em;color:var(--gold)}
+}
+#crew-topic-performance .h2h-category-name{text-align:center;display:flex;align-items:center;justify-content:center;min-width:0}
