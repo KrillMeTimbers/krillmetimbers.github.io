@@ -236,3 +236,7 @@
 #crew-topic-performance .topic-detail-stats>.h2h-topic-rank>small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 #crew-topic-performance .topic-detail-stats>.h2h-topic-rank>strong{font-size:15px;line-height:1.35}
 #crew-topic-performance .topic-detail-stats>.h2h-topic-rank>span{font-size:10px;color:var(--muted,#aab8c0)}
+
+@media(max-width:600px){
+ #crew-topic-performance .h2h-stat .h2h-game-word{display:block}
+}
