@@ -1,0 +1,34 @@
+#crew-topic-performance{margin-top:24px}
+#crew-topic-performance .topic-performance-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:24px;align-items:start;margin-top:22px}
+#crew-topic-performance .topic-radar-column{min-width:0}
+#crew-topic-performance .topic-radar-svg{display:block;width:100%;height:auto;overflow:visible}
+#crew-topic-performance .topic-grid-ring{fill:none;stroke:rgba(202,211,215,.17);stroke-width:1}
+#crew-topic-performance .topic-grid-label{fill:var(--muted);font:10px "DM Sans",sans-serif}
+#crew-topic-performance .topic-axis-line{stroke:rgba(202,211,215,.2);stroke-width:1}
+#crew-topic-performance .topic-axis-label{fill:var(--cream);font:11px "DM Sans",sans-serif;cursor:pointer}
+#crew-topic-performance .topic-axis-label:hover,#crew-topic-performance .topic-axis-label:focus{fill:var(--gold);outline:none}
+#crew-topic-performance .topic-radar-series{transition:opacity .22s ease}
+#crew-topic-performance .topic-radar-series.is-dimmed{opacity:.1}
+#crew-topic-performance .topic-radar-series.is-selected{opacity:1}
+#crew-topic-performance .topic-player-controls,#crew-topic-performance .topic-axis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
+#crew-topic-performance .topic-player-controls button,#crew-topic-performance .topic-axis-controls button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--cream);padding:7px 10px;font:600 11px/1.3 "DM Sans",sans-serif;cursor:pointer}
+#crew-topic-performance .topic-player-controls button:hover,#crew-topic-performance .topic-axis-controls button:hover,#crew-topic-performance .topic-player-controls button:focus-visible,#crew-topic-performance .topic-axis-controls button:focus-visible{border-color:var(--gold);outline:none}
+#crew-topic-performance .topic-player-controls button[aria-pressed=true],#crew-topic-performance .topic-axis-controls button[aria-pressed=true]{border-color:var(--gold);background:#ffffff0b}
+#crew-topic-performance .topic-player-controls i{width:9px;height:9px;display:inline-block;border-radius:50%}
+#crew-topic-performance .topic-detail-panel{border:1px solid var(--line);background:#ffffff05;padding:20px;min-width:0}
+#crew-topic-performance .topic-detail-panel h3{font-family:"Cinzel",serif;font-size:20px;line-height:1.35;margin:5px 0 18px}
+#crew-topic-performance .topic-detail-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#crew-topic-performance .topic-detail-stats>div{padding:11px;border:1px solid var(--line);min-width:0}
+#crew-topic-performance .topic-detail-stats small{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+#crew-topic-performance .topic-detail-stats strong{display:block;margin-top:5px;font:600 18px "DM Sans",sans-serif;overflow-wrap:anywhere}
+#crew-topic-performance .topic-detail-stats .topic-signal{font-size:12px}
+#crew-topic-performance .topic-category-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:22px 0 10px;color:var(--gold);font-size:10px;letter-spacing:.1em}
+#crew-topic-performance .topic-category-heading small{color:var(--muted);letter-spacing:0}
+#crew-topic-performance .topic-category-row{display:grid;grid-template-columns:90px minmax(30px,1fr) 24px 42px;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}
+#crew-topic-performance .topic-category-track{height:7px;background:#ffffff10;overflow:hidden}
+#crew-topic-performance .topic-category-track i{display:block;height:100%}
+#crew-topic-performance .topic-category-row b{text-align:right}
+#crew-topic-performance .topic-category-row small{color:var(--muted);text-align:right}
+#crew-topic-performance .topic-data-note{margin-top:18px}
+@media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}}
+@media(max-width:600px){#crew-topic-performance{padding:16px}#crew-topic-performance .topic-axis-label{font-size:10px}#crew-topic-performance .topic-detail-panel{padding:14px}#crew-topic-performance .topic-category-row{grid-template-columns:76px minmax(25px,1fr) 20px 38px;gap:6px;font-size:10px}#crew-topic-performance .topic-player-controls button,#crew-topic-performance .topic-axis-controls button{font-size:10px;padding:7px 8px}}
