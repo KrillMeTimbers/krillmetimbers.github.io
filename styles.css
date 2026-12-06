@@ -1260,3 +1260,18 @@ nav a{font-size:10px;letter-spacing:.14em}
     font-size:11px;line-height:1.55;margin-bottom:10px;
   }
 }
+
+
+/* Improve readability of page-intro description and return link site-wide. */
+.page-hero>div:first-child>p:not(.eyebrow){
+  font-size:13px!important;
+  line-height:1.6!important;
+}
+.page-hero .back-link{
+  font-size:10px!important;
+  letter-spacing:.14em;
+}
+@media(max-width:650px){
+  .page-hero>div:first-child>p:not(.eyebrow){font-size:12px!important;line-height:1.6!important}
+  .page-hero .back-link{font-size:9px!important}
+}
