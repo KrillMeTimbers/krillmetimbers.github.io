@@ -1218,3 +1218,6 @@ nav a{font-size:10px;letter-spacing:.14em}
  .ship-ticker .ticker-item .ticker-player{font-size:9px!important;line-height:1.2!important}
  .ship-ticker .ticker-item .ticker-kicker{font-size:7px!important;line-height:1.15!important}
 }
+
+/* Dispatch copy matches the ticker score text size, but stays regular weight */
+.ticker-dispatch-text{font-size:inherit;font-weight:400}
