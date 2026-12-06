@@ -46,10 +46,12 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
   const questionWins=reversed?[stored[5],stored[4]]:[stored[4],stored[5]],questionDraws=stored[6],questionCount=stored[4]+stored[5]+stored[6];
   const categoryNames=d.mixCats||["Deep Cut","Squid","Schooler","Plankton","No Answer","One in a Krillion"];
   const maxShare=Math.max(1,...playerStats.flatMap(player=>categoryNames.map((_,i)=>player.mix[i]/Math.max(1,player.mix[6])*100)));
+  const categoryEmoji={"Deep Cut":"🦐","Squid":"🦑","Schooler":"🎓","Plankton":"🦠","No Answer":"🚫","One in a Krillion":"✨"};
   const categoryRows=categoryNames.map((category,i)=>{
    const a=playerStats[0],b=playerStats[1],ac=Number(a.mix[i])||0,bc=Number(b.mix[i])||0;
-   const ap=a.mix[6]?ac/a.mix[6]*100:0,bp=b.mix[6]?bc/b.mix[6]*100:0;
-   return'<div class="h2h-category-row"><div class="h2h-category-name">'+esc(category)+'</div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(ap/maxShare*100)+'%;background:'+(colours[a.name]||"#9AAFC4")+'"></i></div><strong>'+ac+' <small>'+pct(ap)+'</small></strong></div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(bp/maxShare*100)+'%;background:'+(colours[b.name]||"#9AAFC4")+'"></i></div><strong>'+bc+' <small>'+pct(bp)+'</small></strong></div></div>';
+   const ap=a.mix[6]?ac/a.mix[6]:0,bp=b.mix[6]?bc/b.mix[6]:0;
+   const aPct=ap*100,bPct=bp*100;
+   return'<div class="h2h-category-row"><div class="h2h-category-name" title="'+esc(category)+'" aria-label="'+esc(category)+'">'+(categoryEmoji[category]||"•")+'</div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(aPct/maxShare*100)+'%;background:'+(colours[a.name]||"#9AAFC4")+'"></i></div><strong>'+ac+' <small>'+pct(ap)+'</small></strong></div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(bPct/maxShare*100)+'%;background:'+(colours[b.name]||"#9AAFC4")+'"></i></div><strong>'+bc+' <small>'+pct(bp)+'</small></strong></div></div>';
   }).join("");
   const colourA=colours[pair[0]]||"#9AAFC4",colourB=colours[pair[1]]||"#9AAFC4";
   const statCard=(player,label,value)=>'<div class="h2h-stat"><small>'+label+'</small><strong style="color:'+(colours[player.name]||"#9AAFC4")+'">'+fmt(value)+'</strong><span>'+fmt(player.answers)+' answers in source snapshot</span></div>';
