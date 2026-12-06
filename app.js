@@ -7,28 +7,37 @@
  function mountShipTicker(){
   const header=document.querySelector(".site-header");
   if(!header||document.querySelector(".ship-ticker"))return;
-  const latest=[...(D.tournamentDays||[])].sort((x,y)=>Number(y.puzzle)-Number(x.puzzle))[0];
+  const days=[...(D.tournamentDays||[])].filter(x=>Array.isArray(x.scores));
+  const latest=days.sort((x,y)=>Number(y.puzzle)-Number(x.puzzle))[0];
   if(!latest)return;
-  const dispatch=D.dailyDispatch&&Number(D.dailyDispatch.puzzle)===Number(latest.puzzle)?D.dailyDispatch:null;
-  const items=[];
-  const dateLabel=latest.date?new Date(latest.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"LATEST ROUND";
-  items.push('<span class="ticker-kicker">LATEST ROUND</span><strong>PUZZLE #'+fmt(latest.puzzle)+'</strong><span>'+esc(dateLabel)+'</span>');
+  const cumulative={};
+  days.forEach(day=>(day.scores||[]).forEach(p=>{cumulative[p.name]=(cumulative[p.name]||0)+Number(p.total||0)}));
+  const championship=Object.entries(cumulative).map(([name,total])=>({name,total})).sort((x,y)=>y.total-x.total);
   const podium=[...(latest.scores||[])].sort((x,y)=>Number(y.total)-Number(x.total)).slice(0,3);
-  if(podium.length)items.push('<span class="ticker-kicker">THE PODIUM</span>'+podium.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[p.name]||"#b79a62")+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>'));
+  const colour=p=>(D.playerColours||{})[p.name]||"#b79a62";
+  const players=arr=>arr.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+colour(p)+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>');
+  const items=[];
+  if(championship.length)items.push('<span class="ticker-kicker">CHAMPIONSHIP ORDER</span>'+players(championship));
+  if(podium.length)items.push('<span class="ticker-kicker">PUZZLE #'+fmt(latest.puzzle)+' PODIUM</span>'+players(podium));
+  const dispatch=D.dailyDispatch&&Number(D.dailyDispatch.puzzle)===Number(latest.puzzle)?D.dailyDispatch:null;
   const standouts=(latest.scores||[]).flatMap(p=>(p.answers||[]).filter(ans=>String(ans.answer||"").trim()&&(Number(ans.points)>=85||ans.category==="One in a Krillion")).map(ans=>({name:p.name,answer:ans.answer,points:ans.points,category:ans.category}))).sort((x,y)=>Number(y.points)-Number(x.points)).slice(0,3);
   if(standouts.length)standouts.forEach(x=>items.push('<span class="ticker-kicker">NOTABLE ANSWER</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[x.name]||"#b79a62")+'">'+esc(x.name)+'</span><strong>'+esc(x.answer)+'</strong><span>'+fmt(x.points)+' pts · '+esc(x.category)+'</span>'));
   else if(dispatch){
    const match=String(dispatch.content||"").match(/<h4[^>]*>THE BLOOPER REEL<\/h4>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i);
-   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">FROM THE DISPATCH</span><span>'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
+   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">FROM PUZZLE #'+fmt(latest.puzzle)+' DISPATCH</span><span>'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
   }
   if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">SHIP’S DISPATCH</span><a href="log.html">'+esc(dispatch.title)+' ↗</a>');
   if(!items.length)return;
   const sequence=items.map((item,i)=>'<span class="ticker-item">'+(i?'<span class="ticker-separator">⚓</span>':"")+item+'</span>').join("");
   const ticker=document.createElement("section");
   ticker.className="ship-ticker";
-  ticker.setAttribute("aria-label","Latest championship scores and highlights");
+  ticker.setAttribute("aria-label","Current championship order and latest puzzle podium");
   ticker.innerHTML='<span class="ticker-label">SHIP’S TELEGRAPH</span><div class="ticker-window"><div class="ticker-track"><div class="ticker-sequence">'+sequence+'</div><div class="ticker-sequence" aria-hidden="true">'+sequence+'</div></div></div><button class="ticker-pause" type="button" aria-label="Pause ticker" aria-pressed="false">Ⅱ</button>';
+  const setStickyOffset=()=>ticker.style.setProperty("--ship-header-height",header.getBoundingClientRect().height+"px");
+  setStickyOffset();
   header.insertAdjacentElement("afterend",ticker);
+  window.addEventListener("resize",setStickyOffset,{passive:true});
+  if("ResizeObserver"in window){const observer=new ResizeObserver(setStickyOffset);observer.observe(header);}
   const pause=ticker.querySelector(".ticker-pause");
   pause.addEventListener("click",()=>{const paused=ticker.classList.toggle("is-paused");pause.setAttribute("aria-pressed",String(paused));pause.setAttribute("aria-label",paused?"Resume ticker":"Pause ticker");pause.textContent=paused?"▶":"Ⅱ";});
  }
