@@ -55,7 +55,7 @@
   window.addEventListener("resize",setStickyOffset,{passive:true});
   if("ResizeObserver"in window){const observer=new ResizeObserver(setStickyOffset);observer.observe(header);}
   const track=ticker.querySelector(".ticker-track");
-  const tickerDuration=72;
+  const tickerDuration=68;
   let tickerStart;
   try{
    tickerStart=Number(sessionStorage.getItem("krillionShipTickerStart"));
