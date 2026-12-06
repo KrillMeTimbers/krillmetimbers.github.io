@@ -12,7 +12,24 @@ let labelLines=mobile?[["Food & Drink"],["Geography &","Places"],["Culture, Arts
 let lineStart=ly-((labelLines.length-1)*9);
 x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><text class="topic-axis-label" style="font-size:${mobile?17:axisFont}px" data-axis="${i}" role="button" tabindex="0" text-anchor="${anchor}" x="${lx}" y="${lineStart}">${labelLines.map((line,j)=>`<tspan x="${lx}" dy="${j===0?0:18}">${esc(line)}</tspan>`).join("")}</text>`
 }names.forEach(n=>{let vs=values(n),colour=colours[n]||"#9AAFC4",pts=vs.map((v,i)=>pt(i,v).join(",")).join(" ");x+='<g data-series="'+n+'" class="topic-radar-series"><polygon points="'+pts+'" fill="'+colour+'" fill-opacity=".07" stroke="'+colour+'" stroke-width="3"/>'+vs.map((v,i)=>{let [a,b]=pt(i,v);return'<circle cx="'+a+'" cy="'+b+'" r="4.5" fill="'+colour+'" stroke="#10212b" stroke-width="1.5"/>'}).join("")+'</g>'});$("topic-radar-chart").innerHTML=x+"</svg>";$("topic-radar-chart").querySelectorAll("[data-axis]").forEach(el=>{let choose=()=>{topic=+el.dataset.axis;details();controls()};el.addEventListener("click",choose);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose()}})});highlight()}
- function controls(){$("topic-axis-controls").innerHTML=topics.map((t,i)=>'<button type="button" data-topic="'+i+'" aria-pressed="'+(topic===i)+'">'+esc(t)+'</button>').join("")+'<button type="button" data-topic="8" aria-pressed="'+(topic===8)+'">ALL TOPICS</button>';$("topic-axis-controls").querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>{topic=+b.dataset.topic;details();controls()}))}
+ function controls(){
+ const el=$("topic-axis-controls");
+ if(!el.dataset.bound){
+  el.innerHTML=topics.map((t,i)=>'<button type="button" data-topic="'+i+'" aria-pressed="false">'+esc(t)+'</button>').join("")+'<button type="button" data-topic="8" aria-pressed="false">ALL TOPICS</button>';
+  el.addEventListener("click",e=>{
+   const b=e.target.closest("button[data-topic]");
+   if(!b||!el.contains(b))return;
+   e.preventDefault();
+   const next=Number(b.dataset.topic);
+   if(!Number.isInteger(next)||next<0||next>8)return;
+   topic=next;
+   el.querySelectorAll("button[data-topic]").forEach(button=>button.setAttribute("aria-pressed",String(Number(button.dataset.topic)===topic)));
+   details();
+  });
+  el.dataset.bound="true";
+ }
+ el.querySelectorAll("button[data-topic]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.topic)===topic)));
+ }
  function bars(m){let n=m[6]||0;return cats.map((c,i)=>{let v=m[i]||0;return'<div class="topic-category-row"><span>'+esc(c)+'</span><div class="topic-category-track"><i style="width:'+(n?v/n*100:0)+'%;background:'+catColours[c]+'"></i></div><b>'+v+'</b><small>'+(n?pct(v/n):"—")+'</small></div>'}).join("")}
  function detailBase(p,idx){let all=idx===8,row=all?null:d.players[p][idx],base=all?overall(p):{responses:row[0],points:row[1],average:row[2]},m=all?mixAll(p):mixFor(p,idx),game=overall(p);return{base,m,avgGame:game.points/(game.responses/7)}}
  function playerCard(p,idx){let q=detailBase(p,idx),ext=topicExtremes(p),colour=colours[p]||"#9AAFC4";return'<section class="topic-compare-card"><h4 style="color:'+colour+'"><i style="background:'+colour+'"></i>'+esc(p)+'</h4><div class="topic-compare-metrics"><div><small>Average points / answer</small><strong>'+fmt(q.base.average)+'</strong></div><div><small>Average score / game</small><strong>'+fmt(q.avgGame)+'</strong></div></div><div class="topic-compare-extremes"><div class="player-best-topic"><small>Strongest topic</small><strong>'+esc(ext.strong.name)+'</strong><b>'+fmt(ext.strong.average)+' pts / answer</b></div><div class="player-weak-topic"><small>Weakest topic</small><strong>'+esc(ext.weak.name)+'</strong><b>'+fmt(ext.weak.average)+' pts / answer</b></div></div><div class="topic-compare-count">Total Questions on Record: '+fmt(q.base.responses)+'</div><div class="topic-category-list">'+bars(q.m)+'</div></section>'}
