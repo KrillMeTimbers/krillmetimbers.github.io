@@ -8,7 +8,7 @@
 #crew-topic-performance .topic-axis-label{fill:var(--cream);font:11px "DM Sans",sans-serif;cursor:pointer}
 #crew-topic-performance .topic-axis-label:hover,#crew-topic-performance .topic-axis-label:focus{fill:var(--gold);outline:none}
 #crew-topic-performance .topic-radar-series{transition:opacity .22s ease}
-#crew-topic-performance .topic-radar-series.is-dimmed{opacity:.34}
+#crew-topic-performance .topic-radar-series.is-dimmed{opacity:.1}
 #crew-topic-performance .topic-radar-series.is-selected{opacity:1}
 #crew-topic-performance .topic-player-controls,#crew-topic-performance .topic-axis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
 #crew-topic-performance .topic-player-controls button,#crew-topic-performance .topic-axis-controls button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--cream);padding:7px 10px;font:600 11px/1.3 "DM Sans",sans-serif;cursor:pointer}
