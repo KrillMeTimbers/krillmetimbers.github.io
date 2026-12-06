@@ -1228,3 +1228,35 @@ nav a{font-size:10px;letter-spacing:.14em}
 @keyframes krillionGoldPulse{0%,100%{box-shadow:0 0 7px rgba(218,173,77,.25),inset 0 0 7px rgba(218,173,77,.1)}50%{box-shadow:0 0 17px rgba(255,203,91,.62),inset 0 0 12px rgba(255,220,145,.2)}}
 @media(max-width:650px){.ticker-krillion-count{gap:4px;padding:2px 6px}.ticker-krillion-count-number{font-size:13px}.ticker-krillion-count-copy{font-size:7px;letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.ticker-krillion-count{animation:none}}
+
+
+/* Site-wide compact page introductions: reduce dead vertical space consistently. */
+.page-hero{
+  min-height:0!important;
+  padding:32px 9vw 30px!important;
+  align-items:center;
+}
+.page-hero>div:first-child{max-width:900px}
+.page-hero .eyebrow{margin-bottom:9px}
+.page-hero h1{
+  font-size:clamp(32px,4.2vw,46px);
+  line-height:1.12;
+  margin:0 0 8px;
+}
+.page-hero>div:first-child>p:not(.eyebrow){
+  font-size:11px;
+  line-height:1.55;
+  margin:0 0 11px;
+}
+.page-hero .back-link{font-size:8px;line-height:1.4}
+@media(max-width:650px){
+  .page-hero{
+    min-height:0!important;
+    padding:25px 7vw 24px!important;
+    gap:12px;
+  }
+  .page-hero h1{font-size:clamp(27px,7vw,36px);line-height:1.12}
+  .page-hero>div:first-child>p:not(.eyebrow){
+    font-size:11px;line-height:1.55;margin-bottom:10px;
+  }
+}
