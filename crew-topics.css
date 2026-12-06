@@ -101,3 +101,14 @@
   #crew-topic-performance .topic-detail-column .topic-detail-panel{order:4;width:100%}
   #crew-topic-performance .topic-detail-column .topic-axis-controls{order:5;width:100%}
 }
+
+/* Separate player and topic guidance; retain chart dimensions while enlarging topic labels */
+#crew-topic-performance .topic-axis-instruction{margin:8px 0 0;font-size:11px;line-height:1.45}
+#crew-topic-performance .topic-axis-label{font-size:13px}
+@media(max-width:900px){
+  #crew-topic-performance .topic-detail-column .topic-axis-instruction{order:5;width:100%;margin:8px 0 0}
+  #crew-topic-performance .topic-detail-column .topic-axis-controls{order:6;width:100%}
+}
+@media(max-width:600px){
+  #crew-topic-performance .topic-axis-label{font-size:12px}
+}
