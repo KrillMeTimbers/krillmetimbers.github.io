@@ -25,7 +25,7 @@
   if(standouts.length)standouts.forEach(x=>items.push('<span class="ticker-kicker">NOTABLE ANSWER</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[x.name]||"#b79a62")+'">'+esc(x.name)+'</span><strong>'+esc(x.answer)+'</strong><span>'+fmt(x.points)+' pts · '+esc(x.category)+'</span>'));
   else if(dispatch){
    const match=String(dispatch.content||"").match(/<h4[^>]*>THE BLOOPER REEL<\/h4>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i);
-   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">FROM PUZZLE #'+fmt(latest.puzzle)+' DISPATCH</span><span class="ticker-dispatch-text">'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
+   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">LATEST DISPATCH</span><span class="ticker-dispatch-text">'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
   }
   if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">SHIP’S DISPATCH</span><a href="log.html">'+esc(dispatch.title)+' ↗</a>');
   if(!items.length)return;
@@ -39,6 +39,15 @@
   header.insertAdjacentElement("afterend",ticker);
   window.addEventListener("resize",setStickyOffset,{passive:true});
   if("ResizeObserver"in window){const observer=new ResizeObserver(setStickyOffset);observer.observe(header);}
+  const track=ticker.querySelector(".ticker-track");
+  const tickerDuration=72;
+  let tickerStart;
+  try{
+   tickerStart=Number(sessionStorage.getItem("krillionShipTickerStart"));
+   if(!tickerStart){tickerStart=Date.now();sessionStorage.setItem("krillionShipTickerStart",String(tickerStart));}
+  }catch(_){tickerStart=Date.now();}
+  const tickerPhase=((Date.now()-tickerStart)/1000)%tickerDuration;
+  track.style.animationDelay="-"+tickerPhase+"s";
   const pause=ticker.querySelector(".ticker-pause");
   pause.addEventListener("click",()=>{const paused=ticker.classList.toggle("is-paused");pause.setAttribute("aria-pressed",String(paused));pause.setAttribute("aria-label",paused?"Resume ticker":"Pause ticker");pause.textContent=paused?"▶":"Ⅱ";});
  }
