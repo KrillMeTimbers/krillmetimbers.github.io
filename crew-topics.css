@@ -56,3 +56,8 @@
 #crew-topic-performance .topic-compare-card .topic-category-row{grid-template-columns:72px minmax(20px,1fr) 20px 36px;gap:5px;font-size:9px}
 #crew-topic-performance .topic-player-controls button:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:600px){#crew-topic-performance .topic-compare-grid{grid-template-columns:1fr}}
+
+/* Rivalry Room: give the radar plot more room */
+#crew-topic-performance .topic-performance-layout{grid-template-columns:minmax(0,1.4fr) minmax(300px,.8fr);gap:18px}
+#crew-topic-performance .topic-radar-svg{max-width:none}
+@media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}}
