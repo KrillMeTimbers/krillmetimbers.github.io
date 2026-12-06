@@ -27,7 +27,7 @@
    const match=String(dispatch.content||"").match(/<h4[^>]*>THE BLOOPER REEL<\/h4>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i);
    if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">LATEST DISPATCH</span><span class="ticker-dispatch-text">'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
   }
-  if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">SHIP’S DISPATCH</span><a href="log.html">'+esc(dispatch.title)+' ↗</a>');
+  if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">DAILY ANSWERS</span><a href="puzzle-'+fmt(latest.puzzle)+'.html">PUZZLE #'+fmt(latest.puzzle)+' · QUESTIONS &amp; ANSWERS ↗</a>');
   if(!items.length)return;
   const sequence=items.map((item,i)=>'<span class="ticker-item">'+(i?'<span class="ticker-separator">⚓</span>':"")+item+'</span>').join("");
   const ticker=document.createElement("section");
