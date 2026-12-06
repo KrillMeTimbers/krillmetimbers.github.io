@@ -2,6 +2,37 @@
  const D=window.KRILL_DATA||{}, players=D.players||[], days=D.tournamentDays||[];
  const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString("en-GB",{maximumFractionDigits:1});
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+ // Shared Ship's Telegraph ticker: short, display-ready highlights from the latest recorded round.
+ function mountShipTicker(){
+  const header=document.querySelector(".site-header");
+  if(!header||document.querySelector(".ship-ticker"))return;
+  const latest=[...(D.tournamentDays||[])].sort((x,y)=>Number(y.puzzle)-Number(x.puzzle))[0];
+  if(!latest)return;
+  const dispatch=D.dailyDispatch&&Number(D.dailyDispatch.puzzle)===Number(latest.puzzle)?D.dailyDispatch:null;
+  const items=[];
+  const dateLabel=latest.date?new Date(latest.date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"LATEST ROUND";
+  items.push('<span class="ticker-kicker">LATEST ROUND</span><strong>PUZZLE #'+fmt(latest.puzzle)+'</strong><span>'+esc(dateLabel)+'</span>');
+  const podium=[...(latest.scores||[])].sort((x,y)=>Number(y.total)-Number(x.total)).slice(0,3);
+  if(podium.length)items.push('<span class="ticker-kicker">THE PODIUM</span>'+podium.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[p.name]||"#b79a62")+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>'));
+  const standouts=(latest.scores||[]).flatMap(p=>(p.answers||[]).filter(ans=>String(ans.answer||"").trim()&&(Number(ans.points)>=85||ans.category==="One in a Krillion")).map(ans=>({name:p.name,answer:ans.answer,points:ans.points,category:ans.category}))).sort((x,y)=>Number(y.points)-Number(x.points)).slice(0,3);
+  if(standouts.length)standouts.forEach(x=>items.push('<span class="ticker-kicker">NOTABLE ANSWER</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[x.name]||"#b79a62")+'">'+esc(x.name)+'</span><strong>'+esc(x.answer)+'</strong><span>'+fmt(x.points)+' pts · '+esc(x.category)+'</span>'));
+  else if(dispatch){
+   const match=String(dispatch.content||"").match(/<h4[^>]*>THE BLOOPER REEL<\/h4>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i);
+   if(match){const scratch=document.createElement("div");scratch.innerHTML=match[1];const short=scratch.textContent.replace(/\s+/g," ").trim();if(short)items.push('<span class="ticker-kicker">FROM THE DISPATCH</span><span>'+esc(short.length>145?short.slice(0,142).trimEnd()+"…":short)+'</span>');}
+  }
+  if(dispatch&&dispatch.title)items.push('<span class="ticker-kicker">SHIP’S DISPATCH</span><a href="log.html">'+esc(dispatch.title)+' ↗</a>');
+  if(!items.length)return;
+  const sequence=items.map((item,i)=>'<span class="ticker-item">'+(i?'<span class="ticker-separator">⚓</span>':"")+item+'</span>').join("");
+  const ticker=document.createElement("section");
+  ticker.className="ship-ticker";
+  ticker.setAttribute("aria-label","Latest championship scores and highlights");
+  ticker.innerHTML='<span class="ticker-label">SHIP’S TELEGRAPH</span><div class="ticker-window"><div class="ticker-track"><div class="ticker-sequence">'+sequence+'</div><div class="ticker-sequence" aria-hidden="true">'+sequence+'</div></div></div><button class="ticker-pause" type="button" aria-label="Pause ticker" aria-pressed="false">Ⅱ</button>';
+  header.insertAdjacentElement("afterend",ticker);
+  const pause=ticker.querySelector(".ticker-pause");
+  pause.addEventListener("click",()=>{const paused=ticker.classList.toggle("is-paused");pause.setAttribute("aria-pressed",String(paused));pause.setAttribute("aria-label",paused?"Resume ticker":"Pause ticker");pause.textContent=paused?"▶":"Ⅱ";});
+ }
+ mountShipTicker();
  const crewNotes={Jon:"A formidable historical average, with a taste for the spectacular swing.",Ben:"Strong historical form and a high ceiling.",Ant:"A dangerous blend of scoring range and deep-cut potential.",James:"A measured campaigner with a strong historical floor.",Sammy:"The largest historical sample in the crew.",Ali:"A steady historical record with plenty still to prove.",Neil:"The smallest historical sample; treat the early numbers with caution."};
  const profileEpithets={Jon:"THE REIGNING FAVOURITE",Ben:"THE DARK HORSE",Ant:"THE WILDCARD",James:"THE CONSISTENT CHALLENGER",Sammy:"THE ENDURANCE SPECIALIST",Ali:"THE QUIET OPERATOR",Neil:"THE MYSTERY ENTRANT"};
  const profileNotes={
