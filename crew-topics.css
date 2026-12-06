@@ -230,3 +230,9 @@
 #crew-topic-performance .topic-category-emoji{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
 
 @media(max-width:600px){#crew-topic-performance .h2h-topic-contests{grid-template-columns:1fr}#crew-topic-performance .h2h-topic-contests .h2h-result{min-height:94px}}
+
+/* Reuse the head-to-head rank pill visual in the crew-average topic card. */
+#crew-topic-performance .topic-detail-stats>.h2h-topic-rank{padding:12px 13px;border:1px solid var(--line,rgba(255,255,255,.14));display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+#crew-topic-performance .topic-detail-stats>.h2h-topic-rank>small{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+#crew-topic-performance .topic-detail-stats>.h2h-topic-rank>strong{font-size:15px;line-height:1.35}
+#crew-topic-performance .topic-detail-stats>.h2h-topic-rank>span{font-size:10px;color:var(--muted,#aab8c0)}
