@@ -1220,5 +1220,4 @@ nav a{font-size:10px;letter-spacing:.14em}
 }
 
 /* Dispatch copy matches the ticker score text size, but stays regular weight */
-.ticker-dispatch-text{font-size:10px!important;font-weight:400!important;line-height:inherit}
-@media(max-width:650px){.ship-ticker .ticker-dispatch-text{font-size:9px!important;font-weight:400!important;line-height:1.2!important}}
+.ticker-dispatch-text{font:inherit!important;font-weight:400!important;letter-spacing:inherit!important;text-transform:none!important;line-height:inherit!important}
