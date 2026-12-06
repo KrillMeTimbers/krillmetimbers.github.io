@@ -61,7 +61,6 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
    const aPct=ap*100,bPct=bp*100;
    return'<div class="h2h-category-row"><div class="h2h-category-name topic-category-emoji" title="'+esc(category)+'" aria-label="'+esc(category)+'">'+(categoryEmoji[category]||"•")+'</div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(aPct/maxShare*100)+'%;background:'+(colours[a.name]||"#9AAFC4")+'"></i></div><strong>'+ac+' <small>'+pct(ap)+'</small></strong></div><div class="h2h-category-player"><div class="h2h-category-track"><i style="width:'+(bPct/maxShare*100)+'%;background:'+(colours[b.name]||"#9AAFC4")+'"></i></div><strong>'+bc+' <small>'+pct(bp)+'</small></strong></div></div>';
   }).join("");
-  const colourA=colours[pair[0]]||"#9AAFC4",colourB=colours[pair[1]]||"#9AAFC4";
   const statCard=(player)=>'<div class="h2h-stat"><small>AVERAGE POINTS / ANSWER</small><strong style="color:'+(colours[player.name]||"#9AAFC4")+'">'+fmt(player.avgAnswer)+'</strong><span>'+fmt(player.answers)+' answers in '+(topicMode?'this topic':'source snapshot')+'</span></div>';
   const rankCard=(player)=>'<div class="h2h-stat h2h-topic-rank"><small>TOPIC RANKING</small><strong><span class="h2h-rank-pill" style="background:'+player.rankColour+'">#'+player.rank+' / 8</span></strong><span>'+(player.rank===1?'Strongest topic':player.rank===8?'Lowest-ranked topic':'Ranked by points per answer')+'</span></div>';
   const colourA=colours[pair[0]]||"#9AAFC4",colourB=colours[pair[1]]||"#9AAFC4";
