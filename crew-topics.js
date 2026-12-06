@@ -40,24 +40,10 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
    const record=d.overall?.[name]||[0,0,0],answers=Number(record[0])||0,points=Number(record[1])||0;
    return{name,answers,points,avgAnswer:answers?points/answers:0,games:answers/7,avgGame:answers?points/(answers/7):0,mix:mixAll(name)};
   });
-  const rounds=(s.tournamentDays||[]).map(day=>{
-   const a=(day.scores||[]).find(row=>row.name===pair[0]);
-   const b=(day.scores||[]).find(row=>row.name===pair[1]);
-   const complete=row=>row&&Array.isArray(row.answers)&&row.answers.length===7&&row.answers.every(answer=>Number.isFinite(Number(answer.points))&&Number.isFinite(Number(answer.questionNumber)));
-   if(!complete(a)||!complete(b)||!Number.isFinite(Number(a.total))||!Number.isFinite(Number(b.total)))return null;
-   return{puzzle:day.puzzle,date:day.date,a,b};
-  }).filter(Boolean).sort((a,b)=>Number(a.puzzle)-Number(b.puzzle));
-  let gameWins=[0,0],gameDraws=0;
-  rounds.forEach(round=>{const av=Number(round.a.total),bv=Number(round.b.total);if(av>bv)gameWins[0]++;else if(bv>av)gameWins[1]++;else gameDraws++});
-  let questionWins=[0,0],questionDraws=0,questionCount=0;
-  rounds.forEach(round=>{
-   const aMap=new Map(round.a.answers.map(answer=>[Number(answer.questionNumber),Number(answer.points)]));
-   const bMap=new Map(round.b.answers.map(answer=>[Number(answer.questionNumber),Number(answer.points)]));
-   [...aMap.keys()].filter(number=>bMap.has(number)).forEach(number=>{
-    const av=aMap.get(number),bv=bMap.get(number);questionCount++;
-    if(av>bv)questionWins[0]++;else if(bv>av)questionWins[1]++;else questionDraws++;
-   });
-  });
+  const keyForward=pair[0]+"|"+pair[1],keyReverse=pair[1]+"|"+pair[0],stored=d.h2hPairs?.[keyForward]||d.h2hPairs?.[keyReverse]||[0,0,0,0,0,0,0];
+  const reversed=!d.h2hPairs?.[keyForward]&&!!d.h2hPairs?.[keyReverse];
+  const roundsCount=stored[0],gameWins=reversed?[stored[3],stored[1]]:[stored[1],stored[3]],gameDraws=stored[2];
+  const questionWins=reversed?[stored[5],stored[4]]:[stored[4],stored[5]],questionDraws=stored[6],questionCount=stored[4]+stored[5]+stored[6];
   const categoryNames=d.mixCats||["Deep Cut","Squid","Schooler","Plankton","No Answer","One in a Krillion"];
   const maxShare=Math.max(1,...playerStats.flatMap(player=>categoryNames.map((_,i)=>player.mix[i]/Math.max(1,player.mix[6])*100)));
   const categoryRows=categoryNames.map((category,i)=>{
@@ -67,11 +53,11 @@ x+=`<line class="topic-axis-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/><
   }).join("");
   const colourA=colours[pair[0]]||"#9AAFC4",colourB=colours[pair[1]]||"#9AAFC4";
   const statCard=(player,label,value)=>'<div class="h2h-stat"><small>'+label+'</small><strong style="color:'+(colours[player.name]||"#9AAFC4")+'">'+fmt(value)+'</strong><span>'+fmt(player.answers)+' answers in source snapshot</span></div>';
-  const gameLabel=rounds.length+' comparable '+(rounds.length===1?'game':'games');
+  const gameLabel=roundsCount+' matched November–December '+(roundsCount===1?'game':'games');
   const questionLabel=questionCount+' comparable '+(questionCount===1?'question':'questions');
   const resultBlock=(title,wins,draws,sample)=>'<section class="h2h-result"><div class="h2h-section-heading"><strong>'+title+'</strong><small>'+sample+'</small></div><div class="h2h-result-score"><strong style="color:'+colourA+'">'+wins[0]+'</strong><span>–</span><strong style="color:'+colourB+'">'+wins[1]+'</strong></div><div class="h2h-result-labels"><span>'+esc(pair[0])+'</span><span>'+esc(pair[1])+'</span></div>'+(draws?'<p>'+draws+' tied '+(draws===1?'result':'results')+'</p>':'')+'</section>';
-  const estimateNote='<p class="h2h-data-note">Averages and category mix use the combined historical and tournament record. Game and question results use matched December rounds with complete answer-score records.</p>'+(pair.includes("Neil")?'<p class="h2h-data-note">Neil’s authorised Puzzle #143 estimate is included in his aggregate averages and category mix, but excluded from game and question comparisons because a complete answer-score record is unavailable.</p>':"");
-  $("topic-detail-panel").innerHTML='<div class="h2h-panel"><p class="eyebrow">ALL-RECORD AVERAGES · MATCHED DECEMBER ROUNDS</p><h3 class="topic-detail-title">HEAD TO HEAD</h3><div class="h2h-player-headings"><strong style="color:'+colourA+'">'+esc(pair[0])+'</strong><strong style="color:'+colourB+'">'+esc(pair[1])+'</strong></div><div class="h2h-average-grid">'+statCard(playerStats[0],"AVERAGE POINTS / ANSWER",playerStats[0].avgAnswer)+statCard(playerStats[1],"AVERAGE POINTS / ANSWER",playerStats[1].avgAnswer)+statCard(playerStats[0],"AVERAGE POINTS / GAME",playerStats[0].avgGame)+statCard(playerStats[1],"AVERAGE POINTS / GAME",playerStats[1].avgGame)+'</div><div class="h2h-contests">'+resultBlock("GAME HEAD TO HEAD",gameWins,gameDraws,gameLabel)+resultBlock("QUESTION HEAD TO HEAD",questionWins,questionDraws,questionLabel)+'</div><section class="h2h-category-section"><div class="h2h-section-heading"><strong>ANSWER CATEGORY BREAKDOWN</strong><small>Count · share of each player’s answers</small></div><div class="h2h-category-legend"><span style="color:'+colourA+'">● '+esc(pair[0])+'</span><span style="color:'+colourB+'">● '+esc(pair[1])+'</span></div>'+categoryRows+'</section>'+estimateNote+'</div>';
+  const estimateNote='<p class="h2h-data-note">Averages and category mix use the combined historical and tournament record. Game and question results use same-day matched records from the November historical ledger and December Answer Ledger; each compared game has all seven question scores for both players.</p>'+(pair.includes("Neil")?'<p class="h2h-data-note">Neil’s authorised Puzzle #143 estimate is included in his aggregate averages and category mix, but excluded from game and question comparisons because a complete answer-score record is unavailable.</p>':"");
+  $("topic-detail-panel").innerHTML='<div class="h2h-panel"><p class="eyebrow">ALL-RECORD AVERAGES · MATCHED NOVEMBER + DECEMBER ROUNDS</p><h3 class="topic-detail-title">HEAD TO HEAD</h3><div class="h2h-player-headings"><strong style="color:'+colourA+'">'+esc(pair[0])+'</strong><strong style="color:'+colourB+'">'+esc(pair[1])+'</strong></div><div class="h2h-average-grid">'+statCard(playerStats[0],"AVERAGE POINTS / ANSWER",playerStats[0].avgAnswer)+statCard(playerStats[1],"AVERAGE POINTS / ANSWER",playerStats[1].avgAnswer)+statCard(playerStats[0],"AVERAGE POINTS / GAME",playerStats[0].avgGame)+statCard(playerStats[1],"AVERAGE POINTS / GAME",playerStats[1].avgGame)+'</div><div class="h2h-contests">'+resultBlock("GAME HEAD TO HEAD",gameWins,gameDraws,gameLabel)+resultBlock("QUESTION HEAD TO HEAD",questionWins,questionDraws,questionLabel)+'</div><section class="h2h-category-section"><div class="h2h-section-heading"><strong>ANSWER CATEGORY BREAKDOWN</strong><small>Count · share of each player’s answers</small></div><div class="h2h-category-legend"><span style="color:'+colourA+'">● '+esc(pair[0])+'</span><span style="color:'+colourB+'">● '+esc(pair[1])+'</span></div>'+categoryRows+'</section>'+estimateNote+'</div>';
   return;
  }
  let p=players[0]||null,row=p?(all?null:d.players[p][topic]):(all?null:d.team[topic]),base=p?(all?overall(p):{responses:row[0],points:row[1],average:row[2]}):(all?teamOverall():{responses:row[0],points:row[1],average:row[2]}),m=p?(all?mixAll(p):mixFor(p,topic)):(all?mixAll(null):mixFor(null,topic)),ext=all?topicExtremes(p):null;
