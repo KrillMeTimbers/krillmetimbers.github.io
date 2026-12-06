@@ -240,3 +240,8 @@
 @media(max-width:600px){
  #crew-topic-performance .h2h-stat .h2h-game-word{display:block}
 }
+
+.topic-period-filter{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
+.topic-period-filter button{border:1px solid var(--line,rgba(255,255,255,.18));background:transparent;color:var(--text,#e8e1d2);padding:10px 14px;font:600 10px/1.2 inherit;letter-spacing:.08em;cursor:pointer}
+.topic-period-filter button[aria-pressed="true"]{border-color:var(--gold,#c49b58);background:rgba(196,155,88,.13);color:var(--gold,#d2ad70)}
+@media(max-width:600px){.topic-period-filter{display:grid;grid-template-columns:1fr;gap:6px}.topic-period-filter button{width:100%;text-align:center}}
