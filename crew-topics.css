@@ -32,3 +32,13 @@
 #crew-topic-performance .topic-data-note{margin-top:18px}
 @media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}}
 @media(max-width:600px){#crew-topic-performance{padding:16px}#crew-topic-performance .topic-axis-label{font-size:10px}#crew-topic-performance .topic-detail-panel{padding:14px}#crew-topic-performance .topic-category-row{grid-template-columns:76px minmax(25px,1fr) 20px 38px;gap:6px;font-size:10px}#crew-topic-performance .topic-player-controls button,#crew-topic-performance .topic-axis-controls button{font-size:10px;padding:7px 8px}}
+
+/* Summary topic highlights and compact record count */
+#crew-topic-performance .topic-detail-stats .topic-highlight{padding:12px 13px}
+#crew-topic-performance .topic-detail-stats .topic-highlight strong{display:flex;flex-direction:column;gap:5px;font-size:15px;line-height:1.35}
+#crew-topic-performance .topic-detail-stats .topic-highlight strong b{font-size:12px;font-weight:600}
+#crew-topic-performance .topic-detail-stats .topic-strongest{background:rgba(115,180,128,.13);border-color:rgba(145,205,155,.42)}
+#crew-topic-performance .topic-detail-stats .topic-strongest strong{color:#b8e4bd}
+#crew-topic-performance .topic-detail-stats .topic-weakest{background:rgba(190,100,100,.13);border-color:rgba(220,135,135,.42)}
+#crew-topic-performance .topic-detail-stats .topic-weakest strong{color:#efb4b4}
+#crew-topic-performance .topic-record-count{margin:9px 0 0;text-align:right;color:var(--muted);font-size:10px}
