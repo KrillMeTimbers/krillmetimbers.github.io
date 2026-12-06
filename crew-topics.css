@@ -228,3 +228,5 @@
 
 /* Match emoji alignment and whole-number percentages across all Rivalry Room category charts. */
 #crew-topic-performance .topic-category-emoji{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0}
+
+@media(max-width:600px){#crew-topic-performance .h2h-topic-contests{grid-template-columns:1fr}#crew-topic-performance .h2h-topic-contests .h2h-result{min-height:94px}}
