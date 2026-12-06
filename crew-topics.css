@@ -90,3 +90,14 @@
 #crew-topic-performance .topic-detail-column .topic-player-controls button,
 #crew-topic-performance .topic-detail-column .topic-axis-controls button{flex:0 0 auto;margin:0}
 @media(max-width:900px){#crew-topic-performance .topic-performance-layout{grid-template-columns:1fr}#crew-topic-performance .topic-detail-column{width:100%}}
+
+/* Mobile reading order: chart, player selectors, detail, then topic selectors */
+@media(max-width:900px){
+  #crew-topic-performance .topic-performance-layout{display:flex;flex-direction:column;gap:12px}
+  #crew-topic-performance .topic-radar-column{order:1;width:100%}
+  #crew-topic-performance .topic-detail-column{display:contents}
+  #crew-topic-performance .topic-detail-column .chart-instruction-label{order:2;width:100%;margin:8px 0 0}
+  #crew-topic-performance .topic-detail-column .topic-player-controls{order:3;width:100%}
+  #crew-topic-performance .topic-detail-column .topic-detail-panel{order:4;width:100%}
+  #crew-topic-performance .topic-detail-column .topic-axis-controls{order:5;width:100%}
+}
