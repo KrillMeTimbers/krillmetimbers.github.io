@@ -1221,3 +1221,10 @@ nav a{font-size:10px;letter-spacing:.14em}
 
 /* Dispatch copy matches the ticker score text size, but stays regular weight */
 .ticker-dispatch-text{font:inherit!important;font-weight:400!important;letter-spacing:inherit!important;text-transform:none!important;line-height:inherit!important}
+
+.ticker-krillion-count{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid rgba(214,174,91,.8);color:#f2c96f;background:linear-gradient(90deg,rgba(185,135,42,.16),rgba(255,221,135,.08),rgba(185,135,42,.16));box-shadow:0 0 9px rgba(218,173,77,.32),inset 0 0 8px rgba(218,173,77,.12);text-shadow:0 0 7px rgba(255,211,112,.65);animation:krillionGoldPulse 2.4s ease-in-out infinite}
+.ticker-krillion-count-number{font-size:15px;font-weight:800;letter-spacing:.04em;color:#ffe19a}
+.ticker-krillion-count-copy{font-size:8px;font-weight:800;letter-spacing:.1em;color:#f0c66e}
+@keyframes krillionGoldPulse{0%,100%{box-shadow:0 0 7px rgba(218,173,77,.25),inset 0 0 7px rgba(218,173,77,.1)}50%{box-shadow:0 0 17px rgba(255,203,91,.62),inset 0 0 12px rgba(255,220,145,.2)}}
+@media(max-width:650px){.ticker-krillion-count{gap:4px;padding:2px 6px}.ticker-krillion-count-number{font-size:13px}.ticker-krillion-count-copy{font-size:7px;letter-spacing:.06em}}
+@media(prefers-reduced-motion:reduce){.ticker-krillion-count{animation:none}}
