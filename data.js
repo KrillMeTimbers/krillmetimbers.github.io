@@ -1,6 +1,7 @@
 /* Public, curated championship data only. Never add surnames, contact details, chat exports or private message text. */
 window.KRILL_DATA = {
   tournament: { start:"2026-12-01", end:"2026-12-31", days:31, status:"live" },
+  oneInAKrillionLast:{date:"2026-11-10",player:"Ant"},
   forecastMeta: { dataThroughPuzzle:138, startingFormWindow:5, startingFormNeilWindow:5, simulationCount:500000, randomSeed:42, pooledSD:65.16, variancePrior:5 },
   playerColours:{James:"#9AAFC4",Jon:"#6CA8D9",Sammy:"#68B99B",Ben:"#C58CCB",Ali:"#D98779",Neil:"#86A9A0",Ant:"#B5A0E0"},
   players:[
