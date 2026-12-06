@@ -19,7 +19,7 @@
   const players=arr=>arr.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+colour(p)+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>');
   const items=[];
   if(championship.length)items.push('<span class="ticker-kicker">CHAMPIONSHIP ORDER</span>'+players(championship));
-  if(podium.length)items.push('<span class="ticker-kicker">PUZZLE #'+fmt(latest.puzzle)+' PODIUM</span>'+players(podium));
+  if(podium.length)items.push('<span class="ticker-kicker">#'+fmt(latest.puzzle)+' PODIUM</span>'+players(podium));
   const titleTotals={};
   days.forEach(day=>(day.scores||[]).forEach(p=>{
    const t=titleTotals[p.name]||(titleTotals[p.name]={squids:0,deepCuts:0});
