@@ -666,10 +666,12 @@ if($("historical-positioning")){
 
  // Answer Vault archive navigation and personal records are derived from the curated
  // puzzle records, so the lists refresh automatically whenever a verified round is added.
+ const expectedVaultPlayers=(D.players||[]).map(player=>player.name).sort().join("|");
  const validVaultRounds=[...vault].filter(q=>
-  Number.isFinite(Number(q.puzzle))&&Number(q.puzzle)>0&&
+  Number.isInteger(Number(q.puzzle))&&Number(q.puzzle)>0&&
   Array.isArray(q.scores)&&q.scores.length===7&&
-  q.scores.every(score=>score&&score.name&&Number.isFinite(Number(score.total)))
+  q.scores.map(score=>score?.name).sort().join("|")===expectedVaultPlayers&&
+  q.scores.every(score=>score&&Number.isFinite(Number(score.total)))
  ).sort((a,b)=>Number(b.puzzle)-Number(a.puzzle));
  const archiveLink=(q)=>'<a href="puzzle-'+fmt(q.puzzle)+'.html"><strong>Puzzle #'+fmt(q.puzzle)+'</strong><span>'+esc(q.date||"Date not recorded")+' ↗</span></a>';
  const recentLinks=$("vault-recent-links");
