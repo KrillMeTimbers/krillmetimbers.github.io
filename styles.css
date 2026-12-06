@@ -1275,3 +1275,16 @@ nav a{font-size:10px;letter-spacing:.14em}
   .page-hero>div:first-child>p:not(.eyebrow){font-size:12px!important;line-height:1.6!important}
   .page-hero .back-link{font-size:9px!important}
 }
+
+/* Answer Vault archive ledger: recent links and automatically calculated crew records. */
+.vault-full-archive-cta{margin-top:18px}
+.vault-full-archive-cta a{display:inline-block;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.14em;text-decoration:none;border-bottom:1px solid rgba(183,154,98,.45);padding-bottom:5px}
+.vault-full-archive-cta a:hover{color:var(--cream);border-color:var(--gold)}
+.vault-personal-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
+.vault-personal-record{min-width:0;padding:12px;background:#0f2029;border:1px solid var(--line)}
+.vault-personal-record h3{font:600 15px Cinzel;margin:0 0 10px}
+.vault-personal-result{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 0;border-top:1px solid var(--line)}
+.vault-personal-result span{grid-column:1/-1;color:var(--gold);font-size:7px;font-weight:700;letter-spacing:.14em}
+.vault-personal-result a{font-size:10px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.vault-personal-result strong{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.vault-personal-records{grid-template-columns:1fr}.vault-personal-record{padding:13px}.vault-personal-record h3{font-size:16px}.vault-personal-result a,.vault-personal-result strong{font-size:11px}}
