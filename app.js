@@ -150,7 +150,7 @@ if($("historical-positioning")){
   button.addEventListener("click",()=>{
    const tab=button.dataset.crewTab;
    document.querySelectorAll("[data-crew-tab]").forEach(b=>{const active=b===button;b.classList.toggle("is-active",active);b.setAttribute("aria-selected",String(active));});
-   document.querySelectorAll(".crew-tab-panel").forEach(panel=>{const active=panel.id===(tab==="historical"?"historical-crew-panel":"tournament-crew-panel");panel.hidden=!active;panel.classList.toggle("is-active",active);});
+   document.querySelectorAll(".crew-tab-panel").forEach(panel=>{const active=panel.id===(tab==="historical"?"historical-crew-panel":tab==="topics"?"crew-topic-panel":"tournament-crew-panel");panel.hidden=!active;panel.classList.toggle("is-active",active);});
   });
  });
  function renderTournamentCrew(){
