@@ -600,9 +600,7 @@ if($("historical-positioning")){
     const recordNote=q.answerStatusNote||(q.type==="final-pre-tournament-round"?"This is the final November historical round, not a December tournament day.":"Puzzle questions, daily scores and available category indicators.");
     return '<section class="archive-round" id="game-'+esc(q.puzzle)+'"><div class="vault-round-heading"><div><p class="eyebrow">'+(q.type==="final-pre-tournament-round"?"FINAL PRE-TOURNAMENT ROUND":"DAILY ANSWER RECORD")+' · '+esc(q.date)+'</p><h2>PUZZLE #'+esc(q.puzzle)+'</h2></div></div><p class="method-note">'+esc(recordNote)+'</p>'+topicNote+scoreChart+'<div class="vault-view-switch" role="group" aria-label="Choose answer summary view"><button type="button" class="vault-view-button is-active" data-vault-view="flow" aria-pressed="true">DETAILED DIVE</button><button type="button" class="vault-view-button" data-vault-view="questions" aria-pressed="false">BY QUESTION</button><button type="button" class="vault-view-button" data-vault-view="players" aria-pressed="false">BY PLAYER</button></div><div class="vault-view-panel" data-vault-panel="questions" hidden><div class="vault-question-grid">'+qs+'</div></div><div class="vault-view-panel" data-vault-panel="players" hidden><div class="vault-player-game-grid">'+playerViews+'</div></div><div class="vault-view-panel is-active" data-vault-panel="flow">'+answerFlow+'</div>'+researchHtml+'</section>';
    };
-   const older=ordered.filter(item=>Number(item.puzzle)!==Number(latest.puzzle));
-   const archiveLinks=selectedPuzzle?"":older.length?'<section class="vault-archive-index"><p class="eyebrow">PREVIOUS ROUNDS</p><h2>THE ARCHIVE</h2><div class="vault-archive-links">'+older.map(q=>'<a href="puzzle-'+esc(q.puzzle)+'.html"><strong>Puzzle #'+esc(q.puzzle)+'</strong><span>'+esc(q.date)+' ↗</span></a>').join("")+'</div></section>':'<p class="vault-archive-coming">Earlier rounds will appear here as their individual archive pages are added.</p>';
-   box.outerHTML=roundHtml(latest)+archiveLinks;
+   box.outerHTML=roundHtml(latest);
    document.querySelectorAll(".archive-round").forEach(round=>{
     const buttons=round.querySelectorAll("[data-vault-view]");
     const flow=round.querySelector(".vault-answer-flow");
@@ -664,6 +662,39 @@ if($("historical-positioning")){
     }));
    });
   }
+ }
+
+ // Answer Vault archive navigation and personal records are derived from the curated
+ // puzzle records, so the lists refresh automatically whenever a verified round is added.
+ const validVaultRounds=[...vault].filter(q=>
+  Number.isFinite(Number(q.puzzle))&&Number(q.puzzle)>0&&
+  Array.isArray(q.scores)&&q.scores.length===7&&
+  q.scores.every(score=>score&&score.name&&Number.isFinite(Number(score.total)))
+ ).sort((a,b)=>Number(b.puzzle)-Number(a.puzzle));
+ const archiveLink=(q)=>'<a href="puzzle-'+fmt(q.puzzle)+'.html"><strong>Puzzle #'+fmt(q.puzzle)+'</strong><span>'+esc(q.date||"Date not recorded")+' ↗</span></a>';
+ const recentLinks=$("vault-recent-links");
+ if(recentLinks){
+  const recent=validVaultRounds.slice(0,5);
+  recentLinks.innerHTML=recent.length?'<div class="vault-archive-links">'+recent.map(archiveLink).join("")+'</div>':'<p class="method-note">No complete archived rounds are available yet.</p>';
+ }
+ const personalRecords=$("vault-personal-records");
+ if(personalRecords){
+  const names=(D.players||[]).map(p=>p.name);
+  personalRecords.innerHTML=names.map(name=>{
+   const records=validVaultRounds.map(round=>{
+    const score=(round.scores||[]).find(row=>row.name===name);
+    return score?{round,total:Number(score.total)}:null;
+   }).filter(Boolean);
+   if(!records.length)return '<article class="vault-personal-record"><h3>'+esc(name)+'</h3><p class="method-note">No complete round records available.</p></article>';
+   const best=[...records].sort((a,b)=>b.total-a.total||Number(b.round.puzzle)-Number(a.round.puzzle))[0];
+   const worst=[...records].sort((a,b)=>a.total-b.total||Number(b.round.puzzle)-Number(a.round.puzzle))[0];
+   const recordLink=(label,record)=>'<div class="vault-personal-result"><span>'+label+'</span><a href="puzzle-'+fmt(record.round.puzzle)+'.html">#'+fmt(record.round.puzzle)+' · '+esc(record.round.date||"Date not recorded")+'</a><strong>'+fmt(record.total)+' pts</strong></div>';
+   return '<article class="vault-personal-record"><h3 style="color:'+(D.playerColours?.[name]||"var(--cream)")+'">'+esc(name)+'</h3>'+recordLink("BEST ROUND",best)+recordLink("LOWEST ROUND",worst)+'</article>';
+  }).join("");
+ }
+ const fullArchive=$("vault-full-archive-list");
+ if(fullArchive){
+  fullArchive.innerHTML=validVaultRounds.length?'<div class="vault-archive-links">'+validVaultRounds.map(archiveLink).join("")+'</div>':'<p class="method-note">No complete archived rounds are available yet.</p>';
  }
  if($("ship-log")&&D.shipLog?.length){
   $("ship-log").className="ship-log";
