@@ -286,7 +286,7 @@ td{font-size:13px}
 
 
 /* Answer Vault: compact, ranked answer cards that fit desktop and mobile widths. */
-.vault-round-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:28px 0 8px}
+.vault-round-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 8px}
 .vault-round-heading h2{margin:0;font:600 clamp(25px,3vw,34px) Cinzel}
 .vault-round-count{font-size:10px;letter-spacing:.12em;color:var(--gold);white-space:nowrap}
 .vault-scoreboard{margin:20px 0}
@@ -1321,3 +1321,6 @@ nav a{font-size:10px;letter-spacing:.14em}
 @media(max-width:650px){
  .ship-ticker .ticker-track{animation-duration:67.9s}
 }
+
+/* Tighten the transition from the Answer Vault masthead to each archived puzzle. */
+body[data-vault-puzzle] .content-section{padding-top:22px}
