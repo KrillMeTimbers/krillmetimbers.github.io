@@ -1310,7 +1310,8 @@ nav a{font-size:10px;letter-spacing:.14em}
 .vault-puzzle-nav-link:hover,.vault-puzzle-nav-link:focus-visible{background:rgba(183,154,98,.12);border-color:var(--gold);color:var(--cream)}
 .vault-nav-mobile{display:none}
 @media(max-width:650px){
- .vault-round-heading{align-items:center;gap:10px;flex-wrap:wrap}
+ .vault-round-heading{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ .vault-puzzle-navigation{margin-left:auto}
  .vault-puzzle-navigation{gap:6px}
  .vault-puzzle-nav-link{min-height:30px;padding:6px 9px;font-size:8px;letter-spacing:.06em}
  .vault-nav-desktop{display:none}
