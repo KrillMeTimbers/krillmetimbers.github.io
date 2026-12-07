@@ -1308,6 +1308,8 @@ nav a{font-size:10px;letter-spacing:.14em}
 .vault-puzzle-navigation{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;min-height:34px;flex:0 0 auto}
 .vault-puzzle-nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 12px;border:1px solid rgba(183,154,98,.45);background:rgba(17,36,46,.72);color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.1em;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
 .vault-puzzle-nav-link:hover,.vault-puzzle-nav-link:focus-visible{background:rgba(183,154,98,.12);border-color:var(--gold);color:var(--cream)}
+.vault-puzzle-nav-link.is-disabled{color:rgba(183,190,194,.38);border-color:rgba(150,165,172,.18);background:rgba(17,36,46,.32);opacity:.58;cursor:not-allowed;pointer-events:none}
+.vault-puzzle-nav-link.is-disabled:hover,.vault-puzzle-nav-link.is-disabled:focus-visible{color:rgba(183,190,194,.38);border-color:rgba(150,165,172,.18);background:rgba(17,36,46,.32)}
 .vault-nav-mobile{display:none}
 @media(max-width:650px){
  .vault-round-heading{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
