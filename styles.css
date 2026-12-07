@@ -1305,14 +1305,16 @@ nav a{font-size:10px;letter-spacing:.14em}
 }
 
 /* Answer Vault adjacent-puzzle navigation. */
-.vault-puzzle-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px;min-height:38px}
-.vault-puzzle-nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 13px;border:1px solid rgba(183,154,98,.45);background:rgba(17,36,46,.72);color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.12em;text-decoration:none;transition:background .2s,border-color .2s,color .2s}
+.vault-puzzle-navigation{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;min-height:34px;flex:0 0 auto}
+.vault-puzzle-nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 12px;border:1px solid rgba(183,154,98,.45);background:rgba(17,36,46,.72);color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.1em;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
 .vault-puzzle-nav-link:hover,.vault-puzzle-nav-link:focus-visible{background:rgba(183,154,98,.12);border-color:var(--gold);color:var(--cream)}
-.vault-puzzle-nav-next:only-child{margin-right:auto}
-.vault-puzzle-nav-previous:only-child{margin-left:auto}
+.vault-nav-mobile{display:none}
 @media(max-width:650px){
- .vault-puzzle-navigation{gap:8px;margin-bottom:18px;min-height:34px}
- .vault-puzzle-nav-link{min-height:32px;padding:7px 9px;font-size:8px;letter-spacing:.08em}
+ .vault-round-heading{align-items:center;gap:10px;flex-wrap:wrap}
+ .vault-puzzle-navigation{gap:6px}
+ .vault-puzzle-nav-link{min-height:30px;padding:6px 9px;font-size:8px;letter-spacing:.06em}
+ .vault-nav-desktop{display:none}
+ .vault-nav-mobile{display:inline}
 }
 
 /* Slightly quicker Ship's Telegraph on mobile only. */
