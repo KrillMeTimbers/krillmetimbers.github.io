@@ -418,7 +418,7 @@ if($("historical-positioning")){
  function drawDaily(day,ps){
   const target=$("daily-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
-  const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🃏","No Answer":"⬛"};
+  const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🤡","No Answer":"⬛"};
   const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
   const emojiFor=answer=>{
    const category=normalise(answer.category),points=Number(answer.points??answer.score);
@@ -559,7 +559,7 @@ if($("historical-positioning")){
  if(vault.length){
   const box=document.querySelector(".vault-empty");
   if(box){
-   const categoryEmoji={ "One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🃏","No Answer":"⬛" };
+   const categoryEmoji={ "One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🤡","No Answer":"⬛" };
    const shortQuestions={1:"Country ending in -ia",2:"Bone or joint",3:"Laundry product",4:"Pet supply",5:"Cosmetic procedure",6:"Musical-instrument part",7:"Weather forecast"};
    const ordered=[...vault].sort((x,y)=>Number(y.puzzle)-Number(x.puzzle));
    const selectedPuzzle=Number(document.body.dataset.vaultPuzzle||0);
@@ -586,6 +586,7 @@ if($("historical-positioning")){
     }).join("");
     const flowCategories=[
      {name:"No Answer",emoji:"⬛",y:340},
+     {name:"Too Clever",emoji:"🤡",y:312},
      {name:"Plankton",emoji:"🫧",y:285},
      {name:"Schooler",emoji:"🐟",y:230},
      {name:"Squid",emoji:"🦑",y:175},
@@ -600,7 +601,7 @@ if($("historical-positioning")){
      const colour=D.playerColours?.[score.name]||"#9AAFC4";
      const points=q.questions.map(item=>({item,answer:item.answers.find(a=>a.name===score.name)})).filter(p=>p.answer);
      const path=points.map((p,i)=>(i?"L":"M")+flowX(p.item.number).toFixed(1)+","+flowY(p.answer.category)).join(" ");
-     const markers=points.map(({item,answer})=>'<circle class="vault-flow-point" tabindex="0" role="button" aria-label="'+esc(score.name)+', question '+fmt(item.number)+', '+esc(answer.category)+', '+fmt(answer.points)+' points. Select for answer details." data-player="'+esc(score.name)+'" data-question="'+esc(item.number)+'" cx="'+flowX(item.number)+'" cy="'+flowY(answer.category)+'" r="5.5" fill="'+colour+'" stroke="#10212A" stroke-width="1.2"><title>'+esc(score.name)+' · Q'+fmt(item.number)+' · '+esc(answer.category)+' · '+fmt(answer.points)+' pts</title></circle>').join("");
+     const markers=points.map(({item,answer})=>'<g><circle class="vault-flow-point" tabindex="0" role="button" aria-label="'+esc(score.name)+', question '+fmt(item.number)+', '+esc(answer.category)+', '+fmt(answer.points)+' points. Select for answer details." data-player="'+esc(score.name)+'" data-question="'+esc(item.number)+'" cx="'+flowX(item.number)+'" cy="'+flowY(answer.category)+'" r="5.5" fill="'+colour+'" stroke="#10212A" stroke-width="1.2"><title>'+esc(score.name)+' · Q'+fmt(item.number)+' · '+esc(answer.category)+' · '+fmt(answer.points)+' pts</title></circle>'+(answer.category==="Too Clever"||Number(answer.points)===15?'<text x="'+(flowX(item.number)+10)+'" y="'+(flowY(answer.category)-8)+'" font-size="18" aria-label="Too Clever">🤡</text>':'')+'</g>').join("");
      return '<g class="vault-flow-player" data-player-group="'+esc(score.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>'+markers+'</g>';
     }).join("");
     const flowLegend=q.scores.map(score=>{const colour=D.playerColours?.[score.name]||"#9AAFC4";return '<button type="button" class="vault-flow-legend-button" data-player-filter="'+esc(score.name)+'" aria-pressed="false"><span style="background:'+colour+'"></span>'+esc(score.name)+'</button>';}).join("");
@@ -657,7 +658,7 @@ if($("historical-positioning")){
        group.classList.toggle("is-highlighted",active);
        group.style.opacity=active?"1":".10";
       });
-      const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
+      const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🤡","No Answer":"⬛"};
       const rows=latest.questions.map(item=>{
        const answer=item.answers.find(entry=>entry.name===name);
        if(!answer)return "";
