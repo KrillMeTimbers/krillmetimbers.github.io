@@ -189,6 +189,7 @@ if($("historical-positioning")){
    const category=normalise(answer.category);
    if(category.includes("oneinakrillion")||Number(answer.points??answer.score)===100)return "oneInAKrillion";
    if(category.includes("deepcut")||Number(answer.points??answer.score)===85)return "deepCuts";
+   if(category.includes("tooclever")||Number(answer.points??answer.score)===15)return "tooClever";
    if(category==="squid"||Number(answer.points??answer.score)===60)return "squids";
    if(category==="schooler"||Number(answer.points??answer.score)===30)return "schoolers";
    if(category==="plankton"||Number(answer.points??answer.score)===10)return "plankton";
@@ -208,9 +209,9 @@ if($("historical-positioning")){
    const best=games.length?games.reduce((x,y)=>y.total>x.total?y:x):null;
    const worst=games.length?games.reduce((x,y)=>y.total<x.total?y:x):null;
    const allAnswers=games.flatMap(game=>(game.score.answers||[]).map(answer=>({...answer,puzzle:game.day.puzzle??game.day.day,question:answer.question||answer.prompt||"",answer:answer.answer||answer.text||answer.response||"",points:Number(answer.points??answer.score??0)})));
-   const counts={deepCuts:0,squids:0,schoolers:0,plankton:0,noAnswers:0,oneInAKrillion:0};
+   const counts={deepCuts:0,squids:0,schoolers:0,plankton:0,tooClever:0,noAnswers:0,oneInAKrillion:0};
    allAnswers.forEach(answer=>{const key=classify(answer);if(Object.prototype.hasOwnProperty.call(counts,key))counts[key]++;});
-   const answerSlots=allAnswers.length,standardSlots=counts.deepCuts+counts.squids+counts.schoolers+counts.plankton+counts.noAnswers;
+   const answerSlots=allAnswers.length,standardSlots=counts.deepCuts+counts.squids+counts.schoolers+counts.plankton+counts.tooClever+counts.noAnswers;
    const answerMean=answerSlots?allAnswers.reduce((sum,answer)=>sum+answer.points,0)/answerSlots:null;
    const rate=count=>standardSlots?count/standardSlots*100:null;
    const recent=totals.slice(-5),lastFive=recent.length?recent.reduce((sum,value)=>sum+value,0)/recent.length:null;
@@ -228,7 +229,7 @@ if($("historical-positioning")){
     detail("Score SD",show(sd))+detail("Points / answer",show(answerMean))+
     detail("Deep Cuts",show(answerSlots?counts.deepCuts:null))+detail("Deep Cut rate",counts.deepCuts+counts.squids+counts.schoolers+counts.plankton+counts.noAnswers?fmt(rate(counts.deepCuts))+"%":"—")+
     detail("Squids",show(answerSlots?counts.squids:null))+detail("Schoolers",show(answerSlots?counts.schoolers:null))+
-    detail("Plankton",show(answerSlots?counts.plankton:null))+detail("No Answers",show(answerSlots?counts.noAnswers:null))+
+    detail("Plankton",show(answerSlots?counts.plankton:null))+detail("Too Clever",show(answerSlots?counts.tooClever:null))+detail("No Answers",show(answerSlots?counts.noAnswers:null))+
     detail("No Answer rate",standardSlots?fmt(rate(counts.noAnswers))+"%":"—")+
     detail("One in a Krillion",show(answerSlots?counts.oneInAKrillion:null))+
     detail("Latest five avg.",lastFive===null?"—":fmt(lastFive)+" <small>("+recent.length+" games)</small>")+
@@ -236,16 +237,16 @@ if($("historical-positioning")){
    const empty=!games.length;
    return {name:player.name,index,total,average,best:best?best.total:null,worst:worst?worst.total:null,median,sd,answerMean,
     deepCuts:counts.deepCuts,deepCutRate:rate(counts.deepCuts),squids:counts.squids,squidRate:rate(counts.squids),
-    schoolers:counts.schoolers,plankton:counts.plankton,noAnswers:counts.noAnswers,noAnswerRate:rate(counts.noAnswers),
+    schoolers:counts.schoolers,plankton:counts.plankton,tooClever:counts.tooClever,noAnswers:counts.noAnswers,noAnswerRate:rate(counts.noAnswers),
     oneInAKrillion:counts.oneInAKrillion,lastFive,games:games.length,answers:answerSlots,
     html:'<article class="crew-card tournament-crew-card'+(empty?' is-awaiting-results':'')+'"><span class="crew-index">CREW MEMBER 0'+(index+1)+' · DECEMBER CAMPAIGN</span><h3 style="color:'+(D.playerColours?.[player.name]||"var(--cream)")+'">'+esc(player.name)+'</h3><div class="crew-stats"><div class="crew-stat"><small>Tournament total</small><b>'+show(games.length?total:null)+'</b></div><div class="crew-stat"><small>Average / game</small><b>'+show(average)+'</b></div><div class="crew-stat"><small>Games recorded</small><b>'+games.length+'</b></div><div class="crew-stat"><small>Answers logged</small><b>'+show(answerSlots||null)+'</b></div></div>'+metricsHtml+'<p class="profile-context">'+(empty?'Ready for the first verified December result. This profile will populate automatically as tournament data is added.':'“Most unique answer” means the largest points lead over the best recorded answer to the same question from another competitor. It appears only when comparable answer records exist.')+'</p></article>'};
   });
   target.innerHTML=rows.map(row=>row.html).join("");
   const mixTarget=$("tournament-answer-mix");
   if(mixTarget){
-   const totals=rows.reduce((sum,row)=>{sum.deepCuts+=row.deepCuts;sum.squids+=row.squids;sum.schoolers+=row.schoolers;sum.plankton+=row.plankton;sum.noAnswers+=row.noAnswers;sum.oneInAKrillion+=row.oneInAKrillion;return sum;},{deepCuts:0,squids:0,schoolers:0,plankton:0,noAnswers:0,oneInAKrillion:0});
+   const totals=rows.reduce((sum,row)=>{sum.deepCuts+=row.deepCuts;sum.squids+=row.squids;sum.schoolers+=row.schoolers;sum.plankton+=row.plankton;sum.tooClever+=row.tooClever;sum.noAnswers+=row.noAnswers;sum.oneInAKrillion+=row.oneInAKrillion;return sum;},{deepCuts:0,squids:0,schoolers:0,plankton:0,tooClever:0,noAnswers:0,oneInAKrillion:0});
    const standard=totals.deepCuts+totals.squids+totals.schoolers+totals.plankton+totals.noAnswers;
-   const categories=[["Deep Cut",totals.deepCuts,"#C45B12"],["Squid",totals.squids,"#C66BC4"],["Schooler",totals.schoolers,"#55A8DB"],["Plankton",totals.plankton,"#A9A1D8"],["No Answer",totals.noAnswers,"#78838C"]];
+   const categories=[["Deep Cut",totals.deepCuts,"#C45B12"],["Squid",totals.squids,"#C66BC4"],["Schooler",totals.schoolers,"#55A8DB"],["Plankton",totals.plankton,"#A9A1D8"],["Too Clever",totals.tooClever,"#9A8B65"],["No Answer",totals.noAnswers,"#78838C"]];
    mixTarget.innerHTML='<article class="chart-panel"><p class="eyebrow">THE FLEET IN NUMBERS · DECEMBER</p><h2>TOURNAMENT ANSWER MIX</h2><p class="method-note">'+(tournamentWindow==="recent"?"Across the latest five recorded tournament days.":"Across all recorded tournament days.")+' '+standard+' standard-category answer opportunities. One in a Krillion is shown separately as a 100-point achievement.</p><div class="tournament-answer-mix">'+categories.map(([label,count,colour])=>{const pct=standard?count/standard*100:0;return '<div class="category-mix-row"><span>'+label+'</span><div class="prob-track"><div class="prob-fill" style="width:'+pct+'%;background:'+colour+'"></div></div><b>'+count+' · '+Math.round(pct)+'%</b></div>';}).join("")+'</div><div class="tournament-krillion-total"><span>🌟 One in a Krillion</span><b>'+totals.oneInAKrillion+' recorded</b></div></article>';
   }
   const control=$("tournament-ranking-control"),chart=$("tournament-ranking-table");
@@ -417,12 +418,13 @@ if($("historical-positioning")){
  function drawDaily(day,ps){
   const target=$("daily-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
-  const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛"};
+  const emojis={"One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🃏","No Answer":"⬛"};
   const normalise=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
   const emojiFor=answer=>{
    const category=normalise(answer.category),points=Number(answer.points??answer.score);
    if(category.includes("oneinakrillion")||points===100)return emojis["One in a Krillion"];
    if(category.includes("deepcut")||points===85)return emojis["Deep Cut"];
+   if(category.includes("tooclever")||points===15)return emojis["Too Clever"];
    if(category==="squid"||points===60)return emojis.Squid;
    if(category==="schooler"||points===30)return emojis.Schooler;
    if(category==="plankton"||points===10)return emojis.Plankton;
@@ -501,6 +503,7 @@ if($("historical-positioning")){
    const points=Number(answer.points??answer.score);
    if(category.includes("oneinakrillion")||points===100)return "oneInAKrillion";
    if(category.includes("deepcut")||points===85)return "deepCuts";
+   if(category.includes("tooclever")||points===15)return "tooClever";
    if(category==="squid"||points===60)return "squids";
    if(category==="schooler"||points===30)return "schoolers";
    if(category==="plankton"||points===10)return "plankton";
@@ -520,7 +523,7 @@ if($("historical-positioning")){
     const median=sorted.length?(sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2):null;
     const average=scores.length?total/scores.length:null;
     const sd=scores.length>1?Math.sqrt(scores.reduce((sum,value)=>sum+(value-average)**2,0)/(scores.length-1)):null;
-    const counts={deepCuts:0,squids:0,schoolers:0,plankton:0,noAnswers:0,oneInAKrillion:0};
+    const counts={deepCuts:0,squids:0,schoolers:0,plankton:0,tooClever:0,noAnswers:0,oneInAKrillion:0};
     const answers=games.flatMap(game=>game.score.answers||[]);
     answers.forEach(answer=>{const key=classify(answer);if(key)counts[key]++;});
     const standard=counts.deepCuts+counts.squids+counts.schoolers+counts.plankton+counts.noAnswers;
@@ -556,7 +559,7 @@ if($("historical-positioning")){
  if(vault.length){
   const box=document.querySelector(".vault-empty");
   if(box){
-   const categoryEmoji={ "One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","No Answer":"⬛" };
+   const categoryEmoji={ "One in a Krillion":"🌟","Deep Cut":"🏮","Squid":"🦑","Schooler":"🐟","Plankton":"🫧","Too Clever":"🃏","No Answer":"⬛" };
    const shortQuestions={1:"Country ending in -ia",2:"Bone or joint",3:"Laundry product",4:"Pet supply",5:"Cosmetic procedure",6:"Musical-instrument part",7:"Weather forecast"};
    const ordered=[...vault].sort((x,y)=>Number(y.puzzle)-Number(x.puzzle));
    const selectedPuzzle=Number(document.body.dataset.vaultPuzzle||0);
