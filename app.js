@@ -330,6 +330,22 @@ if($("historical-positioning")){
   return {day,round,rows:predictedOrder(result)};
  });
 }
+ function bindTwoPlayerComparison(buttons,all,key,render){
+ let selected=[];
+ const update=()=>{
+  buttons.forEach(button=>button.setAttribute("aria-pressed",String(selected.includes(button.dataset[key]))));
+  all?.setAttribute("aria-pressed",String(!selected.length));
+  render(selected);
+ };
+ all?.addEventListener("click",()=>{selected=[];update();});
+ buttons.forEach(button=>button.addEventListener("click",()=>{
+  const name=button.dataset[key];
+  if(selected.includes(name))selected=selected.filter(p=>p!==name);
+  else selected=[...selected,name].slice(-2);
+  update();
+ }));
+ update();
+}
  function renderFinishingForecast(current){
  const grid=$("forecast-grid");
  if(!grid)return;
@@ -359,19 +375,16 @@ if($("historical-positioning")){
   const points=history.map((h,i)=>({h,i,p:h.rows.find(r=>r.name===p.name)}));
   return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="5.5" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
  }).join("");
- const probabilityLabels=players.map(p=>`<g class="forecast-probability-labels" data-forecast-labels="${esc(p.name)}" aria-hidden="true" style="display:none">${history.map((h,i)=>{const row=h.rows.find(r=>r.name===p.name);return `<text class="forecast-marker-probability" x="${x(i)}" y="${y(row.place)-12}" text-anchor="middle">${pct(row.exactProbability)}</text>`;}).join("")}</g>`).join("");
+ const probabilityLabels=players.map(p=>`<g class="forecast-probability-labels" data-forecast-labels="${esc(p.name)}" aria-hidden="true" style="display:none">${history.map((h,i)=>{const row=h.rows.find(r=>r.name===p.name);return `<text class="forecast-marker-probability" x="${x(i)}" y="${y(row.place)-11}" text-anchor="middle" style="fill:${colour(p.name)}">${pct(row.exactProbability)}</text>`;}).join("")}</g>`).join("");
  const legend=players.map(p=>`<button type="button" class="vault-flow-legend-button" data-forecast-filter="${esc(p.name)}" aria-pressed="false"><span style="background:${colour(p.name)}"></span>${esc(p.name)}</button>`).join("");
- const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg><p class="forecast-point-detail" aria-live="polite">Select a point for its forecast probability.</p><p class="chart-instruction-label">Select a player to highlight their line and show each exact finishing probability.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Reconstructed using only results available after each game, with the same Final Tide model and seed. The latest point matches the table.</p>`;
+ const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg><p class="forecast-point-detail" aria-live="polite">Select a point for its forecast probability.</p><p class="chart-instruction-label">Select up to two players to compare their forecasts. Selecting a third replaces the first.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Reconstructed using only results available after each game, with the same Final Tide model and seed. The latest point matches the table.</p>`;
  grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","The model’s current projected championship order, with the probability of finishing in that exact place.",table)+shell("forecast-progression","FORECAST PROGRESSION","How the predicted finishing order has shifted over the last five completed games.",chart));
  const target=$("forecast-progression"),groups=target.querySelectorAll("[data-forecast-player]"),labelGroups=target.querySelectorAll("[data-forecast-labels]"),buttons=target.querySelectorAll("[data-forecast-filter]"),all=target.querySelector("[data-forecast-all]"),detail=target.querySelector(".forecast-point-detail");
- const filter=name=>{
-  groups.forEach(g=>{const active=g.dataset.forecastPlayer===name;g.style.opacity=!name||active?"1":".15";g.querySelector("polyline").style.strokeWidth=active?"5":"3";g.querySelectorAll("circle").forEach(c=>c.setAttribute("tabindex",!name||active?"0":"-1"));});
-  labelGroups.forEach(g=>{g.style.display=g.dataset.forecastLabels===name?"":"none";});
-  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.forecastFilter===name)));
-  all.setAttribute("aria-pressed",String(!name));
- };
- all.addEventListener("click",()=>filter(null));
- buttons.forEach(b=>b.addEventListener("click",()=>filter(b.getAttribute("aria-pressed")==="true"?null:b.dataset.forecastFilter)));
+ bindTwoPlayerComparison(buttons,all,"forecastFilter",selected=>{
+  groups.forEach(g=>{const active=selected.includes(g.dataset.forecastPlayer);g.style.opacity=!selected.length||active?"1":".15";g.querySelector("polyline").style.strokeWidth=active?"4":"3";g.querySelectorAll("circle").forEach(c=>c.setAttribute("tabindex",!selected.length||active?"0":"-1"));});
+  labelGroups.forEach(g=>{g.style.display=selected.includes(g.dataset.forecastLabels)?"":"none";});
+  detail.textContent=selected.length?(selected.length===2?"Comparing: ":"Highlighted: ")+selected.join(" & ")+". Select a marker for details.":"Select a point for its forecast probability.";
+ });
  target.querySelectorAll(".forecast-point").forEach(point=>{
   const show=()=>{detail.textContent=point.dataset.pointLabel;};
   ["mouseenter","focus","click"].forEach(e=>point.addEventListener(e,show));
@@ -542,11 +555,11 @@ if($("historical-positioning")){
    return '<g class="recent-form-player" data-recent-player="'+esc(player.name)+'"><path d="'+path+'" fill="none" stroke="'+colour+'" stroke-width="'+(mobile?3.5:2.7)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>'+dots+'</g>';
   }).join("");
   const legend=ps.map(player=>'<button type="button" class="vault-flow-legend-button recent-form-filter" data-recent-filter="'+esc(player.name)+'" aria-pressed="false"><span style="background:'+(D.playerColours?.[player.name]||"#9AAFC4")+'"></span>'+esc(player.name)+'</button>').join("");
-  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="chart-instruction-label">Click on a player to highlight them.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div>';
+  target.innerHTML='<div class="recent-form-chart-wrap"><svg class="recent-form-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Recent form: championship round numbers and game numbers on the horizontal axis, scores on the vertical axis">'+scoreTicks+roundTicks+series+'<text x="16" y="'+((T+H-B)/2)+'" text-anchor="middle" transform="rotate(-90 16 '+((T+H-B)/2)+')">SCORE (POINTS)</text></svg></div><p class="chart-instruction-label">Select up to two players to compare recent form. Selecting a third replaces the first.</p><div class="vault-flow-legend recent-form-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-recent-all aria-pressed="true">SHOW ALL</button></div>';
   const groups=target.querySelectorAll(".recent-form-player"),buttons=target.querySelectorAll("[data-recent-filter]");
-  const showAll=()=>{groups.forEach(group=>{group.style.opacity="1";group.querySelector("path").style.strokeWidth=mobile?"3.5":"2.7";});buttons.forEach(button=>{button.setAttribute("aria-pressed","false");});target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","true");};
-  target.querySelector("[data-recent-all]")?.addEventListener("click",showAll);
-  buttons.forEach(button=>button.addEventListener("click",()=>{const name=button.getAttribute("data-recent-filter");groups.forEach(group=>{const active=group.getAttribute("data-recent-player")===name;group.style.opacity=active?"1":".12";group.querySelector("path").style.strokeWidth=active?"5":(mobile?"3.5":"2.7");});buttons.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));target.querySelector("[data-recent-all]")?.setAttribute("aria-pressed","false");}));
+  bindTwoPlayerComparison(buttons,target.querySelector("[data-recent-all]"),"recentFilter",selected=>{
+   groups.forEach(group=>{const active=selected.includes(group.dataset.recentPlayer);group.style.opacity=!selected.length||active?"1":".12";group.querySelector("path").style.strokeWidth=active?(mobile?"5":"4"):(mobile?"3.5":"2.7");});
+  });
  }
  function drawHot(ds,ps){const target=$("hot-streak-content");if(!target)return;const rows=ps.map(p=>{const recent=ds.map(day=>({day,score:(day.scores||[]).find(s=>s.name===p.name)})).filter(x=>x.score).slice(-5);const values=recent.map(x=>Number(x.score.total??x.score.points??0));const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;return {name:p.name,avg,count:values.length};});target.innerHTML='<div class="prob-list">'+rows.sort((a,b)=>b.avg-a.avg).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+Math.min(100,p.avg/5)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+(p.count?fmt(p.avg):"—")+(p.count?" ("+p.count+"/5)":"")+'</span></div>').join("")+'</div><p class="method-note">Average of each player’s latest five recorded tournament games (including recorded zero scores). The window rolls forward after each result.</p>';}
 
