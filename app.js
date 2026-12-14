@@ -346,12 +346,13 @@ if($("historical-positioning")){
  }));
  update();
 }
+ const forecastHistoryLink='<a class="forecast-history-link" href="forecast-history.html">View full forecast history ↗</a>';
  function renderFinishingForecast(current){
  const grid=$("forecast-grid");
  if(!grid)return;
  const shell=(id,title,desc,body)=>`<article class="forecast-card" id="${id}"><p class="forecast-label">LIVE TOURNAMENT · FINAL TIDE</p><h3>${title}</h3><p>${desc}</p>${body}</article>`;
  if(!current){
-  grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","Predicted championship order and exact-place probabilities.",'<div class="forecast-empty">Awaiting the first verified result.</div>')+shell("forecast-progression","FORECAST PROGRESSION","Predicted finishing positions across the latest five completed games.",'<div class="forecast-empty">Awaiting the first verified result.</div>'));
+  grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","Predicted championship order and exact-place probabilities.",'<div class="forecast-empty">Awaiting the first verified result.</div>')+shell("forecast-progression","FORECAST PROGRESSION","Predicted finishing positions across the latest five completed games.",'<div class="forecast-empty">Awaiting the first verified result.</div>'+forecastHistoryLink));
   return;
  }
  const history=forecastHistory(current),latest=history.at(-1),previous=history.at(-2);
@@ -366,20 +367,34 @@ if($("historical-positioning")){
   return `<tr><td>${ordinal(p.place)}</td><td><strong style="color:${colour(p.name)}">${esc(p.name)}</strong></td><td><span class="forecast-movement ${delta>0?"forecast-up":delta<0?"forecast-down":""}" aria-label="${movementLabel}" title="${movementLabel}">${movement}</span></td><td><div class="forecast-exact"><div class="prob-track" aria-hidden="true"><div class="prob-fill" style="width:${p.exactProbability}%;background:${colour(p.name)}"></div></div><span>${pct(p.exactProbability)}</span></div></td></tr>`;
  }).join("");
  const table=`<div class="forecast-rank-wrap"><table class="forecast-rank-table"><thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Move</th><th scope="col">Prediction %</th></tr></thead><tbody>${rows}</tbody></table></div>`;
- const W=520,H=340,L=44,R=36,T=36,B=60,N=players.length;
+ grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","The model’s current projected championship order, with the probability of finishing in that exact place.",table)+shell("forecast-progression","FORECAST PROGRESSION","How the predicted finishing order has shifted over the last five completed games.",""));
+ renderForecastProgression($("forecast-progression"),history);
+}
+ function renderForecastProgression(target,history,full=false){
+ if(!target||!history.length)return;
+ const colour=name=>D.playerColours?.[name]||"#9AAFC4";
+ const pct=n=>n>0&&n<0.05?"&lt;0.1%":n<100&&n>=99.95?"&gt;99.9%":n.toFixed(1)+"%";
+ const ordinal=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
+ const W=full?Math.max(520,80+72*(history.length-1)):520,H=340,L=44,R=36,T=36,B=60,N=players.length;
  const x=i=>history.length===1?(L+W-R)/2:L+i*(W-L-R)/(history.length-1);
  const y=p=>T+(p-1)*(H-T-B)/Math.max(1,N-1);
  const gridLines=Array.from({length:N},(_,i)=>`<g><line x1="${L}" y1="${y(i+1)}" x2="${W-R}" y2="${y(i+1)}" stroke="currentColor" opacity=".14"/><text x="${L-10}" y="${y(i+1)+4}" text-anchor="end">${ordinal(i+1)}</text></g>`).join("");
  const ticks=history.map((h,i)=>`<g><line x1="${x(i)}" y1="${T}" x2="${x(i)}" y2="${H-B}" stroke="currentColor" opacity=".10"/><text x="${x(i)}" y="${H-B+23}" text-anchor="middle">R${h.round}</text><text x="${x(i)}" y="${H-B+42}" text-anchor="middle" class="forecast-game-label">#${esc(h.day.puzzle)}</text></g>`).join("");
  const series=players.map(p=>{
   const points=history.map((h,i)=>({h,i,p:h.rows.find(r=>r.name===p.name)}));
-  return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-player="${esc(p.name)}" data-point-index="${o.i}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="5.5" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
+  return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-player="${esc(p.name)}" data-point-index="${o.i}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="${full?4.5:5.5}" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
  }).join("");
  const probabilityLabels=players.map(p=>`<g class="forecast-probability-labels" data-forecast-labels="${esc(p.name)}" aria-hidden="true" style="display:none">${history.map((h,i)=>{const row=h.rows.find(r=>r.name===p.name);return `<text class="forecast-marker-probability" x="${x(i)}" y="${y(row.place)-11}" text-anchor="middle" style="fill:${colour(p.name)}">${pct(row.exactProbability)}</text>`;}).join("")}</g>`).join("");
  const legend=players.map(p=>`<button type="button" class="vault-flow-legend-button" data-forecast-filter="${esc(p.name)}" aria-pressed="false"><span style="background:${colour(p.name)}"></span>${esc(p.name)}</button>`).join("");
- const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg><div class="forecast-point-detail" aria-live="polite" aria-atomic="true"><p class="forecast-detail-heading">Hover or tap a marker for all seven probabilities.</p><div class="forecast-detail-grid" aria-label="Finishing position probabilities">${Array.from({length:N},(_,i)=>`<div class="forecast-detail-place"><span>${ordinal(i+1)}</span><strong data-forecast-probability>—</strong></div>`).join("")}</div></div><p class="chart-instruction-label">Select up to two players to compare their forecasts. Selecting a third replaces the first.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div>`;
- grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","The model’s current projected championship order, with the probability of finishing in that exact place.",table)+shell("forecast-progression","FORECAST PROGRESSION","How the predicted finishing order has shifted over the last five completed games.",chart));
- const target=$("forecast-progression"),groups=target.querySelectorAll("[data-forecast-player]"),labelGroups=target.querySelectorAll("[data-forecast-labels]"),buttons=target.querySelectorAll("[data-forecast-filter]"),all=target.querySelector("[data-forecast-all]"),detail=target.querySelector(".forecast-point-detail");
+ const graph=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg>`;
+ const chart=`${full?`<div class="forecast-history-scroll" tabindex="0" role="region" aria-label="Full forecast history chart; scroll horizontally to see every round"><div style="min-width:${W}px">${graph}</div></div><div class="forecast-history-nav"><button type="button" data-history-first>← First round</button><button type="button" data-history-latest>Latest round →</button></div>`:graph}<div class="forecast-point-detail" aria-live="polite" aria-atomic="true"><p class="forecast-detail-heading">Hover or tap a marker for all seven probabilities.</p><div class="forecast-detail-grid" aria-label="Finishing position probabilities">${Array.from({length:N},(_,i)=>`<div class="forecast-detail-place"><span>${ordinal(i+1)}</span><strong data-forecast-probability>—</strong></div>`).join("")}</div></div><p class="chart-instruction-label">Select up to two players to compare their forecasts. Selecting a third replaces the first.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div>`;
+ target.insertAdjacentHTML("beforeend",chart+(full?"":forecastHistoryLink));
+ if(full){
+  const scroll=target.querySelector(".forecast-history-scroll");
+  target.querySelector("[data-history-first]").addEventListener("click",()=>{scroll.scrollLeft=0;});
+  target.querySelector("[data-history-latest]").addEventListener("click",()=>{scroll.scrollLeft=scroll.scrollWidth;});
+ }
+ const groups=target.querySelectorAll("[data-forecast-player]"),labelGroups=target.querySelectorAll("[data-forecast-labels]"),buttons=target.querySelectorAll("[data-forecast-filter]"),all=target.querySelector("[data-forecast-all]"),detail=target.querySelector(".forecast-point-detail");
  const detailHeading=detail.querySelector(".forecast-detail-heading"),detailCells=detail.querySelectorAll("[data-forecast-probability]");
  const resetDetail=()=>{
   detailHeading.textContent="Hover or tap a marker for all seven probabilities.";
@@ -407,11 +422,77 @@ if($("historical-positioning")){
   point.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}});
  });
 }
+
+ function fullForecastWorkerSource(){
+ return `self.onmessage=({data})=>{
+ const {D,players,days,rounds}=data;
+ ${liveMonteCarlo.toString()}
+ ${predictedOrder.toString()}
+ for(const round of rounds){
+  const result=liveMonteCarlo(0,round<=5?"shared-first-five":"final-tide",days.slice(0,round),true);
+  self.postMessage({round,rows:predictedOrder(result)});
+ }
+ };`;
+}
+ function mountFullForecastHistory(){
+ const target=$("full-forecast-history");
+ if(!target)return;
+ const panel=$("forecast-progression"),progress=$("forecast-history-progress");
+ if(!days.length){progress.textContent="Awaiting the first verified tournament result.";return;}
+ const modelKey=JSON.stringify([liveMonteCarlo.toString(),predictedOrder.toString(),D.forecastMeta||{},D.tournament?.days||31,players.map(p=>p.name)]);
+ const dayKey=day=>JSON.stringify([day.date,day.puzzle,(day.scores||[]).map(s=>[s.name,s.total??s.points??0])]);
+ const keys=days.map((_,i)=>JSON.stringify(days.slice(0,i+1).map(dayKey)));
+ const cacheName="krill-full-forecast-history-v1";
+ let cache={modelKey,entries:{}};
+ try{const stored=JSON.parse(localStorage.getItem(cacheName)||"null");if(stored?.modelKey===modelKey&&stored.entries)cache=stored;}catch(_){}
+ const valid=rows=>Array.isArray(rows)&&rows.length===players.length&&rows.every((row,i)=>row.place===i+1&&players.some(p=>p.name===row.name)&&Array.isArray(row.finishProbabilities)&&row.finishProbabilities.length===players.length&&row.finishProbabilities.every(Number.isFinite));
+ const results=days.map((_,i)=>valid(cache.entries[keys[i]])?cache.entries[keys[i]]:null);
+ let finished=false,worker=null;
+ const pending=()=>results.map((rows,i)=>rows?null:i+1).filter(Boolean);
+ const report=()=>{
+  const completed=results.filter(Boolean).length;
+  progress.textContent="Reconstructing forecasts · "+completed+" of "+days.length+" rounds";
+  if(completed!==days.length||finished)return;
+  finished=true;
+  worker?.terminate();
+  progress.textContent=days.length+" of "+(D.tournament?.days||31)+" championship rounds recorded · Game #"+days[0].puzzle+"–"+days.at(-1).puzzle;
+  renderForecastProgression(panel,days.map((day,i)=>({day,round:i+1,rows:results[i]})),true);
+ };
+ const store=(round,rows)=>{
+  if(finished||!Number.isInteger(round)||round<1||round>days.length||!valid(rows))return;
+  results[round-1]=rows;
+  cache.entries[keys[round-1]]=rows;
+  // Retain only this season's current prefixes, not obsolete corrected records.
+  try{localStorage.setItem(cacheName,JSON.stringify({modelKey,entries:Object.fromEntries(keys.filter(k=>cache.entries[k]).map(k=>[k,cache.entries[k]]))}));}catch(_){}
+  report();
+ };
+ const fallback=()=>{
+  if(finished)return;
+  worker?.terminate();worker=null;
+  const round=pending()[0];
+  if(!round){report();return;}
+  setTimeout(()=>{
+   const result=liveMonteCarlo(0,round<=5?"shared-first-five":"final-tide",days.slice(0,round),true);
+   store(round,predictedOrder(result));
+   if(!finished)fallback();
+  },0);
+ };
+ report();
+ if(finished)return;
+ try{
+  const url=URL.createObjectURL(new Blob([fullForecastWorkerSource()],{type:"text/javascript"}));
+  try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+  worker.onmessage=event=>store(event.data.round,event.data.rows);
+  worker.onerror=()=>fallback();
+  worker.postMessage({D:{forecastMeta:D.forecastMeta,tournament:D.tournament},players:players.map(p=>({name:p.name})),days:days.map(day=>({date:day.date,puzzle:day.puzzle,scores:(day.scores||[]).map(s=>({name:s.name,total:s.total??s.points??0}))})),rounds:pending()});
+ }catch(_){fallback();}
+}
  const liveCard=(title,label,desc,id,result)=>'<article class="forecast-card" id="'+id+'"><p class="forecast-label">'+label+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="prob-list">'+[...result.rows].sort((x,y)=>y.probability-x.probability).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+p.probability.toFixed(2)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+p.probability.toFixed(1)+'%</span></div>').join("")+'</div><p class="method-note">'+(result.window?result.window+" recorded game"+(result.window===1?"":"s")+" in the model window · "+result.remaining+" remaining · "+fmt(result.runs)+" simulations":"Awaiting the first verified tournament result")+'</p></article>';
  const liveForecasts=$("forecast-grid")&&days.length?(()=>{const sameWindow=days.length<=5;const hot=liveMonteCarlo(5,sameWindow?"shared-first-five":"hot-streak",days,sameWindow);const tide=sameWindow?hot:liveMonteCarlo(0,"final-tide",days,true);return {hot,tide,sameWindow};})():null;
  if($("forecast-grid")) $("forecast-grid").innerHTML=probCard("THE LONG GAME","PRE-TOURNAMENT · HISTORICAL MODEL","The preserved historical model: longer-run average performance and variability, with uncertainty widened for smaller samples. These are pre-tournament win probabilities.","longGame")+probCard("THE STARTING FORM","PRE-TOURNAMENT · SAME MODEL, LAST FIVE SUBMISSIONS","The Long Game calculation, with the input window reduced to each player’s latest five recorded submissions (four for Neil). This is the pre-tournament snapshot; it freezes before the December campaign.","startingForm")+(liveForecasts?liveCard("THE HOT STREAK","LIVE TOURNAMENT · ROLLING FIVE", "Estimated championship-winning chance using each player’s latest five tournament scores. The window rolls forward after every result.","hot-streak-forecast",liveForecasts.hot)+liveCard("THE FINAL TIDE","LIVE TOURNAMENT · FULL CAMPAIGN","Estimated championship-winning chance using every tournament result to date, with banked points carried into the remaining-days simulation.","final-tide-content",liveForecasts.tide):'<article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · ROLLING FIVE</p><h3>THE HOT STREAK</h3><p>Five-game rolling championship forecast, updated after each verified result.</p><div class="forecast-empty">The forecast opens when the first tournament results are recorded.</div></article><article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · FULL CAMPAIGN</p><h3>THE FINAL TIDE</h3><p>Full-tournament championship forecast, based on points banked and simulated scores over the remaining days.</p><div class="forecast-empty">The forecast opens when the first tournament results are recorded.</div></article>');
 
  if($("forecast-grid"))renderFinishingForecast(liveForecasts?.tide);
+ if($("full-forecast-history"))mountFullForecastHistory();
 
  if($("awards-grid")) renderAwards();
  function renderAwards(){
