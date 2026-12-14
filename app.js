@@ -469,11 +469,20 @@ if($("historical-positioning")){
   const max=Math.max(...items.map(x=>x.value));
   target.innerHTML='<div class="historical-bars" role="img" aria-label="'+esc(label)+'">'+items.map(x=>'<div class="historical-bar-row"><span>'+esc(x.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+((x.value/max)*100)+'%"></div></div><b>'+fmt(x.value)+'</b></div>').join("")+'</div><p class="method-note">'+esc(label)+' · pre-tournament historical data</p>';
  }
+ function cumulativeRoundTicks(count,mobile){
+ const limit=mobile?7:12;
+ if(count<=limit)return Array.from({length:count+1},(_,i)=>i);
+ const step=[1,2,3,4,5,6,7,8,10,15,20,30].find(n=>Math.ceil(count/n)<=limit)||Math.ceil(count/limit);
+ const ticks=[0];
+ for(let i=step;i<count;i+=step)if(count-i>=Math.ceil(step*.75))ticks.push(i);
+ ticks.push(count);
+ return ticks;
+}
  function drawCumulative(ds,ps){
   const target=$("cumulative-chart");if(!target)return;
   target.classList.remove("chart-placeholder","compact");
   const mobile=window.matchMedia("(max-width: 650px)").matches;
-  const W=mobile?520:900,H=mobile?440:300,L=mobile?58:42,R=mobile?18:14,T=mobile?26:18,B=mobile?48:30;
+  const W=mobile?520:900,H=mobile?440:300,L=mobile?58:42,R=mobile?28:22,T=mobile?26:18,B=mobile?48:30;
   const colours=ps.map(p=>D.playerColours?.[p.name]||"#9AAFC4");
   const sums=ps.map((p,i)=>({name:p.name,colour:colours[i],vals:[0]}));
   ds.forEach(day=>ps.forEach((p,i)=>{const score=(day.scores||[]).find(x=>x.name===p.name);sums[i].vals.push(sums[i].vals.at(-1)+Number(score?.total??score?.points??0));}));
@@ -491,14 +500,14 @@ if($("historical-positioning")){
    return '<g><line x1="'+L+'" y1="'+y(value)+'" x2="'+(W-R)+'" y2="'+y(value)+'" stroke="rgba(238,231,215,.13)"/><text x="'+(L-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+Math.round(value).toLocaleString("en-GB")+'</text></g>';
   }).join("");
   const vertical=ds.map((d,i)=>'<line x1="'+x(i+1)+'" y1="'+T+'" x2="'+x(i+1)+'" y2="'+(H-B)+'" stroke="rgba(238,231,215,.055)"/>').join("");
-  const roundLabels=ds.map((d,i)=>'<text x="'+x(i+1)+'" y="'+(H-9)+'" text-anchor="'+(i===ds.length-1?'end':'middle')+'">R'+(i+1)+'</text>').join("");
+  const roundLabels=cumulativeRoundTicks(ds.length,mobile).map(i=>'<text class="cumulative-round-label" x="'+x(i)+'" y="'+(H-9)+'" text-anchor="middle">'+(i===0?"0":"R"+i)+'</text>').join("");
   const playerGroups=sums.map(s=>{
-   const points=s.vals.map((v,j)=>j===0?"":'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(mobile?5:3.2)+'" fill="'+s.colour+'"/>').join("");
+   const points=s.vals.map((v,j)=>j===0?"":'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="'+(mobile?(ds.length>20?3.2:4.2):3.2)+'" fill="'+s.colour+'"><title>'+esc(s.name)+' · Round '+j+' · Game #'+esc(ds[j-1].puzzle??"—")+' · '+fmt(v)+' cumulative points</title></circle>').join("");
    const line='<polyline fill="none" stroke="'+s.colour+'" stroke-width="'+(mobile?4:3)+'" stroke-linecap="round" stroke-linejoin="round" points="'+s.vals.map((v,j)=>x(j)+','+y(v)).join(" ")+'"/>';
    return '<g class="cumulative-player" data-cumulative-player="'+esc(s.name)+'" style="color:'+s.colour+'">'+line+points+'</g>';
   }).join("");
   const legend=sums.map(s=>'<button type="button" class="vault-flow-legend-button cumulative-player-filter" data-cumulative-filter="'+esc(s.name)+'" aria-pressed="false" title="'+esc(s.name)+' · '+fmt(s.vals[s.vals.length-1])+' points"><span style="background:'+s.colour+'"></span>'+esc(s.name)+' <b>'+fmt(s.vals[s.vals.length-1])+' pts</b></button>').join("");
-  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+playerGroups+'<text x="'+L+'" y="'+(H-9)+'">START</text>'+roundLabels+'</svg><p class="chart-instruction-label">Click on a player to highlight them.</p><div class="chart-legend standings-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-cumulative-all aria-pressed="true">SHOW ALL</button></div>';
+  target.innerHTML='<svg class="chart-svg standings-cumulative-svg '+(mobile?'is-mobile-chart':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Cumulative tournament points by player over '+ds.length+' rounds">'+grid+vertical+playerGroups+roundLabels+'</svg><p class="chart-instruction-label">Click on a player to highlight them.</p><div class="chart-legend standings-legend">'+legend+'<button type="button" class="vault-flow-legend-button" data-cumulative-all aria-pressed="true">SHOW ALL</button></div>';
   const filters=target.querySelectorAll("[data-cumulative-filter]");
   const showAll=()=>{
    target.querySelectorAll(".cumulative-player").forEach(group=>group.classList.remove("is-dimmed","is-highlighted"));
