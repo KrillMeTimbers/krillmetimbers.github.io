@@ -1,0 +1,61 @@
+
+#predicted-final-standings,#forecast-progression{min-width:0}
+.forecast-rank-wrap{overflow-x:auto}
+.forecast-rank-table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+.forecast-rank-table th:nth-child(1){width:17%}.forecast-rank-table th:nth-child(2){width:25%}.forecast-rank-table th:nth-child(3){width:16%}.forecast-rank-table th:nth-child(4){width:42%}
+.forecast-rank-table th:nth-child(3),.forecast-rank-table td:nth-child(3){text-align:center}
+.forecast-rank-table th,.forecast-rank-table td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.forecast-rank-table th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.forecast-rank-table td:last-child,.forecast-rank-table th:last-child{text-align:right}
+.forecast-exact{display:flex;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
+.forecast-exact .prob-track{flex:1;min-width:22px;max-width:90px}
+.forecast-exact>span{min-width:47px}
+.forecast-movement{color:var(--muted);white-space:nowrap}
+.forecast-up{color:#8cc9a4}.forecast-down{color:#e9a19b}
+#forecast-progression .forecast-position-svg{width:100%;height:auto;min-height:0;overflow:visible}
+#forecast-progression .forecast-position-svg text{font-size:9px}
+#forecast-progression .forecast-position-svg .forecast-game-label{font-size:8px;opacity:.75}
+#forecast-progression .forecast-position-svg .forecast-marker-probability{font-size:10.5px;font-weight:600;fill:var(--cream);stroke:var(--panel);stroke-width:3px;stroke-linejoin:round;paint-order:stroke fill;pointer-events:none;font-variant-numeric:tabular-nums}
+.forecast-probability-labels{pointer-events:none}
+.forecast-series{transition:opacity .15s}
+.forecast-point{cursor:pointer}
+.forecast-point:focus-visible{outline:none;stroke:var(--cream);stroke-width:3}
+#forecast-progression .forecast-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px}
+#forecast-progression .chart-instruction-label,#forecast-progression .forecast-point-detail{font-size:11px;margin:8px 0;color:var(--muted)}
+#forecast-progression .forecast-point-detail{box-sizing:border-box;height:68px;color:var(--cream);display:grid;grid-template-rows:16px 38px;gap:5px;padding:4px 0;min-width:0}
+.forecast-detail-heading{margin:0;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.forecast-detail-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:0}
+.forecast-detail-place{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border:1px solid var(--line);font-variant-numeric:tabular-nums;line-height:1.2}
+.forecast-detail-place>span{font-size:9px;color:var(--muted)}
+.forecast-detail-place>strong{font-size:11px;font-weight:600;white-space:nowrap}
+.forecast-detail-place.is-predicted{border-color:var(--detail-player);background:#ffffff09}
+.forecast-detail-place.is-predicted>strong{color:var(--detail-player)}
+@media(max-width:650px){.forecast-detail-grid{gap:2px}.forecast-detail-place>strong{font-size:10px;letter-spacing:-.035em}.forecast-detail-place>span{font-size:9px}.forecast-detail-heading{font-size:10px}}
+@media(max-width:360px){.forecast-detail-place>strong{font-size:9px;letter-spacing:-.05em}}
+@media(max-width:650px){
+.forecast-rank-wrap{overflow-x:visible}
+.forecast-rank-table th:nth-child(1){width:18%}.forecast-rank-table th:nth-child(2){width:28%}.forecast-rank-table th:nth-child(3){width:18%}.forecast-rank-table th:nth-child(4){width:36%}
+.forecast-rank-table td,.forecast-rank-table th{padding:8px 3px}
+.forecast-rank-table td{font-size:12px}
+.forecast-rank-table th{font-size:9px;letter-spacing:.01em;white-space:normal;overflow-wrap:normal}
+.forecast-exact{gap:0}
+.forecast-exact .prob-track{display:none}
+.forecast-exact>span{min-width:0}
+}
+@media(max-width:650px){#forecast-progression .forecast-position-svg text{font-size:14px}#forecast-progression .forecast-position-svg .forecast-game-label{font-size:12px}#forecast-progression .forecast-position-svg .forecast-marker-probability{font-size:16px;font-weight:700}}
+
+/* Forecast-only desktop layout; mobile chart geometry is preserved. */
+@media(min-width:651px){
+ #forecast-progression .forecast-position-svg{max-height:360px;margin:0 auto;display:block}
+ #forecast-progression .forecast-point-detail{margin:4px 0}
+ #forecast-progression .forecast-legend{margin-bottom:6px}
+}
+
+.forecast-history-link{display:block;width:max-content;max-width:100%;margin-top:12px;color:var(--gold);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.forecast-history-scroll{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%;padding-bottom:5px}
+#full-forecast-history #forecast-progression .forecast-position-svg{width:100%;max-height:none;margin:0;display:block}
+.forecast-history-nav{display:flex;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.forecast-history-nav button{border:0;background:transparent;color:var(--gold);font:600 11px "DM Sans",sans-serif;padding:6px 0;cursor:pointer}
+#forecast-history-progress{min-height:1.5em;margin:0 0 10px}
+#full-forecast-history .forecast-detail-grid{max-width:640px}
+#full-forecast-history .forecast-history-scroll:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
