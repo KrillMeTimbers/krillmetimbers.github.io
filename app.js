@@ -373,20 +373,36 @@ if($("historical-positioning")){
  const ticks=history.map((h,i)=>`<g><line x1="${x(i)}" y1="${T}" x2="${x(i)}" y2="${H-B}" stroke="currentColor" opacity=".10"/><text x="${x(i)}" y="${H-B+23}" text-anchor="middle">R${h.round}</text><text x="${x(i)}" y="${H-B+42}" text-anchor="middle" class="forecast-game-label">#${esc(h.day.puzzle)}</text></g>`).join("");
  const series=players.map(p=>{
   const points=history.map((h,i)=>({h,i,p:h.rows.find(r=>r.name===p.name)}));
-  return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="5.5" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
+  return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-player="${esc(p.name)}" data-point-index="${o.i}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="5.5" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
  }).join("");
  const probabilityLabels=players.map(p=>`<g class="forecast-probability-labels" data-forecast-labels="${esc(p.name)}" aria-hidden="true" style="display:none">${history.map((h,i)=>{const row=h.rows.find(r=>r.name===p.name);return `<text class="forecast-marker-probability" x="${x(i)}" y="${y(row.place)-11}" text-anchor="middle" style="fill:${colour(p.name)}">${pct(row.exactProbability)}</text>`;}).join("")}</g>`).join("");
  const legend=players.map(p=>`<button type="button" class="vault-flow-legend-button" data-forecast-filter="${esc(p.name)}" aria-pressed="false"><span style="background:${colour(p.name)}"></span>${esc(p.name)}</button>`).join("");
- const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg><p class="forecast-point-detail" aria-live="polite">Select a point for its forecast probability.</p><p class="chart-instruction-label">Select up to two players to compare their forecasts. Selecting a third replaces the first.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Reconstructed using only results available after each game, with the same Final Tide model and seed. The latest point matches the table.</p>`;
+ const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}${probabilityLabels}</svg><div class="forecast-point-detail" aria-live="polite" aria-atomic="true"><p class="forecast-detail-heading">Hover or tap a marker for all seven probabilities.</p><div class="forecast-detail-grid" aria-label="Finishing position probabilities">${Array.from({length:N},(_,i)=>`<div class="forecast-detail-place"><span>${ordinal(i+1)}</span><strong data-forecast-probability>—</strong></div>`).join("")}</div></div><p class="chart-instruction-label">Select up to two players to compare their forecasts. Selecting a third replaces the first.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Reconstructed using only results available after each game, with the same Final Tide model and seed. The latest point matches the table.</p>`;
  grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","The model’s current projected championship order, with the probability of finishing in that exact place.",table)+shell("forecast-progression","FORECAST PROGRESSION","How the predicted finishing order has shifted over the last five completed games.",chart));
  const target=$("forecast-progression"),groups=target.querySelectorAll("[data-forecast-player]"),labelGroups=target.querySelectorAll("[data-forecast-labels]"),buttons=target.querySelectorAll("[data-forecast-filter]"),all=target.querySelector("[data-forecast-all]"),detail=target.querySelector(".forecast-point-detail");
+ const detailHeading=detail.querySelector(".forecast-detail-heading"),detailCells=detail.querySelectorAll("[data-forecast-probability]");
+ const resetDetail=()=>{
+  detailHeading.textContent="Hover or tap a marker for all seven probabilities.";
+  detailHeading.style.color="";
+  detailCells.forEach(cell=>{cell.textContent="—";cell.parentElement.classList.remove("is-predicted");cell.parentElement.style.removeProperty("--detail-player");});
+ };
  bindTwoPlayerComparison(buttons,all,"forecastFilter",selected=>{
   groups.forEach(g=>{const active=selected.includes(g.dataset.forecastPlayer);g.style.opacity=!selected.length||active?"1":".15";g.querySelector("polyline").style.strokeWidth=active?"4":"3";g.querySelectorAll("circle").forEach(c=>c.setAttribute("tabindex",!selected.length||active?"0":"-1"));});
   labelGroups.forEach(g=>{g.style.display=selected.includes(g.dataset.forecastLabels)?"":"none";});
-  detail.textContent=selected.length?(selected.length===2?"Comparing: ":"Highlighted: ")+selected.join(" & ")+". Select a marker for details.":"Select a point for its forecast probability.";
+  resetDetail();
  });
  target.querySelectorAll(".forecast-point").forEach(point=>{
-  const show=()=>{detail.textContent=point.dataset.pointLabel;};
+  const show=()=>{
+   const snapshot=history[Number(point.dataset.pointIndex)],row=snapshot?.rows.find(r=>r.name===point.dataset.pointPlayer);
+   if(!row)return;
+   detailHeading.textContent=row.name+" · Game #"+snapshot.day.puzzle+" · Predicted "+ordinal(row.place);
+   detailHeading.style.color=colour(row.name);
+   detailCells.forEach((cell,i)=>{
+    cell.textContent=pct(row.finishProbabilities[i]).replace("&lt;","<").replace("&gt;",">");
+    cell.parentElement.classList.toggle("is-predicted",i+1===row.place);
+    cell.parentElement.style.setProperty("--detail-player",colour(row.name));
+   });
+  };
   ["mouseenter","focus","click"].forEach(e=>point.addEventListener(e,show));
   point.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}});
  });
