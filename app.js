@@ -275,40 +275,112 @@ if($("historical-positioning")){
   }
  } renderTournamentCrew();
  const probCard=(title,label,desc,key)=>'<article class="forecast-card" id="'+(key==="longGame"?"long-game":"starting-form")+'"><p class="forecast-label">'+label+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="prob-list">'+[...players].sort((a,b)=>b[key]-a[key]).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+p[key]+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+p[key].toFixed(1)+'%</span></div>').join("")+'</div></article>';
- function liveMonteCarlo(windowSize,seedSalt){
-  const meta=D.forecastMeta||{},runs=Math.max(1,Number(meta.simulationCount)||500000),priorSD=Number(meta.pooledSD)||65.16,priorWeight=Math.max(0,Number(meta.variancePrior)||5);
-  const sampleDays=windowSize?days.slice(-windowSize):days,remaining=Math.max(0,Number(D.tournament?.days||31)-days.length);
-  const model=players.map(player=>{
-   const scores=sampleDays.map(day=>{const s=(day.scores||[]).find(x=>x.name===player.name);return Number(s?.total??s?.points??0);});
-   const n=scores.length,mean=n?scores.reduce((sum,v)=>sum+v,0)/n:0;
-   const sampleVariance=n>1?scores.reduce((sum,v)=>sum+(v-mean)*(v-mean),0)/(n-1):0;
-   const denominator=Math.max(1,(n-1)+priorWeight);
-   const variance=((n-1)*sampleVariance+priorWeight*priorSD*priorSD)/denominator;
-   return {name:player.name,banked:days.reduce((sum,day)=>{const s=(day.scores||[]).find(x=>x.name===player.name);return sum+Number(s?.total??s?.points??0);},0),mean,sd:Math.sqrt(Math.max(0,variance))};
-  });
-  let seed=(Number(meta.randomSeed)||42)>>>0;
-  const seedText=seedSalt+"|"+sampleDays.map(day=>day.date+":"+day.puzzle+":"+(day.scores||[]).map(s=>s.name+"="+(s.total??s.points??0)).join(",")).join("|");
-  for(let i=0;i<seedText.length;i++)seed=Math.imul(seed^seedText.charCodeAt(i),16777619)>>>0;
-  let state=seed||0x6d2b79f5;
-  const random=()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
-  const wins=new Array(model.length).fill(0),futureScale=Math.sqrt(remaining);
-  for(let run=0;run<runs;run++){
-   let best=-Infinity,winners=[];
-   for(let i=0;i<model.length;i++){
-    const u=Math.max(1e-12,random()),v=random();
-    const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
-    const future=Math.max(0,model[i].mean*remaining+model[i].sd*futureScale*z);
-    const finalScore=model[i].banked+future;
-    if(finalScore>best+1e-9){best=finalScore;winners=[i];}
-    else if(Math.abs(finalScore-best)<=1e-9)winners.push(i);
-   }
-   const share=1/winners.length;for(const i of winners)wins[i]+=share;
+ function liveMonteCarlo(windowSize,seedSalt,asOfDays=days,trackRanks=false){
+ const meta=D.forecastMeta||{},runs=Math.max(1,Number(meta.simulationCount)||500000),priorSD=Number(meta.pooledSD)||65.16,priorWeight=Math.max(0,Number(meta.variancePrior)||5);
+ const sampleDays=windowSize?asOfDays.slice(-windowSize):asOfDays,remaining=Math.max(0,Number(D.tournament?.days||31)-asOfDays.length);
+ const model=players.map(player=>{
+  const scores=sampleDays.map(day=>{const s=(day.scores||[]).find(x=>x.name===player.name);return Number(s?.total??s?.points??0);});
+  const n=scores.length,mean=n?scores.reduce((sum,v)=>sum+v,0)/n:0;
+  const sampleVariance=n>1?scores.reduce((sum,v)=>sum+(v-mean)*(v-mean),0)/(n-1):0;
+  const denominator=Math.max(1,(n-1)+priorWeight);
+  const variance=((n-1)*sampleVariance+priorWeight*priorSD*priorSD)/denominator;
+  return {name:player.name,banked:asOfDays.reduce((sum,day)=>{const s=(day.scores||[]).find(x=>x.name===player.name);return sum+Number(s?.total??s?.points??0);},0),mean,sd:Math.sqrt(Math.max(0,variance))};
+ });
+ let seed=(Number(meta.randomSeed)||42)>>>0;
+ const seedText=seedSalt+"|"+sampleDays.map(day=>day.date+":"+day.puzzle+":"+(day.scores||[]).map(s=>s.name+"="+(s.total??s.points??0)).join(",")).join("|");
+ for(let i=0;i<seedText.length;i++)seed=Math.imul(seed^seedText.charCodeAt(i),16777619)>>>0;
+ let state=seed||0x6d2b79f5;
+ const random=()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+ const count=model.length,wins=new Array(count).fill(0),futureScale=Math.sqrt(remaining);
+ const finishCounts=trackRanks?model.map(()=>new Array(count).fill(0)):null;
+ const scores=new Float64Array(count),above=new Int32Array(count),ties=new Int32Array(count);
+ for(let run=0;run<runs;run++){
+  let best=-Infinity,winners=[];
+  for(let i=0;i<count;i++){
+   const u=Math.max(1e-12,random()),v=random();
+   const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+   const future=Math.max(0,model[i].mean*remaining+model[i].sd*futureScale*z);
+   const finalScore=model[i].banked+future;
+   scores[i]=finalScore;
+   if(finalScore>best+1e-9){best=finalScore;winners=[i];}
+   else if(Math.abs(finalScore-best)<=1e-9)winners.push(i);
   }
-  return {rows:model.map((p,i)=>({...p,probability:wins[i]/runs*100})),runs,remaining,window:sampleDays.length,windowSize};
+  const share=1/winners.length;for(const i of winners)wins[i]+=share;
+  if(finishCounts){
+   above.fill(0);ties.fill(1);
+   for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
+    const diff=scores[i]-scores[j];
+    if(diff>1e-9)above[j]++;
+    else if(diff< -1e-9)above[i]++;
+    else{ties[i]++;ties[j]++;}
+   }
+   // Shared scores divide probability equally over the occupied positions.
+   for(let i=0;i<count;i++)for(let p=above[i];p<above[i]+ties[i];p++)finishCounts[i][p]+=1/ties[i];
+  }
  }
+ return {rows:model.map((p,i)=>({...p,probability:wins[i]/runs*100,...(finishCounts?{finishProbabilities:finishCounts[i].map(n=>n/runs*100),expectedPlace:finishCounts[i].reduce((sum,n,j)=>sum+n*(j+1),0)/runs}:{})})),runs,remaining,window:sampleDays.length,windowSize};
+}
+ function predictedOrder(result){
+ return [...result.rows].sort((a,b)=>a.expectedPlace-b.expectedPlace||b.probability-a.probability||a.name.localeCompare(b.name)).map((p,i)=>({...p,place:i+1,exactProbability:p.finishProbabilities[i]}));
+}
+ function forecastHistory(current,records=days){
+ return records.slice(-5).map((day,i,window)=>{
+  const round=records.length-window.length+i+1;
+  const result=round===records.length?current:liveMonteCarlo(0,round<=5?"shared-first-five":"final-tide",records.slice(0,round),true);
+  return {day,round,rows:predictedOrder(result)};
+ });
+}
+ function renderFinishingForecast(current){
+ const grid=$("forecast-grid");
+ if(!grid)return;
+ const shell=(id,title,desc,body)=>`<article class="forecast-card" id="${id}"><p class="forecast-label">LIVE TOURNAMENT · FINAL TIDE</p><h3>${title}</h3><p>${desc}</p>${body}</article>`;
+ if(!current){
+  grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","Predicted championship order and exact-place probabilities.",'<div class="forecast-empty">Awaiting the first verified result.</div>')+shell("forecast-progression","FORECAST PROGRESSION","Predicted finishing positions across the latest five completed games.",'<div class="forecast-empty">Awaiting the first verified result.</div>'));
+  return;
+ }
+ const history=forecastHistory(current),latest=history.at(-1),previous=history.at(-2);
+ const colour=name=>D.playerColours?.[name]||"#9AAFC4";
+ const pct=n=>n>0&&n<0.05?"&lt;0.1%":n<100&&n>=99.95?"&gt;99.9%":n.toFixed(1)+"%";
+ const ordinal=n=>n+(n===1?"st":n===2?"nd":n===3?"rd":"th");
+ const rows=latest.rows.map(p=>{
+  const old=previous?.rows.find(q=>q.name===p.name);
+  const delta=old?old.place-p.place:null;
+  const movement=delta===null?"—":delta>0?"▲ "+delta:delta<0?"▼ "+(-delta):"—";
+  const movementLabel=delta===null?"No previous forecast":delta>0?`Up ${delta}`:delta<0?`Down ${-delta}`:"Unchanged";
+  return `<tr><td>${ordinal(p.place)}</td><td><strong style="color:${colour(p.name)}">${esc(p.name)}</strong></td><td><span class="forecast-movement ${delta>0?"forecast-up":delta<0?"forecast-down":""}" aria-label="${movementLabel}" title="${movementLabel}">${movement}</span></td><td><div class="forecast-exact"><div class="prob-track" aria-hidden="true"><div class="prob-fill" style="width:${p.exactProbability}%;background:${colour(p.name)}"></div></div><span>${pct(p.exactProbability)}</span></div></td></tr>`;
+ }).join("");
+ const table=`<div class="forecast-rank-wrap"><table class="forecast-rank-table"><thead><tr><th scope="col">Place</th><th scope="col">Player</th><th scope="col">Move</th><th scope="col">Exact finish</th></tr></thead><tbody>${rows}</tbody></table></div><p class="method-note">After Game #${esc(latest.day.puzzle)} · ${fmt(current.runs)} simulations. Ordered by expected finishing position; probability is the chance of that exact assigned place. Movement is versus the preceding game.</p>`;
+ const W=520,H=340,L=44,R=24,T=25,B=60,N=players.length;
+ const x=i=>history.length===1?(L+W-R)/2:L+i*(W-L-R)/(history.length-1);
+ const y=p=>T+(p-1)*(H-T-B)/Math.max(1,N-1);
+ const gridLines=Array.from({length:N},(_,i)=>`<g><line x1="${L}" y1="${y(i+1)}" x2="${W-R}" y2="${y(i+1)}" stroke="currentColor" opacity=".14"/><text x="${L-10}" y="${y(i+1)+4}" text-anchor="end">${ordinal(i+1)}</text></g>`).join("");
+ const ticks=history.map((h,i)=>`<g><line x1="${x(i)}" y1="${T}" x2="${x(i)}" y2="${H-B}" stroke="currentColor" opacity=".10"/><text x="${x(i)}" y="${H-B+23}" text-anchor="middle">R${h.round}</text><text x="${x(i)}" y="${H-B+42}" text-anchor="middle" class="forecast-game-label">#${esc(h.day.puzzle)}</text></g>`).join("");
+ const series=players.map(p=>{
+  const points=history.map((h,i)=>({h,i,p:h.rows.find(r=>r.name===p.name)}));
+  return `<g class="forecast-series" data-forecast-player="${esc(p.name)}"><polyline points="${points.map(o=>`${x(o.i)},${y(o.p.place)}`).join(" ")}" fill="none" stroke="${colour(p.name)}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map(o=>{const label=`${p.name} · Game #${o.h.day.puzzle} · ${ordinal(o.p.place)} · ${pct(o.p.exactProbability)}`;return `<circle class="forecast-point" tabindex="0" role="button" aria-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" data-point-label="${esc(label.replace("&lt;","<").replace("&gt;",">"))}" cx="${x(o.i)}" cy="${y(o.p.place)}" r="5.5" fill="${colour(p.name)}"><title>${label}</title></circle>`;}).join("")}</g>`;
+ }).join("");
+ const legend=players.map(p=>`<button type="button" class="vault-flow-legend-button" data-forecast-filter="${esc(p.name)}" aria-pressed="false"><span style="background:${colour(p.name)}"></span>${esc(p.name)}</button>`).join("");
+ const chart=`<svg class="recent-form-svg forecast-position-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Predicted finishing positions, first to seventh, across the most recent completed games">${gridLines}${ticks}${series}</svg><p class="forecast-point-detail" aria-live="polite">Select a point for its forecast probability.</p><p class="chart-instruction-label">Click on a player to highlight them.</p><div class="vault-flow-legend forecast-legend">${legend}<button type="button" class="vault-flow-legend-button" data-forecast-all aria-pressed="true">SHOW ALL</button></div><p class="method-note">Reconstructed using only results available after each game, with the same Final Tide model and seed. The latest point matches the table.</p>`;
+ grid.insertAdjacentHTML("beforeend",shell("predicted-final-standings","PREDICTED FINAL STANDINGS","The model’s current projected championship order, with the probability of finishing in that exact place.",table)+shell("forecast-progression","FORECAST PROGRESSION","How the predicted finishing order has shifted over the last five completed games.",chart));
+ const target=$("forecast-progression"),groups=target.querySelectorAll("[data-forecast-player]"),buttons=target.querySelectorAll("[data-forecast-filter]"),all=target.querySelector("[data-forecast-all]"),detail=target.querySelector(".forecast-point-detail");
+ const filter=name=>{
+  groups.forEach(g=>{const active=g.dataset.forecastPlayer===name;g.style.opacity=!name||active?"1":".15";g.querySelector("polyline").style.strokeWidth=active?"5":"3";g.querySelectorAll("circle").forEach(c=>c.setAttribute("tabindex",!name||active?"0":"-1"));});
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.forecastFilter===name)));
+  all.setAttribute("aria-pressed",String(!name));
+ };
+ all.addEventListener("click",()=>filter(null));
+ buttons.forEach(b=>b.addEventListener("click",()=>filter(b.getAttribute("aria-pressed")==="true"?null:b.dataset.forecastFilter)));
+ target.querySelectorAll(".forecast-point").forEach(point=>{
+  const show=()=>{detail.textContent=point.dataset.pointLabel;};
+  ["mouseenter","focus","click"].forEach(e=>point.addEventListener(e,show));
+  point.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show();}});
+ });
+}
  const liveCard=(title,label,desc,id,result)=>'<article class="forecast-card" id="'+id+'"><p class="forecast-label">'+label+'</p><h3>'+title+'</h3><p>'+desc+'</p><div class="prob-list">'+[...result.rows].sort((x,y)=>y.probability-x.probability).map(p=>'<div class="prob-row"><span style="color:'+(D.playerColours?.[p.name]||"inherit")+'">'+esc(p.name)+'</span><div class="prob-track"><div class="prob-fill" style="width:'+p.probability.toFixed(2)+'%;background:'+(D.playerColours?.[p.name]||"var(--gold)")+'"></div></div><span class="prob-value">'+p.probability.toFixed(1)+'%</span></div>').join("")+'</div><p class="method-note">'+(result.window?result.window+" recorded game"+(result.window===1?"":"s")+" in the model window · "+result.remaining+" remaining · "+fmt(result.runs)+" simulations":"Awaiting the first verified tournament result")+'</p></article>';
- const liveForecasts=days.length?(()=>{const sameWindow=days.length<=5;const hot=liveMonteCarlo(5,sameWindow?"shared-first-five":"hot-streak");const tide=sameWindow?hot:liveMonteCarlo(0,"final-tide");return {hot,tide,sameWindow};})():null;
+ const liveForecasts=$("forecast-grid")&&days.length?(()=>{const sameWindow=days.length<=5;const hot=liveMonteCarlo(5,sameWindow?"shared-first-five":"hot-streak",days,sameWindow);const tide=sameWindow?hot:liveMonteCarlo(0,"final-tide",days,true);return {hot,tide,sameWindow};})():null;
  if($("forecast-grid")) $("forecast-grid").innerHTML=probCard("THE LONG GAME","PRE-TOURNAMENT · HISTORICAL MODEL","The preserved historical model: longer-run average performance and variability, with uncertainty widened for smaller samples. These are pre-tournament win probabilities.","longGame")+probCard("THE STARTING FORM","PRE-TOURNAMENT · SAME MODEL, LAST FIVE SUBMISSIONS","The Long Game calculation, with the input window reduced to each player’s latest five recorded submissions (four for Neil). This is the pre-tournament snapshot; it freezes before the December campaign.","startingForm")+(liveForecasts?liveCard("THE HOT STREAK","LIVE TOURNAMENT · ROLLING FIVE", "Estimated championship-winning chance using each player’s latest five tournament scores. The window rolls forward after every result.","hot-streak-forecast",liveForecasts.hot)+liveCard("THE FINAL TIDE","LIVE TOURNAMENT · FULL CAMPAIGN","Estimated championship-winning chance using every tournament result to date, with banked points carried into the remaining-days simulation.","final-tide-content",liveForecasts.tide):'<article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · ROLLING FIVE</p><h3>THE HOT STREAK</h3><p>Five-game rolling championship forecast, updated after each verified result.</p><div class="forecast-empty">The forecast opens when the first tournament results are recorded.</div></article><article class="forecast-card"><p class="forecast-label">LIVE TOURNAMENT · FULL CAMPAIGN</p><h3>THE FINAL TIDE</h3><p>Full-tournament championship forecast, based on points banked and simulated scores over the remaining days.</p><div class="forecast-empty">The forecast opens when the first tournament results are recorded.</div></article>');
+
+ if($("forecast-grid"))renderFinishingForecast(liveForecasts?.tide);
 
  if($("awards-grid")) renderAwards();
  function renderAwards(){
