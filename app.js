@@ -16,7 +16,7 @@
   championship.splice(3);
   const podium=[...(latest.scores||[])].sort((x,y)=>Number(y.total)-Number(x.total)).slice(0,3);
   const colour=p=>(D.playerColours||{})[p.name]||"#b79a62";
-  const players=arr=>arr.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+colour(p)+'">'+(i+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>');
+  const players=arr=>arr.map((p,i)=>'<span class="ticker-player" style="--ticker-player:'+colour(p)+'">'+(arr.findIndex(x=>Number(x.total)===Number(p.total))+1)+'. '+esc(p.name)+' <b>'+fmt(p.total)+'</b></span>').join('<span class="ticker-separator">◆</span>');
   const items=[];
   if(championship.length)items.push('<span class="ticker-kicker">CHAMPIONSHIP ORDER</span>'+players(championship));
   if(podium.length)items.push('<span class="ticker-kicker">#'+fmt(latest.puzzle)+' PODIUM</span>'+players(podium));
@@ -32,11 +32,14 @@
   if(squidLord&&squidLord.squids>0)items.push('<span class="ticker-kicker">CURRENT SQUID LORD</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[squidLord.name]||"#b79a62")+'">'+esc(squidLord.name)+'</span><b>'+fmt(squidLord.squids)+' Squids under his control</b>');
   if(deepCutSpecialist&&deepCutSpecialist.deepCuts>0)items.push('<span class="ticker-kicker">STANDING DEEP-CUT SPECIALIST</span><span class="ticker-player" style="--ticker-player:'+((D.playerColours||{})[deepCutSpecialist.name]||"#b79a62")+'">'+esc(deepCutSpecialist.name)+'</span><b>'+fmt(deepCutSpecialist.deepCuts)+' Deeply successful dives</b>');
   const lastOneInAKrillion={...(D.oneInAKrillionLast||{date:"2026-11-10",player:"Ant"})};
+  let lastNames=Array.isArray(lastOneInAKrillion.players)?[...lastOneInAKrillion.players]:[lastOneInAKrillion.player];
   days.forEach(day=>(day.scores||[]).forEach(p=>(p.answers||[]).forEach(answer=>{
    if(answer.category==="One in a Krillion"&&answer.answer&&Number(answer.points)>=100){
-    if(!lastOneInAKrillion.date||day.date>=lastOneInAKrillion.date)Object.assign(lastOneInAKrillion,{date:day.date,player:p.name});
+    if(!lastOneInAKrillion.date||day.date>lastOneInAKrillion.date){lastOneInAKrillion.date=day.date;lastNames=[p.name];}
+    else if(day.date===lastOneInAKrillion.date&&!lastNames.includes(p.name))lastNames.push(p.name);
    }
   })));
+  lastOneInAKrillion.player=lastNames.filter(Boolean).join(" & ");
   const lastKrillionDay=Date.parse(lastOneInAKrillion.date+"T00:00:00Z");
   const now=new Date();
   const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
@@ -690,7 +693,7 @@ function validForecast(f,D){
     const curveY=value=>{if(curveShape){const pos=Math.max(0,Math.min(700,Number(value)||0))/(Number(q.curveShapeStep)||10),lo=Math.min(curveShape.length-1,Math.floor(pos)),hi=Math.min(curveShape.length-1,lo+1),frac=pos-lo,height=Number(curveShape[lo]||0)*(1-frac)+Number(curveShape[hi]||0)*frac;return curveBase-Math.max(0,Math.min(1,height))*(curveBase-curvePeak);}return curveBase-Math.exp(-0.5*Math.pow((value-curveMean)/curveSigma,2))*(curveBase-curvePeak);};
     const curvePath=Array.from({length:141},(_,i)=>{const value=i*5;return (i===0?"M":"L")+scoreX(value).toFixed(1)+" "+curveY(value).toFixed(1);}).join(" ");
     const curveArea=curvePath+" L "+curveRight+" "+curveBase+" L "+curveLeft+" "+curveBase+" Z";
-    const scoreMarkers=q.scores.map(x=>{const value=Number(x.total)||0,colour=D.playerColours?.[x.name]||"#9AAFC4",xPos=scoreX(value),yPos=curveY(value);return '<g><line x1="'+xPos.toFixed(1)+'" y1="'+yPos.toFixed(1)+'" x2="'+xPos.toFixed(1)+'" y2="'+curveBase+'" stroke="'+colour+'" stroke-width="2" opacity=".9"/><circle cx="'+xPos.toFixed(1)+'" cy="'+yPos.toFixed(1)+'" r="5" fill="'+colour+'" stroke="#10212A" stroke-width="2"/></g>';}).join("");
+    const scoreMarkers=q.scores.map((x,i)=>{const value=Number(x.total)||0,colour=D.playerColours?.[x.name]||"#9AAFC4",xPos=scoreX(value),yPos=curveY(value),radius=5+4*q.scores.slice(i+1).filter(y=>Number(y.total)===value).length;return '<g><title>'+esc(x.name)+' · '+fmt(value)+' pts</title><line x1="'+xPos.toFixed(1)+'" y1="'+yPos.toFixed(1)+'" x2="'+xPos.toFixed(1)+'" y2="'+curveBase+'" stroke="'+colour+'" stroke-width="2" opacity=".9"/><circle cx="'+xPos.toFixed(1)+'" cy="'+yPos.toFixed(1)+'" r="'+radius+'" fill="'+colour+'" stroke="#10212A" stroke-width="2"/></g>';}).join("");
     const scoreTicks=[0,100,200,300,400,500,600,700].map(value=>'<g><line x1="'+scoreX(value)+'" y1="'+curveBase+'" x2="'+scoreX(value)+'" y2="'+(curveBase+5)+'" stroke="currentColor" opacity=".45"/><text x="'+scoreX(value)+'" y="'+(curveBase+23)+'" text-anchor="middle">'+value+'</text></g>').join("");
     const scoreLegend=[...q.scores].sort((x,y)=>Number(y.total)-Number(x.total)).map(x=>{const colour=D.playerColours?.[x.name]||"#9AAFC4";return '<div class="vault-distribution-person"><span class="vault-distribution-dot" style="background:'+colour+'"></span><strong style="color:'+colour+'">'+esc(x.name)+'</strong><b>'+fmt(x.total)+' <small>pts</small></b></div>';}).join("");
     const curveAnchor=Number(q.curveAnchorScore??300),curvePercentile=Number(q.curvePercentile??62);const scoreChart='<article class="chart-panel vault-scoreboard"><div class="vault-distribution-heading"><h3>GLOBAL KRILLION SCORE DISTRIBUTION</h3><span>ESTIMATED GLOBAL CURVE</span></div><div class="vault-distribution-chart"><svg viewBox="0 0 900 255" role="img" aria-label="Estimated global Krillion score distribution reconstructed from the Daily Dive result chart, with crew scores overlaid" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vaultCurveFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#70D8DF" stop-opacity=".25"/><stop offset="100%" stop-color="#70D8DF" stop-opacity=".015"/></linearGradient></defs><path d="'+curveArea+'" fill="url(#vaultCurveFill)"/><path d="'+curvePath+'" fill="none" stroke="#70D8DF" stroke-width="3" stroke-linecap="round"/><line x1="'+curveLeft+'" y1="'+curveBase+'" x2="'+curveRight+'" y2="'+curveBase+'" stroke="currentColor" opacity=".35"/>'+scoreMarkers+scoreTicks+'<text x="450" y="250" text-anchor="middle" class="vault-distribution-axis-title">SCORE IN POINTS</text></svg></div><div class="vault-distribution-legend">'+scoreLegend+'</div></article>';
