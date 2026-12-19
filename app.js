@@ -822,6 +822,34 @@ function validForecast(f,D){
   q.scores.every(score=>score&&Number.isFinite(Number(score.total)))
  ).sort((a,b)=>Number(b.puzzle)-Number(a.puzzle));
  const archiveLink=(q)=>'<a href="puzzle-'+fmt(q.puzzle)+'.html"><strong>Puzzle #'+fmt(q.puzzle)+'</strong><span>'+esc(q.date||"Date not recorded")+' ↗</span></a>';
+ if(document.body.dataset.vaultPuzzle && !$("vault-recent-links")){
+  document.querySelector("main .content-section")?.insertAdjacentHTML("beforeend",`
+   <div class="vault-intro-grid">
+   <article class="vault-card">
+   <span class="vault-icon">⌕</span>
+   <p class="eyebrow">PREVIOUS DAILY RECORDS</p>
+   <h2>
+   <a href="archive.html">THE ARCHIVE LEDGER</a>
+   </h2>
+   <p>A growing index of links to earlier puzzle records. Choose a day to revisit its questions, crew answers and scores.</p>
+   <div id="vault-recent-links">
+   </div>
+   <p class="vault-card-archive-link vault-full-archive-cta">
+   <a href="archive.html">VIEW THE FULL ARCHIVE →</a>
+   </p>
+   </article>
+   <article class="vault-card">
+   <span class="vault-icon">✧</span>
+   <p class="eyebrow">INDIVIDUAL ROUND RECORDS</p>
+   <h2>PERSONAL BESTS &amp; WORSTS</h2>
+   <p>Each player’s highest- and lowest-scoring recorded rounds, linked directly to the puzzle and score.</p>
+   <div id="vault-personal-records" class="vault-personal-records">
+   </div>
+   <p class="method-note">Records cover complete archived rounds, including the November historical close.</p>
+   </article>
+   </div>
+  `);
+ }
  const recentLinks=$("vault-recent-links");
  if(recentLinks){
   const recent=validVaultRounds.slice(0,5);
