@@ -39,7 +39,16 @@ function buildForecast(D,existing=null){
  const players=D.players,days=D.tournamentDays;
  if(players.length!==7||new Set(players.map(p=>p.name)).size!==7||days.length>31||D.tournament.days!==31||D.forecastMeta.simulationCount!==500000||D.forecastMeta.randomSeed!==42||D.forecastMeta.pooledSD!==65.16||D.forecastMeta.variancePrior!==5)throw Error("Unexpected model metadata");
  for(let i=0;i<days.length;i++){
-  const d=days[i];if(d.puzzle!==139+i||d.date!=="2026-12-"+String(i+1).padStart(2,"0")||d.scores.length!==7||new Set(d.scores.map(s=>s.name)).size!==7||d.scores.some(s=>!players.some(p=>p.name===s.name)||!Number.isFinite(s.total??s.points)||((s.answers?.length!==7||s.answers.reduce((a,b)=>a+b.points,0)!==(s.total??s.points))&&!(d.puzzle===143&&s.name==="Neil"&&(s.total??s.points)===220))))throw Error("Unreconciled public scores at round "+(i+1));
+  const d=days[i];
+  const manualTotals={Ant:415,Sammy:410,Ben:385,Ali:340,Neil:325,James:300,Jon:265};
+  const reconciled=s=>{
+   const total=s.total??s.points;
+   if(!players.some(p=>p.name===s.name)||!Number.isFinite(total))return false;
+   if(d.scoresOnly)return d.puzzle===165&&manualTotals[s.name]===total&&!s.answers&&!s.estimatedAnswers;
+   if(d.puzzle===143&&s.name==="Neil"&&total===220)return true;
+   return s.answers?.length===7&&s.answers.reduce((a,b)=>a+b.points,0)===total;
+  };
+  if(d.puzzle!==139+i||d.date!=="2026-12-"+String(i+1).padStart(2,"0")||d.scores.length!==7||new Set(d.scores.map(s=>s.name)).size!==7||!d.scores.every(reconciled))throw Error("Unreconciled public scores at round "+(i+1));
  }
   function liveMonteCarlo(windowSize,seedSalt,asOfDays=days,trackRanks=false){
  const meta=D.forecastMeta||{},runs=Math.max(1,Number(meta.simulationCount)||500000),priorSD=Number(meta.pooledSD)||65.16,priorWeight=Math.max(0,Number(meta.variancePrior)||5);
